@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SRRC Inventory</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='14' fill='%23141414'/%3E%3Ctext x='50' y='64' font-family='Arial Black,sans-serif' font-size='46' font-weight='900' fill='%23FF5A1F' text-anchor='middle'%3EOT%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--black:#141414;--white:#fff;--paper:#FAFAF7;--orange:#FF5A1F;--orange-deep:#D8460B;--orange-tint:#FFE7DA;--border:#E3DFD6;--text:#141414;--muted:#706C64}
+body{font-family:'Inter',sans-serif;background:var(--paper);color:var(--text);min-height:100vh}
+.hazard-stripe{height:7px;background:repeating-linear-gradient(135deg,var(--orange) 0 14px,var(--black) 14px 28px)}
+header{background:var(--black);padding:2.25rem 2rem}
+.header-inner,.stats-bar,main{max-width:960px;margin:0 auto}
+.header-tag{font:700 11px 'IBM Plex Mono',monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--orange);margin-bottom:.6rem}
+header h1{font:400 2.1rem/1.15 'Archivo Black',sans-serif;color:#fff;text-transform:uppercase;letter-spacing:.01em}
+header p{color:#B7B3AB;font:.8rem 'IBM Plex Mono',monospace;margin-top:.6rem}
+.stats-bar{padding:1.25rem 2rem 0;display:flex;gap:.75rem;flex-wrap:wrap}
+.stat-pill{background:#fff;border:1.5px solid var(--black);border-radius:3px;padding:.4rem 1rem;font:600 .78rem 'IBM Plex Mono',monospace;display:flex;align-items:center;gap:7px}
+.stat-dot{width:8px;height:8px;border-radius:50%}
+.dot-available{background:var(--black)}.dot-borrowed{background:var(--orange)}
+.banner{max-width:960px;margin:1rem auto 0;padding:.7rem 1rem;border-left:6px solid var(--orange);background:var(--orange-tint);font-size:.85rem;width:calc(100% - 4rem)}
+main{padding:1.5rem 2rem 4rem}
+.search-row{margin-bottom:1.25rem}
+.search-row input{width:100%;padding:.65rem 1rem;border:1.5px solid var(--black);border-radius:3px;font:.9rem 'Inter',sans-serif;background:#fff;outline:none}
+.search-row input:focus,.field input:focus,.field select:focus{border-color:var(--orange);box-shadow:0 0 0 3px var(--orange-tint)}
+.filter-row{display:flex;align-items:center;gap:.6rem;margin-bottom:1.75rem;flex-wrap:wrap}
+.filter-label{font:700 .72rem 'IBM Plex Mono',monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+.filter-btn{border:1.5px solid var(--black);background:#fff;border-radius:3px;padding:.35rem .85rem;font:700 .72rem 'Inter',sans-serif;text-transform:uppercase;letter-spacing:.03em;cursor:pointer;color:var(--black)}
+.filter-btn:hover{background:var(--black);color:#fff}
+.filter-btn[aria-pressed="true"]{background:var(--orange);border-color:var(--orange);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1.1rem}
+.item-card{background:#fff;border:1.5px solid var(--black);border-radius:4px;padding:1.25rem;display:flex;flex-direction:column;gap:.75rem;position:relative;overflow:hidden;transition:transform .15s,box-shadow .15s}
+.item-card:hover{transform:translateY(-2px);box-shadow:4px 4px 0 var(--black)}
+.item-card.partial{border-style:dashed}
+.item-card.borrowed{border:1.5px dashed var(--orange)}
+.item-card.borrowed:hover,.item-card.partial:hover{box-shadow:4px 4px 0 var(--orange)}
+.item-card.borrowed .item-icon{filter:grayscale(1);opacity:.3}
+.item-icon{font-size:2.2rem;line-height:1}
+.item-name{font-weight:700;font-size:.95rem;line-height:1.3}
+.item-category{font:500 .72rem 'IBM Plex Mono',monospace;color:var(--muted)}
+.item-status{display:inline-flex;font:700 .7rem 'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;padding:3px 10px;border-radius:2px;width:fit-content}
+.status-available{background:#fff;border:1.5px solid var(--black)}
+.status-borrowed{background:var(--orange);color:#fff;border:1.5px solid var(--orange)}
+.borrower-info{font-size:.75rem;color:var(--muted);line-height:1.4}
+.card-actions{display:flex;gap:.5rem;margin-top:auto}
+.btn-borrow,.btn-return{flex:1;padding:.5rem 0;border-radius:3px;font:700 .75rem 'Inter',sans-serif;text-transform:uppercase;letter-spacing:.03em;cursor:pointer;border:1.5px solid var(--black)}
+.btn-borrow{background:var(--black);color:#fff}
+.btn-borrow:hover:not(:disabled){background:var(--orange);border-color:var(--orange)}
+.btn-borrow:disabled{background:var(--paper);border-color:var(--border);color:var(--muted);cursor:not-allowed}
+.btn-return{background:#fff;border-color:var(--orange);color:var(--orange)}
+.btn-return:hover{background:var(--orange);color:#fff}
+.quantity-badge{position:absolute;top:0;right:0;background:var(--black);color:#fff;font:700 .68rem 'IBM Plex Mono',monospace;padding:4px 10px;border-radius:0 0 0 6px}
+.empty{grid-column:1/-1;padding:2rem;text-align:center;color:var(--muted)}
+dialog{border:1.5px solid var(--black);border-radius:6px;padding:0;width:min(440px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;box-shadow:8px 8px 0 var(--black);background:#fff;color:var(--text)}
+dialog::backdrop{background:rgba(20,20,20,.55)}
+.modal{padding:2rem;position:relative}
+.modal-close{position:absolute;top:1rem;right:1rem;background:var(--paper);border:1.5px solid var(--black);border-radius:50%;width:32px;height:32px;cursor:pointer;font-size:1rem}
+.modal-close:hover{background:var(--orange);border-color:var(--orange);color:#fff}
+.modal-icon{font-size:2.5rem;margin-bottom:.5rem}
+.modal h2{font:400 1.15rem 'Archivo Black',sans-serif;text-transform:uppercase;margin-bottom:.25rem;padding-right:2.5rem}
+.modal-subtitle{font:.8rem 'IBM Plex Mono',monospace;color:var(--muted);margin-bottom:1.5rem}
+.field{margin-bottom:1rem}
+.field label{display:block;font:700 .72rem 'IBM Plex Mono',monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.4rem}
+.field input,.field select{width:100%;padding:.6rem .85rem;border:1.5px solid var(--black);border-radius:3px;font:.9rem 'Inter',sans-serif;background:var(--paper);outline:none}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.form-err{color:#B3261E;font-weight:600;font-size:.85rem;margin:0 0 .75rem}
+.btn-submit{width:100%;padding:.75rem;background:var(--black);color:#fff;border:1.5px solid var(--black);border-radius:4px;font:700 .95rem 'Inter',sans-serif;text-transform:uppercase;letter-spacing:.03em;cursor:pointer;margin-top:.5rem}
+.btn-submit:hover:not(:disabled){background:var(--orange);border-color:var(--orange)}
+.btn-submit:disabled{opacity:.6;cursor:wait}
+.toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(120px);background:var(--black);color:#fff;border:1.5px solid var(--orange);padding:.75rem 1.5rem;border-radius:4px;font-weight:700;font-size:.88rem;z-index:200;transition:transform .3s;max-width:calc(100vw - 32px)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.section-heading{font:400 1rem 'Archivo Black',sans-serif;text-transform:uppercase;margin:3rem 0 1rem;padding-bottom:.5rem;border-bottom:2px solid var(--black)}
+.log-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font:.8rem 'IBM Plex Mono',monospace}
+th{text-align:left;font:800 .72rem 'Inter',sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:.5rem .75rem;border-bottom:2px solid var(--black)}
+td{padding:.6rem .75rem;border-bottom:1px solid var(--border)}
+tr:last-child td{border-bottom:0}
+.log-empty{text-align:center;color:var(--muted);padding:2rem;font-family:'Inter',sans-serif}
+.log-badge{font-size:.68rem;font-weight:700;padding:2px 9px;border-radius:2px;text-transform:uppercase}
+.log-badge-borrow{background:var(--orange-tint);color:var(--orange-deep);border:1px solid var(--orange)}
+.log-badge-return{background:#fff;border:1px solid var(--black)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (max-width:600px){header{padding:1.5rem 1.25rem}header h1{font-size:1.5rem}.stats-bar{padding:1.25rem 1rem 0}main{padding:1.5rem 1rem 3rem}.banner{width:calc(100% - 2rem)}.grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}.modal{padding:1.5rem}.form-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="hazard-stripe"></div>
+<header><div class="header-inner">
+  <div class="header-tag">SRRC NEURO — OCCUPATIONAL THERAPY</div>
+  <h1>Equipment Inventory</h1>
+  <p id="subtitle"></p>
+</div></header>
+
+<div class="stats-bar" aria-live="polite">
+  <div class="stat-pill"><span class="stat-dot dot-available"></span><span id="count-available">—</span> items available</div>
+  <div class="stat-pill"><span class="stat-dot dot-borrowed"></span><span id="count-out">—</span> units out</div>
+</div>
+<p class="banner" id="banner" hidden></p>
+
+<main>
+  <div class="search-row"><input type="search" id="search" placeholder="Search items…" aria-label="Search items" autocomplete="off"></div>
+  <div class="filter-row" id="filters"><span class="filter-label">Filter</span></div>
+  <div class="grid" id="grid"></div>
+
+  <div class="section-heading">Today's activity</div>
+  <div class="log-wrap"><table>
+    <thead><tr><th>Item</th><th>Staff name</th><th>Ward</th><th>Time</th><th>Action</th></tr></thead>
+    <tbody id="log-body"></tbody>
+  </table></div>
+</main>
+
+<dialog id="borrow-dlg" aria-labelledby="borrow-title">
+  <form class="modal" id="borrow-form" novalidate>
+    <button class="modal-close" type="button" data-close aria-label="Close">✕</button>
+    <div class="modal-icon" id="borrow-icon" aria-hidden="true"></div>
+    <h2 id="borrow-title"></h2>
+    <p class="modal-subtitle" id="borrow-subtitle"></p>
+    <div class="field"><label for="borrow-name">Your name</label><input id="borrow-name" type="text" maxlength="80" placeholder="e.g. Surabhi Pasupuleti" autocomplete="name"></div>
+    <div class="field"><label for="borrow-ward">Ward</label><input id="borrow-ward" type="text" maxlength="60" placeholder="e.g. Paed Ward"></div>
+    <div class="form-row">
+      <div class="field"><label for="borrow-time">Borrow time</label><input id="borrow-time" type="time"></div>
+      <div class="field"><label for="borrow-est">Expected return</label><input id="borrow-est" type="time"></div>
+    </div>
+    <div class="field"><label for="borrow-notes">Notes (optional)</label><input id="borrow-notes" type="text" maxlength="200" placeholder="e.g. for 2 patients"></div>
+    <p class="form-err" id="borrow-err" role="alert" hidden></p>
+    <button class="btn-submit" id="borrow-submit" type="submit">Confirm borrow</button>
+  </form>
+</dialog>
+
+<dialog id="return-dlg" aria-labelledby="return-title">
+  <form class="modal" id="return-form" novalidate>
+    <button class="modal-close" type="button" data-close aria-label="Close">✕</button>
+    <div class="modal-icon" id="return-icon" aria-hidden="true"></div>
+    <h2 id="return-title"></h2>
+    <p class="modal-subtitle" id="return-subtitle"></p>
+    <div class="field" id="return-loan-field"><label for="return-loan">Which loan</label><select id="return-loan"></select></div>
+    <div class="field"><label for="return-by">Returned by (if different)</label><input id="return-by" type="text" maxlength="80"></div>
+    <div class="field"><label for="return-time">Return time</label><input id="return-time" type="time"></div>
+    <div class="field"><label for="return-condition">Condition of item</label>
+      <select id="return-condition">
+        <option value="Good">Good — no issues</option>
+        <option value="Minor wear">Minor wear</option>
+        <option value="Needs repair">Needs repair</option>
+        <option value="Missing parts">Missing parts</option>
+      </select></div>
+    <div class="field"><label for="return-notes">Notes (optional)</label><input id="return-notes" type="text" maxlength="200" placeholder="Any damage or missing pieces?"></div>
+    <p class="form-err" id="return-err" role="alert" hidden></p>
+    <button class="btn-submit" id="return-submit" type="submit">Confirm return</button>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+'use strict';
+
+/* Paste the unified web app URL (ends in /exec) here after deploying Code.gs. Not a secret. */
+var API_URL = 'PASTE_WEB_APP_URL_HERE';
+
+var REFRESH_MS = 60000;
+var NAME_KEY = 'srrc-inventory-staff-name';
+var CATEGORIES = ['Fine motor', 'Sensory', 'Cognitive', 'Gross motor', 'ADL', 'Assessment'];
+
+/**
+ * @typedef {{id:number, name:string, icon:string, category:string, qty:number, description:string}} Item
+ * @typedef {{item:string, staff:string, ward:string, date:string, time:string, estReturn:string, notes:string}} Loan
+ * @typedef {{action:string, item:string, staff:string, ward:string, time:string}} LogEntry
+ */
+
+/* id, name, icon, category, qty, description */
+var RAW = [
+  [1,'Wooden Hammer Peg','🔨','Fine motor',1,'Hammering & peg placement'],
+  [2,'Beads and Thread Activity','📿','Fine motor',1,'Threading & bilateral coordination'],
+  [3,'Textured Sensory Mat','🟩','Sensory',1,'Tactile texture exploration'],
+  [4,'Fine Motor Activity Kit','🧰','Fine motor',4,'Multi-task fine motor kit'],
+  [5,'Wooden Stacking Rings','🔵','Fine motor',2,'Stacking & sequencing'],
+  [6,'Plastic Ring Stand','⭕','Fine motor',1,'Ring stacking activity'],
+  [7,'Crepe Bandage','🩹','ADL',1,'Wrapping & edema management'],
+  [8,'Wooden Memory Chess Game','♟️','Cognitive',1,'Memory & strategy game'],
+  [9,'Uno Activity','🎴','Cognitive',1,'Turn-taking card game'],
+  [10,'Clips Activity','🖇️','Fine motor',1,'Pinch grip clip task'],
+  [11,'Tooth Pick Stick','🥢','Fine motor',1,'Precision pincer grasp task'],
+  [12,'Scissors','✂️','Fine motor',2,'Cutting skill practice'],
+  [13,'Comb','🪮','ADL',1,'Grooming skill practice'],
+  [14,'Kinetic Sand','🏖️','Sensory',1,'Tactile sensory play'],
+  [15,'Spoon and Tong','🥄','Fine motor',1,'Grasp & transfer practice'],
+  [16,'Therapeutty','🟠','Fine motor',3,'Hand strengthening putty'],
+  [17,'Tennis Bats','🎾','Gross motor',1,'Hand-eye coordination sport'],
+  [18,'Buds','⚪','Sensory',1,'Sensory stimulation tool'],
+  [19,'Hand Grip Strength Device','💪','Fine motor',1,'Grip strength training'],
+  [20,'Fine Motor Grip Strengthener','✊','Fine motor',1,'Hand grip strengthening'],
+  [21,'Mushroom Pins, Beads, Linkers','🍄','Fine motor',1,'Pinching & linking activity'],
+  [22,'Fascial and Body Massage Roller','🧘','Sensory',1,'Myofascial release & massage'],
+  [23,'Therapressure Brush','🖌️','Sensory',1,'Deep pressure brushing'],
+  [24,'Acupressure Foot Mat','🦶','Sensory',1,'Foot sensory stimulation'],
+  [25,'Maze Puzzle Board','🧩','Cognitive',1,'Problem solving maze task'],
+  [26,'Fidget Toy','🌀','Sensory',1,'Self-regulation & focus tool'],
+  [27,'Wooden Lacing Fish','🐟','Fine motor',1,'Lacing & threading activity'],
+  [28,'4-Wheel Skate Rollers','🛼','Gross motor',1,'Balance & mobility training'],
+  [29,'Flash Cards','📋','Cognitive',1,'Learning & memory cards'],
+  [30,'Electric Hot Pack','🔥','ADL',2,'Heat therapy modality'],
+  [31,'Finger Exercise Hand Gripper','✊','Fine motor',1,'Finger strengthening exerciser'],
+  [32,'Gaiters (Size 2)','🦵','Gross motor',1,'Lower limb support & gait'],
+  [33,'Mushroom Peg Board','🍄','Fine motor',1,'Peg placement fine motor task'],
+  [34,'Weight Cuffs','🦾','Gross motor',3,'Proprioception & strengthening'],
+  [35,'1kg Weight Cuffs','🦾','Gross motor',2,'1kg resistance strengthening'],
+  [36,'Foot Print Mat','👣','Gross motor',7,'Gait & footstep training'],
+  [37,'Botronix Finger Dexterity Test','🖐️','Assessment',1,'Finger dexterity assessment'],
+  [38,'Wooden Dressing Frame','🧥','ADL',4,'Dressing skill practice frame'],
+  [39,'Three Sticks','🥢','Cognitive',1,'Sequencing & pattern activity'],
+  [40,'Mathematical Intelligence Stick','➗','Cognitive',1,'Numeracy & pattern learning'],
+  [41,'Cognitive Directions','🧭','Cognitive',1,'Directionality & orientation task'],
+  [42,'Memory Skills','🧠','Cognitive',1,'Memory training activity'],
+  [43,'Topple','🧱','Cognitive',1,'Balance & stacking strategy game'],
+  [44,'Number Counting Pegs','🔢','Cognitive',1,'Number counting & sequencing'],
+  [45,'Mandala Art Kit','🎨','Fine motor',1,'Creative fine motor art'],
+  [46,'Wooden Peg Board','🪵','Fine motor',1,'Peg placement task'],
+  [47,'Geometric Shape Jigsaw Puzzle','🧩','Cognitive',1,'Shape recognition puzzle'],
+  [48,'Jigsaw Boards','🧩','Cognitive',8,'Picture matching puzzle'],
+  [49,'Wooden Embroidery Board','🪡','Fine motor',3,'Embroidery & threading practice'],
+  [50,'Round Finger Exerciser','⭕','Fine motor',2,'Finger strengthening exerciser'],
+  [51,'Spelling Fun','🔤','Cognitive',1,'Spelling & language activity'],
+  [52,'Ronnie Fast Sling Puck Game Board','🏒','Gross motor',1,'Hand-eye coordination game'],
+  [53,'Ludo, Snake and Ladder','🎲','Cognitive',1,'Turn-taking board games'],
+  [54,'Building Blocks','🧱','Fine motor',1,'Construction & fine motor play'],
+  [55,'Test Tube Stand','🧪','Fine motor',1,'Insertion & fine motor task'],
+  [56,'Resin Mold','🧊','Fine motor',2,'Creative fine motor activity'],
+  [57,'Crochet Thread','🧶','Fine motor',1,'Threading & fine motor task'],
+  [58,'Tongue Depressor','🪵','Assessment',1,'Oral motor assessment tool'],
+  [59,'Woollen Thread','🧶','Fine motor',1,'Threading & weaving activity'],
+  [60,'Pom Poms','🟣','Fine motor',1,'Grasp & transfer practice'],
+  [61,'Plastic Rubber Bands','🟢','Fine motor',1,'Pinch & stretch activity'],
+  [62,'Chamki and Beads','✨','Fine motor',1,'Threading & sorting activity'],
+  [63,'Ice Cream Sticks','🍦','Fine motor',1,'Construction & fine motor task'],
+  [64,'Snellen Chart','👁️','Assessment',1,'Visual acuity assessment'],
+  [65,'Wonder Arms','💪','Gross motor',1,'Upper limb exercise device'],
+  [66,'ADL Kit','🧴','ADL',1,'Activities of daily living practice'],
+  [67,'Memory Cards','🃏','Cognitive',1,'Memory matching card game'],
+  [68,'Jumbo Crayons','🖍️','Fine motor',3,'Grasp & pre-writing practice'],
+  [69,'Hiding Blocks','🧊','Cognitive',1,'Object permanence & memory task'],
+  [70,'Tangram','🔺','Cognitive',1,'Shape assembly puzzle'],
+  [71,'Cutting Board and Knife','🔪','ADL',1,'Meal prep skill practice'],
+  [72,'Transparent Covering Sheet','📄','ADL',1,'Protective work surface sheet'],
+  [73,'Plinth','🛏️','Gross motor',4,'Treatment & positioning table'],
+  [74,'Bolster','🛹','Gross motor',5,'Positioning & balance'],
+  [75,'Plastic Training Cones','🔺','Gross motor',4,'Motor obstacle & coordination'],
+  [76,'Back Support','🎗️','ADL',1,'Postural back support brace'],
+  [77,'Shoulder Pull Up Bar','🪢','Gross motor',2,'Shoulder range of motion'],
+  [78,'Shoulder Sling','🩹','ADL',1,'Shoulder support & positioning'],
+  [79,'Shoulder Adjustable Brace','🦾','ADL',1,'Shoulder stabilization brace'],
+  [80,'Lumbo Sacral Belt','🩹','ADL',1,'Lower back support belt'],
+  [81,'Therapy Ball','🏐','Gross motor',1,'Core strength & balance'],
+  [82,'Foot Ball','⚽','Gross motor',1,'Kicking & coordination play'],
+  [83,'Peanut Ball','🥜','Gross motor',1,'Core & trunk strengthening'],
+  [84,'Mirror Box','🪞','Cognitive',1,'Mirror therapy for motor recovery'],
+  [85,'Dexterity Board','🖐️','Fine motor',1,'Manual dexterity training board'],
+  [86,'Hand Dynamometer Set','💪','Assessment',1,'Grip strength measurement set'],
+  [87,'KAFO (Knee-Ankle-Foot Orthosis)','🦿','Gross motor',1,'Plastic-metal lower limb orthosis'],
+  [88,'Elbow Gaiter','🫷','Gross motor',1,'Lower limb support & gait'],
+  [89,'Pronator Supinator','🔄','Fine motor',1,'Forearm pronation/supination exerciser']
+];
+
+/** @type {Item[]} */
+var ITEMS = RAW.map(function (r) {
+  return { id: r[0], name: r[1], icon: r[2], category: r[3], qty: r[4], description: r[5] };
+});
+
+var state = {
+  /** @type {Loan[]} */ loans: [],
+  /** @type {LogEntry[]} */ today: [],
+  todayDate: '',
+  loaded: false,
+  loading: false,
+  filter: 'all',
+  /** @type {Item|null} */ active: null,
+  /** @type {Loan[]} */ activeLoans: [],
+  reqId: ''
+};
+
+function $(id) { return document.getElementById(id); }
+function el(tag, cls, text) {
+  var n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== undefined) n.textContent = text;
+  return n;
+}
+function norm(s) { return String(s || '').replace(/\s+/g, ' ').trim().toLowerCase(); }
+function nowHHMM() { return new Date().toTimeString().slice(0, 5); }
+function uuid() {
+  return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + '-' + Math.random().toString(16).slice(2);
+}
+function makeErr(code, message) { var e = new Error(message); e.code = code; return e; }
+function fmtDate(iso) { var p = String(iso || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : iso; }
+function setText(id, msg) { var n = $(id); n.textContent = msg || ''; n.hidden = !msg; }
+function saveName(v) { try { localStorage.setItem(NAME_KEY, v); } catch (e) { /* storage unavailable */ } }
+function loadName() { try { return localStorage.getItem(NAME_KEY) || ''; } catch (e) { return ''; } }
+
+var toastTimer = null;
+function toast(msg) {
+  var t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.classList.remove('show'); }, 3200);
+}
+
+/* ---------------------------------- API ---------------------------------- */
+/**
+ * @param {'GET'|'POST'} method
+ * @param {Object=} payload
+ * @return {Promise<Object>}
+ */
+function api(method, payload) {
+  if (!API_URL || API_URL.indexOf('PASTE') === 0) {
+    return Promise.reject(makeErr('CONFIG', 'API_URL is not set in inventory.html yet.'));
+  }
+  var ctl = new AbortController();
+  var timer = setTimeout(function () { ctl.abort(); }, 30000);
+  var req = method === 'GET'
+    ? fetch(API_URL + '?module=inventory&action=list&_=' + Date.now(), { signal: ctl.signal })
+    : fetch(API_URL, { method: 'POST', body: JSON.stringify(Object.assign({ module: 'inventory' }, payload)), signal: ctl.signal, redirect: 'follow' });
+  return req
+    .then(function (r) { if (!r.ok) throw makeErr('NETWORK', 'Server returned ' + r.status + '.'); return r.json(); })
+    .then(function (j) { if (!j || !j.ok) throw makeErr((j && j.code) || 'ERROR', (j && j.error) || 'Request failed.'); return j; })
+    .catch(function (e) {
+      if (e && e.name === 'AbortError') throw makeErr('NETWORK', 'Timed out. Check your connection.');
+      if (e instanceof TypeError) throw makeErr('NETWORK', 'Cannot reach the server. Check your connection.');
+      throw e;
+    })
+    .then(function (v) { clearTimeout(timer); return v; }, function (e) { clearTimeout(timer); throw e; });
+}
+
+function refresh() {
+  if (state.loading) return Promise.resolve();
+  state.loading = true;
+  return api('GET')
+    .then(function (j) {
+      state.loans = j.loans || [];
+      state.today = j.today || [];
+      state.todayDate = j.todayDate || '';
+      state.loaded = true;
+      $('banner').hidden = true;
+    })
+    .catch(function (e) {
+      var b = $('banner');
+      b.textContent = e.code === 'CONFIG' ? e.message
+        : 'Cannot read the inventory sheet (' + e.message + ') Showing the last known status.';
+      b.hidden = false;
+    })
+    .then(function () { state.loading = false; render(); renderLog(); });
+}
+
+/* -------------------------------- Rendering -------------------------------- */
+/** @param {Loan} l */
+function sinceText(l) {
+  return 'since ' + (l.time || '—') + (l.date && l.date !== state.todayDate ? ' on ' + fmtDate(l.date) : '');
+}
+
+function render() {
+  var byItem = {};
+  state.loans.forEach(function (l) { var k = norm(l.item); (byItem[k] = byItem[k] || []).push(l); });
+
+  var availItems = 0, unitsOut = 0;
+  ITEMS.forEach(function (it) {
+    var n = (byItem[norm(it.name)] || []).length;
+    unitsOut += n;
+    if (it.qty - n > 0) availItems++;
+  });
+  $('count-available').textContent = state.loaded ? availItems : '—';
+  $('count-out').textContent = state.loaded ? unitsOut : '—';
+
+  var term = $('search').value.trim().toLowerCase();
+  var grid = $('grid');
+  grid.textContent = '';
+  var shown = 0;
+
+  ITEMS.forEach(function (it) {
+    var loans = byItem[norm(it.name)] || [];
+    var out = loans.length;
+    var avail = Math.max(0, it.qty - out);
+    var f = state.filter;
+    if (f === 'available' && avail <= 0) return;
+    if (f === 'borrowed' && out === 0) return;
+    if (['all', 'available', 'borrowed'].indexOf(f) < 0 && it.category !== f) return;
+    if (term && it.name.toLowerCase().indexOf(term) < 0) return;
+    shown++;
+
+    var full = out > 0 && avail === 0;
+    var card = el('div', 'item-card' + (full ? ' borrowed' : out > 0 ? ' partial' : ''));
+    card.appendChild(el('span', 'quantity-badge', '×' + it.qty));
+    card.appendChild(el('div', 'item-icon', it.icon));
+    var info = el('div');
+    info.appendChild(el('div', 'item-name', it.name));
+    info.appendChild(el('div', 'item-category', it.category + ' · ' + it.description));
+    card.appendChild(info);
+    card.appendChild(el('div', 'item-status ' + (out > 0 ? 'status-borrowed' : 'status-available'),
+      out === 0 ? 'Available' : (full ? 'Out' : out + ' of ' + it.qty + ' out')));
+
+    loans.slice(0, 3).forEach(function (l) {
+      var b = el('div', 'borrower-info');
+      b.appendChild(document.createTextNode('By '));
+      b.appendChild(el('strong', '', l.staff));
+      b.appendChild(document.createTextNode(' · ' + (l.ward || '—') + ' · ' + sinceText(l)));
+      card.appendChild(b);
+    });
+    if (loans.length > 3) card.appendChild(el('div', 'borrower-info', '+ ' + (loans.length - 3) + ' more'));
+
+    var actions = el('div', 'card-actions');
+    var bb = el('button', 'btn-borrow', 'Borrow');
+    bb.type = 'button';
+    bb.disabled = avail <= 0 || !state.loaded;
+    bb.addEventListener('click', function () { openBorrow(it); });
+    actions.appendChild(bb);
+    if (out > 0) {
+      var rb = el('button', 'btn-return', 'Return');
+      rb.type = 'button';
+      rb.addEventListener('click', function () { openReturn(it, loans); });
+      actions.appendChild(rb);
+    }
+    card.appendChild(actions);
+    grid.appendChild(card);
+  });
+
+  if (!shown) grid.appendChild(el('p', 'empty', 'No items match. Clear the search or choose another filter.'));
+}
+
+function renderLog() {
+  var body = $('log-body');
+  body.textContent = '';
+  if (!state.today.length) {
+    var tr = el('tr'), td = el('td', 'log-empty', state.loaded ? 'No activity yet today' : 'Loading…');
+    td.colSpan = 5; tr.appendChild(td); body.appendChild(tr);
+    return;
+  }
+  state.today.forEach(function (e) {
+    var tr = el('tr');
+    var item = el('td'); item.appendChild(el('strong', '', e.item)); tr.appendChild(item);
+    tr.appendChild(el('td', '', e.staff));
+    tr.appendChild(el('td', '', e.ward || '—'));
+    tr.appendChild(el('td', '', e.time || '—'));
+    var a = el('td'); a.appendChild(el('span', 'log-badge ' + (e.action === 'Borrow' ? 'log-badge-borrow' : 'log-badge-return'), e.action));
+    tr.appendChild(a);
+    body.appendChild(tr);
+  });
+}
+
+/* ---------------------------------- Filters ---------------------------------- */
+function buildFilters() {
+  var wrap = $('filters');
+  [['all', 'All'], ['available', 'Available'], ['borrowed', 'Out']]
+    .concat(CATEGORIES.map(function (c) { return [c, c]; }))
+    .forEach(function (p) {
+      var b = el('button', 'filter-btn', p[1]);
+      b.type = 'button';
+      b.dataset.f = p[0];
+      b.setAttribute('aria-pressed', String(p[0] === state.filter));
+      b.addEventListener('click', function () {
+        state.filter = p[0];
+        wrap.querySelectorAll('.filter-btn').forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.f === state.filter)); });
+        render();
+      });
+      wrap.appendChild(b);
+    });
+}
+
+/* ---------------------------------- Borrow ---------------------------------- */
+/** @param {Item} it */
+function openBorrow(it) {
+  state.active = it;
+  state.reqId = '';
+  $('borrow-icon').textContent = it.icon;
+  $('borrow-title').textContent = 'Borrow — ' + it.name;
+  $('borrow-subtitle').textContent = it.description;
+  $('borrow-form').reset();
+  $('borrow-name').value = loadName();
+  $('borrow-time').value = nowHHMM();
+  setText('borrow-err', '');
+  $('borrow-submit').disabled = false;
+  $('borrow-submit').textContent = 'Confirm borrow';
+  $('borrow-dlg').showModal();
+}
+
+$('borrow-form').addEventListener('submit', function (ev) {
+  ev.preventDefault();
+  var it = state.active;
+  if (!it) return;
+  var name = $('borrow-name').value.trim(), ward = $('borrow-ward').value.trim(), time = $('borrow-time').value;
+  if (!name || !ward || !time) return setText('borrow-err', 'Please fill in your name, ward and borrow time.');
+  setText('borrow-err', '');
+  if (!state.reqId) state.reqId = uuid(); /* reused on retry so a double send cannot save twice */
+  var btn = $('borrow-submit');
+  btn.disabled = true; btn.textContent = 'Saving…';
+  api('POST', {
+    action: 'borrow', item: it.name, staff: name, ward: ward, borrowTime: time,
+    estReturn: $('borrow-est').value, notes: $('borrow-notes').value.trim(), reqId: state.reqId
+  }).then(function () {
+    saveName(name);
+    $('borrow-dlg').close();
+    toast(it.icon + ' ' + it.name + ' borrowed by ' + name);
+    state.reqId = '';
+    return refresh();
+  }).catch(function (e) {
+    btn.disabled = false; btn.textContent = 'Confirm borrow';
+    setText('borrow-err', e.message + (e.code === 'NETWORK' ? ' Your entry is kept; tap Confirm to retry.' : ''));
+  });
+});
+
+/* ---------------------------------- Return ---------------------------------- */
+/**
+ * @param {Item} it
+ * @param {Loan[]} loans open loans for this item
+ */
+function openReturn(it, loans) {
+  state.active = it;
+  state.activeLoans = loans;
+  state.reqId = '';
+  $('return-icon').textContent = it.icon;
+  $('return-title').textContent = 'Return — ' + it.name;
+  var sel = $('return-loan');
+  sel.textContent = '';
+  loans.forEach(function (l, i) {
+    var o = document.createElement('option');
+    o.value = String(i);
+    o.textContent = l.staff + ' — ' + (l.ward || '—') + ' (' + sinceText(l) + ')';
+    sel.appendChild(o);
+  });
+  $('return-loan-field').hidden = loans.length < 2;
+  $('return-subtitle').textContent = loans.length === 1
+    ? 'Borrowed by ' + loans[0].staff + ' ' + sinceText(loans[0]) : loans.length + ' units are out';
+  $('return-form').reset();
+  $('return-time').value = nowHHMM();
+  setText('return-err', '');
+  $('return-submit').disabled = false;
+  $('return-submit').textContent = 'Confirm return';
+  $('return-dlg').showModal();
+}
+
+$('return-form').addEventListener('submit', function (ev) {
+  ev.preventDefault();
+  var it = state.active;
+  var loan = state.activeLoans[Number($('return-loan').value) || 0];
+  if (!it || !loan) return;
+  var time = $('return-time').value;
+  if (!time) return setText('return-err', 'Please fill in the return time.');
+  var by = $('return-by').value.trim();
+  var notes = [by ? 'Returned by ' + by : '', $('return-notes').value.trim()].filter(Boolean).join(' · ');
+  setText('return-err', '');
+  if (!state.reqId) state.reqId = uuid();
+  var btn = $('return-submit');
+  btn.disabled = true; btn.textContent = 'Saving…';
+  api('POST', {
+    action: 'return', item: it.name, staff: loan.staff, ward: loan.ward, returnTime: time,
+    condition: $('return-condition').value, notes: notes, reqId: state.reqId
+  }).then(function () {
+    $('return-dlg').close();
+    toast(it.icon + ' ' + it.name + ' returned — thank you!');
+    state.reqId = '';
+    return refresh();
+  }).catch(function (e) {
+    btn.disabled = false; btn.textContent = 'Confirm return';
+    setText('return-err', e.message + (e.code === 'NETWORK' ? ' Your entry is kept; tap Confirm to retry.' : ''));
+  });
+});
+
+/* ----------------------------------- Boot ----------------------------------- */
+document.querySelectorAll('dialog').forEach(function (d) {
+  d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
+  d.querySelectorAll('[data-close]').forEach(function (b) { b.addEventListener('click', function () { d.close(); }); });
+});
+$('search').addEventListener('input', render);
+document.addEventListener('visibilitychange', function () {
+  if (document.visibilityState === 'visible' && !document.querySelector('dialog[open]')) refresh();
+});
+setInterval(function () {
+  if (document.visibilityState === 'visible' && !document.querySelector('dialog[open]')) refresh();
+}, REFRESH_MS);
+
+$('subtitle').textContent = ITEMS.length + ' items · Dr. Malcolm Shadrach (OT)';
+buildFilters();
+render();
+renderLog();
+refresh();
+})();
+</script>
+</body>
+</html>
