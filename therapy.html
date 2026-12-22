@@ -89,7 +89,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 .count{margin:18px 0 10px;color:var(--muted);font-size:.9rem}
 ul.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
-li.item{display:flex;gap:8px;align-items:stretch}
+li.item{display:flex;gap:8px;align-items:stretch;animation:item-enter .22s ease both}
 button.row{flex:1;min-width:0;text-align:left;font:inherit;color:inherit;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.3fr) auto;gap:8px 18px;align-items:center;padding:16px 18px;background:var(--surface);border:1.5px solid var(--line);border-left:8px solid var(--orange);border-radius:6px;cursor:pointer;transition:border-color .15s,transform .15s}
 button.row:hover{border-color:var(--ink);border-left-color:var(--orange);transform:translateX(2px)}
 button.row:disabled{opacity:.55;cursor:default;transform:none}
@@ -106,6 +106,25 @@ li.item.archived button.row{border-left-color:var(--line-strong)}
 .edit{align-self:stretch}
 .empty{padding:24px;border:1.5px dashed var(--line-strong);border-radius:6px;color:var(--muted)}
 .note{margin-top:28px;font-size:.85rem;color:var(--muted);max-width:70ch}
+.log-dialog{width:min(760px,calc(100vw - 24px))}
+.log-content{max-height:calc(100vh - 28px)}
+.log-scope{margin:0;color:var(--muted);font-size:.9rem}
+.log-groups{display:flex;gap:8px}
+.log-groups .btn[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.log-layout{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:16px;min-height:240px}
+.log-patients{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;max-height:42vh;overflow:auto}
+.log-patients button{width:100%;text-align:left}
+.log-patients button[aria-pressed="true"]{border-color:var(--orange);box-shadow:inset 4px 0 var(--orange)}
+.log-detail{min-width:0;border-left:1px solid var(--line);padding-left:16px}
+.log-detail h3{margin:0 0 12px;font-size:1.15rem;overflow-wrap:anywhere}
+.log-entries{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.log-entry{border:1px solid var(--line);border-radius:6px;padding:12px;animation:item-enter .2s ease both}
+.log-entry time{display:block;color:var(--muted);font-size:.85rem;margin-bottom:8px}
+.log-changes{margin:0;display:grid;gap:8px}
+.log-changes dt{font-weight:700}
+.log-changes dd{margin:2px 0 0;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+.log-empty{padding:14px;border:1px dashed var(--line-strong);border-radius:6px;color:var(--muted)}
+.log-transition{animation:screen-enter .22s ease both}
 dialog{border:1.5px solid var(--ink);border-radius:10px;background:var(--surface);color:var(--ink);padding:0;width:min(680px,calc(100vw - 24px));max-height:calc(100vh - 24px);opacity:0;transform:translateY(14px) scale(.985);transition:opacity .22s ease,transform .22s ease,display .22s allow-discrete,overlay .22s allow-discrete}
 dialog[open]{opacity:1;transform:translateY(0) scale(1)}
 dialog:not([open]){opacity:0;transform:translateY(14px) scale(.985)}
@@ -141,6 +160,7 @@ details.prefill summary{cursor:pointer;font-weight:700}
 .toast.show{transform:translate(-50%,0)}
 #auth:not([hidden]),#app:not([hidden]){animation:screen-enter .3s ease both}
 @keyframes screen-enter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes item-enter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
   button.row:hover{transform:none}
@@ -159,6 +179,9 @@ details.prefill summary{cursor:pointer;font-weight:700}
   .act{grid-column:2;grid-row:1;align-items:center}
   .row2{grid-template-columns:1fr}
   .kv{grid-template-columns:1fr}
+  .log-layout{grid-template-columns:1fr;gap:12px}
+  .log-patients{max-height:24vh}
+  .log-detail{border-left:0;border-top:1px solid var(--line);padding:14px 0 0}
 }
 @media (max-width:420px){
   h1{font-size:1.75rem}
@@ -202,7 +225,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 
     <p class="count" id="count" aria-live="polite"></p>
     <ul class="list" id="list"></ul>
-    <p class="note">FN / AN badges show whether a Forenoon / Afternoon session has already been logged today. Each patient gets a separate entry for each daytime.</p>
+    <p class="note" id="updatedNote">Updated by Dr. Malcolm Shadrach | No admin edits recorded on this device</p>
   </section>
 </main>
 
@@ -229,10 +252,31 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
     </div>
     <nav class="menu-actions" aria-label="Account options">
       <button class="btn small" id="adminToggle" type="button" aria-pressed="false" hidden>Admin mode</button>
+      <button class="btn small" id="logOpen" type="button">Log</button>
       <button class="btn small" id="refreshBtn" type="button">Refresh</button>
       <a class="btn small" href="index.html">Hub</a>
       <button class="btn small" id="signOutBtn" type="button">Sign out</button>
     </nav>
+  </div>
+</dialog>
+
+<!-- Patient change history -->
+<dialog class="log-dialog" id="logDlg" aria-labelledby="logTitle">
+  <div class="dlg log-content">
+    <div class="dlg-head">
+      <div><h2 id="logTitle">Patient change log</h2><p class="log-scope">History recorded by admin edits on this browser and device.</p></div>
+      <button class="dlg-close" id="logClose" type="button" aria-label="Close log">&times;</button>
+    </div>
+    <div class="log-groups" role="group" aria-label="Patient group">
+      <button class="btn small" id="logCurrent" type="button" aria-pressed="true">Current</button>
+      <button class="btn small" id="logArchived" type="button" aria-pressed="false">Archived</button>
+    </div>
+    <div class="log-layout">
+      <ul class="log-patients" id="logPatients" aria-label="Patients"></ul>
+      <section class="log-detail" id="logDetail" aria-live="polite">
+        <p class="log-empty">Select a patient to view recorded changes.</p>
+      </section>
+    </div>
   </div>
 </dialog>
 
@@ -321,6 +365,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 'use strict';
 
 var CACHE_KEY = 'srrc-patient-cache';
+var AUDIT_KEY = 'srrc-patient-change-log';
 var DAYTIMES = ['Forenoon', 'Afternoon'];
 var REFRESH_AFTER_MS = 60000;
 
@@ -328,7 +373,8 @@ var state = {
   user: null, patients: [], sessions: {},
   faculty: '', term: '', adminMode: false, showArchived: false,
   offline: false, loadedAt: 0, loading: false,
-  current: null, editing: null, reqId: null
+  current: null, editing: null, reqId: null,
+  logGroup: 'current', logPatient: null, logPatients: []
 };
 
 function $(id){ return document.getElementById(id); }
@@ -341,6 +387,56 @@ function read(k){ try { return JSON.parse(localStorage.getItem(k) || 'null'); } 
 function fmtDate(iso){ if (!iso) return 'Not set'; var p = iso.split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : iso; }
 function show(node, on){ node.hidden = !on; }
 function setText(id, msg){ var n = $(id); n.textContent = msg || ''; n.hidden = !msg; }
+function auditData(){
+  var data = read(AUDIT_KEY);
+  return data && Array.isArray(data.entries) ? data : { entries: [], lastUpdatedAt: '' };
+}
+function auditTime(value){
+  var date = new Date(value);
+  return isNaN(date.getTime()) ? 'Unknown date' : date.toLocaleString();
+}
+function displayValue(value){
+  if (Array.isArray(value)) return value.join('\n') || 'Not set';
+  return value === '' || value === null || value === undefined ? 'Not set' : String(value);
+}
+function patientChanges(before, after){
+  var labels = {
+    name: 'Name', age: 'Age', sex: 'Sex', status: 'Admission status', faculty: 'Faculty lead',
+    prevDate: 'Previous assessment date', findings: 'Assessment findings', goals: 'Goals'
+  };
+  var changes = [];
+  Object.keys(labels).forEach(function(key){
+    var oldValue = before ? displayValue(before[key]) : 'Not set';
+    var newValue = displayValue(after[key]);
+    if (oldValue !== newValue) changes.push({ field: labels[key], before: oldValue, after: newValue });
+  });
+  return changes;
+}
+function recordAudit(patientName, changes, previousName){
+  if (!changes.length) return true;
+  var data = auditData(), timestamp = new Date().toISOString();
+  var patientKey = keyOf(patientName), previousKey = previousName ? keyOf(previousName) : '';
+  if (previousKey && previousKey !== patientKey) {
+    data.entries.forEach(function(entry){
+      if (entry.patientKey === previousKey) {
+        entry.patientKey = patientKey;
+        entry.patientName = patientName;
+      }
+    });
+  }
+  data.entries.push({ patientKey: patientKey, patientName: patientName, updatedAt: timestamp, changes: changes });
+  data.lastUpdatedAt = timestamp;
+  try {
+    localStorage.setItem(AUDIT_KEY, JSON.stringify(data));
+    updateUpdatedNote(data.lastUpdatedAt);
+    return true;
+  } catch(e) {
+    return false;
+  }
+}
+function updateUpdatedNote(timestamp){
+  $('updatedNote').textContent = 'Updated by Dr. Malcolm Shadrach | ' + (timestamp ? auditTime(timestamp) : 'No admin edits recorded on this device');
+}
 
 var toastTimer = null;
 function toast(msg){
@@ -384,6 +480,7 @@ function refresh(){
 function showApp(){
   show($('boot'), false); show($('fatal'), false); show($('app'), true); show($('stats'), true);
   show($('menuOpen'), true); show($('floatingTools'), true);
+  updateUpdatedNote(auditData().lastUpdatedAt);
   $('whoName').textContent = state.user.name;
   $('whoRole').textContent = state.user.designation + ' | ' + state.user.email;
   show($('adminToggle'), !!state.user.admin);
@@ -412,7 +509,28 @@ function signOut(){
 $('menuOpen').addEventListener('click', function(){ $('menuDlg').showModal(); $('menuOpen').setAttribute('aria-expanded', 'true'); });
 $('menuClose').addEventListener('click', function(){ $('menuDlg').close(); });
 $('menuDlg').addEventListener('click', function(ev){ if (ev.target === $('menuDlg')) $('menuDlg').close(); });
-$('menuDlg').addEventListener('close', function(){ $('menuOpen').setAttribute('aria-expanded', 'false'); $('menuOpen').focus(); });
+$('menuDlg').addEventListener('close', function(){
+  $('menuOpen').setAttribute('aria-expanded', 'false');
+  if (!document.querySelector('dialog[open]')) $('menuOpen').focus();
+});
+$('logOpen').addEventListener('click', function(){
+  $('menuDlg').close();
+  state.logPatients = state.patients.slice();
+  state.logGroup = 'current'; state.logPatient = null;
+  renderLogView();
+  $('logDlg').showModal();
+  if (state.user.admin && !state.offline) {
+    call('list', { includeArchived: true }).then(function(j){
+      state.logPatients = j.patients || [];
+      renderLogView();
+    }).catch(handleAuthLoss);
+  }
+});
+$('logClose').addEventListener('click', function(){ $('logDlg').close(); });
+$('logDlg').addEventListener('click', function(ev){ if (ev.target === $('logDlg')) $('logDlg').close(); });
+$('logDlg').addEventListener('close', function(){ $('menuOpen').focus(); });
+$('logCurrent').addEventListener('click', function(){ state.logGroup = 'current'; state.logPatient = null; renderLogView(); });
+$('logArchived').addEventListener('click', function(){ state.logGroup = 'archived'; state.logPatient = null; renderLogView(); });
 $('signOutBtn').addEventListener('click', signOut);
 $('refreshBtn').addEventListener('click', function(){
   $('menuDlg').close();
@@ -459,8 +577,9 @@ function render(){
   }).sort(function(a, b){ return a.name.localeCompare(b.name); });
 
   var list = $('list'); list.textContent = '';
-  rows.forEach(function(p){
+  rows.forEach(function(p, index){
     var li = el('li', 'item' + (p.active ? '' : ' archived'));
+    li.style.animationDelay = Math.min(index * 20, 180) + 'ms';
     var btn = el('button', 'row'); btn.type = 'button'; btn.disabled = !p.active || state.offline;
     btn.setAttribute('aria-label', 'Log a session for ' + p.name);
     var left = el('div'); left.appendChild(el('div', 'name', p.name));
@@ -491,6 +610,73 @@ function render(){
   });
   if (!rows.length) { var e = el('li'); e.appendChild(el('div', 'empty', 'No patients match. Clear the search or choose all faculty.')); list.appendChild(e); }
   $('count').textContent = rows.length + ' of ' + state.patients.length + ' patients';
+}
+
+function renderLogView(){
+  var current = state.logGroup === 'current';
+  $('logCurrent').setAttribute('aria-pressed', String(current));
+  $('logArchived').setAttribute('aria-pressed', String(!current));
+  var list = $('logPatients'), detail = $('logDetail');
+  list.textContent = ''; detail.textContent = '';
+  [list, detail].forEach(function(node){
+    node.classList.remove('log-transition');
+    void node.offsetWidth;
+    node.classList.add('log-transition');
+  });
+  var patients = state.logPatients.filter(function(p){ return current ? p.active : !p.active; })
+    .sort(function(a, b){ return a.name.localeCompare(b.name); });
+
+  if (!current && (!state.user || !state.user.admin)) {
+    list.appendChild(el('li', 'log-empty', 'Archived patients are only available to admin accounts.'));
+  } else if (!patients.length) {
+    list.appendChild(el('li', 'log-empty', current ? 'No current patients.' : 'No archived patients.'));
+  } else {
+    patients.forEach(function(p){
+      var li = el('li'), button = el('button', 'btn small', p.name);
+      button.type = 'button';
+      button.setAttribute('aria-pressed', String(!!state.logPatient && keyOf(state.logPatient) === keyOf(p.name)));
+      button.addEventListener('click', function(){
+        state.logPatient = p.name; renderLogView();
+        var selectedButton = document.querySelector('#logPatients button[aria-pressed="true"]');
+        if (selectedButton) selectedButton.focus();
+      });
+      li.appendChild(button); list.appendChild(li);
+    });
+  }
+
+  if (!state.logPatient) {
+    detail.appendChild(el('p', 'log-empty', 'Select a patient to view recorded changes.'));
+    return;
+  }
+  var selected = patients.filter(function(p){ return keyOf(p.name) === keyOf(state.logPatient); })[0];
+  if (!selected) {
+    state.logPatient = null;
+    detail.appendChild(el('p', 'log-empty', 'Select a patient to view recorded changes.'));
+    return;
+  }
+  detail.appendChild(el('h3', '', selected.name));
+  var key = keyOf(selected.name);
+  var entries = auditData().entries.filter(function(entry){
+    return entry.patientKey === key || (!entry.patientKey && keyOf(entry.patientName) === key);
+  }).sort(function(a, b){ return String(b.updatedAt).localeCompare(String(a.updatedAt)); });
+  if (!entries.length) {
+    detail.appendChild(el('p', 'log-empty', 'No tracked admin edits for this patient on this device.'));
+    return;
+  }
+  var entryList = el('ul', 'log-entries');
+  entries.forEach(function(entry){
+    var item = el('li', 'log-entry'), time = el('time');
+    time.dateTime = entry.updatedAt || '';
+    time.textContent = auditTime(entry.updatedAt);
+    item.appendChild(time);
+    var changes = el('dl', 'log-changes');
+    (entry.changes || []).forEach(function(change){
+      changes.appendChild(el('dt', '', change.field));
+      changes.appendChild(el('dd', '', 'Before: ' + change.before + '\nAfter: ' + change.after));
+    });
+    item.appendChild(changes); entryList.appendChild(item);
+  });
+  detail.appendChild(entryList);
 }
 
 $('q').addEventListener('input', function(){ state.term = $('q').value; render(); });
@@ -621,8 +807,14 @@ $('patientForm').addEventListener('submit', function(ev){
   if ($('pAge').value === '' || !isFinite(patient.age) || patient.age < 0 || patient.age > 120) return setText('pErr', 'Enter a valid age.');
   if (!patient.faculty) return setText('pErr', 'Faculty lead is required.');
   setText('pErr', ''); $('pSave').disabled = true;
-  call('savePatient', { original: state.editing ? state.editing.name : '', patient: patient })
-    .then(function(){ $('patientDlg').close(); toast('Patient saved'); return refresh(); })
+  var previousPatient = state.editing;
+  call('savePatient', { original: previousPatient ? previousPatient.name : '', patient: patient })
+    .then(function(){
+      var logged = recordAudit(patient.name, patientChanges(previousPatient, patient), previousPatient && previousPatient.name);
+      $('patientDlg').close();
+      toast(logged ? 'Patient saved' : 'Patient saved, but the local change history could not be saved');
+      return refresh();
+    })
     .catch(function(e){
       $('pSave').disabled = false;
       if (e.code === 'AUTH' || e.code === 'LOCKED' || e.code === 'FORBIDDEN') { $('patientDlg').close(); handleAuthLoss(e); return; }
@@ -636,7 +828,12 @@ $('pArchive').addEventListener('click', function(){
   if (!restoring && !window.confirm('Archive ' + p.name + '? They will disappear from the session list. History is kept and you can restore them.')) return;
   $('pArchive').disabled = true;
   call('setPatientActive', { name: p.name, active: restoring })
-    .then(function(){ $('patientDlg').close(); toast(restoring ? 'Patient restored' : 'Patient archived'); return refresh(); })
+    .then(function(){
+      var logged = recordAudit(p.name, [{ field: 'Status', before: restoring ? 'Archived' : 'Current', after: restoring ? 'Current' : 'Archived' }]);
+      $('patientDlg').close();
+      toast(!logged ? 'Patient status saved, but the local change history could not be saved' : (restoring ? 'Patient restored' : 'Patient archived'));
+      return refresh();
+    })
     .catch(function(e){ $('pArchive').disabled = false; setText('pErr', e.message); });
 });
 
@@ -650,8 +847,17 @@ $('dateForm').addEventListener('submit', function(ev){
   var d = $('dDate').value;
   if (!d) return setText('dErr', 'Choose a date.');
   $('dSave').disabled = true;
+  var patientsBefore = activePatients().slice();
   call('setAllAssessmentDates', { date: d })
-    .then(function(j){ $('dateDlg').close(); toast('Updated ' + j.updated + ' patients'); return refresh(); })
+    .then(function(j){
+      var logged = true;
+      patientsBefore.forEach(function(p){
+        if (p.prevDate !== d && !recordAudit(p.name, [{ field: 'Previous assessment date', before: displayValue(p.prevDate), after: d }])) logged = false;
+      });
+      $('dateDlg').close();
+      toast(logged ? 'Updated ' + j.updated + ' patients' : 'Dates updated, but the local change history could not be saved');
+      return refresh();
+    })
     .catch(function(e){ $('dSave').disabled = false; setText('dErr', e.message); });
 });
 
