@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SRRC Attendance</title>
+<title>Attendance</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%94%B6%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -28,7 +28,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .icon-btn:hover{border-color:var(--amber)}
 .icon-btn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .topbar>div{text-align:center;min-width:0}
-.topbar h1{margin:0;font:600 1.5rem/1.15 'Archivo',sans-serif;letter-spacing:-.02em}
+.topbar h1{margin:0;font:600 1.5rem/1.15 'Archivo',sans-serif;letter-spacing:-.02em;text-transform:uppercase}
 .topbar .sub{margin:2px 0 0;font:600 .85rem/1.3 'Archivo',sans-serif;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* side menu */
@@ -57,9 +57,8 @@ main{max-width:560px;margin:0 auto;padding:18px 16px calc(108px + env(safe-area-
 .slot.done .val{color:var(--green)}
 .slot.now .lbl::after{content:' · now';color:var(--amber)}
 .record-actions,.scope-actions{display:flex;gap:4px;align-items:center}
-.float-btn{width:46px;height:46px;display:grid;place-items:center;flex:none;padding:0;background:var(--amber);border:0;border-radius:50%;cursor:pointer;color:#000;text-decoration:none;transition:transform .16s ease,filter .16s ease}
-.float-btn:hover{filter:brightness(.92)}
-.float-btn:active{transform:scale(.98)}
+.float-btn{width:46px;height:46px;display:grid;place-items:center;flex:none;padding:0;background:transparent;border:0;border-radius:50%;cursor:pointer;color:var(--dim);text-decoration:none;transition:transform .16s ease,background .16s ease,color .16s ease}
+.float-btn:active{transform:scale(.98);background:var(--amber);color:#000}
 .scope-actions .float-btn{background:transparent;color:var(--dim)}
 .scope-actions .float-btn[aria-pressed="true"]{background:var(--amber);color:#000}
 .float-btn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
@@ -77,10 +76,10 @@ ul.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;ga
 .empty{padding:26px 14px;text-align:center;color:var(--dim);border:1px dashed var(--ink-500);border-radius:10px;font-size:14px}
 
 /* mark view */
-.mark-wrap{display:flex;flex-direction:column;align-items:center;gap:20px;padding:10px 0}
-.mark-btn{position:relative;width:min(64vw,250px);aspect-ratio:1;border-radius:50%;border:0;cursor:pointer;display:grid;place-items:center;text-align:center;padding:18px;font-weight:700;font-size:19px;line-height:1.2;color:#000;background:var(--amber);box-shadow:0 0 0 8px rgba(242,96,12,.18),0 18px 40px -12px rgba(242,96,12,.6);transition:transform .12s,background .2s,box-shadow .2s}
+.mark-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;min-height:calc(100vh - 190px);padding:10px 0}
+.mark-btn{position:relative;width:min(64vw,250px);aspect-ratio:1;border-radius:50%;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px;font-weight:700;font-size:19px;line-height:1.2;color:#000;background:var(--amber);box-shadow:0 0 0 8px rgba(242,96,12,.18),0 18px 40px -12px rgba(242,96,12,.6);transition:transform .12s,background .2s,box-shadow .2s}
 .mark-btn:not(:disabled):active{transform:scale(.97)}
-.mark-btn small{display:block;margin-top:6px;font:500 12px 'IBM Plex Mono',monospace;letter-spacing:.04em}
+.mark-btn small{margin-top:6px;font:500 12px 'IBM Plex Mono',monospace;letter-spacing:.04em}
 .mark-btn:disabled{cursor:not-allowed;color:var(--dim);background:var(--ink-700);box-shadow:0 0 0 8px rgba(255,255,255,.04);border:1px solid var(--ink-600)}
 .mark-btn.busy{cursor:progress}
 .mark-btn.done{color:#000;background:var(--green);box-shadow:0 0 0 8px rgba(34,197,94,.2)}
@@ -118,7 +117,7 @@ ul.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;ga
     <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
   </button>
   <div>
-    <h1 id="viewTitle">Attendance</h1>
+    <h1 id="viewTitle">ATTENDANCE</h1>
     <p class="sub" id="viewSub"></p>
   </div>
 </header>
@@ -220,7 +219,7 @@ if (!SRRCAuth.requireAuth()) return;
 
 var TOKEN_RE = /^[A-Za-z0-9-]{8,64}$/;
 var JSQR_URL = 'https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js';
-var TITLES = { record: 'Attendance', mark: 'Mark attendance', scan: 'Scanner' };
+var TITLES = { record: 'Attendance', mark: 'GREEN ZONE', scan: 'Scanner' };
 
 var state = {
   view: '', user: SRRCAuth.getUser(), zone: null, daytime: '', date: '',
@@ -239,6 +238,12 @@ function el(tag, cls, text) {
 }
 function makeErr(code, message) { var e = new Error(message); e.code = code; return e; }
 function fmtDate(iso) { var p = String(iso || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : iso; }
+function fmtTime(time) {
+  var match = /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(String(time || ''));
+  if (!match) return time || '';
+  var hour = Number(match[1]);
+  return (hour % 12 || 12) + ':' + match[2] + ' ' + (hour < 12 ? 'AM' : 'PM');
+}
 function setText(id, msg) { var n = $(id); n.textContent = msg || ''; n.hidden = !msg; }
 
 var toastTimer = null;
@@ -345,7 +350,7 @@ function renderToday() {
     var box = $(s[1]);
     box.classList.toggle('done', !!t);
     box.classList.toggle('now', state.daytime === s[0]);
-    $(s[2]).textContent = t ? '✓ ' + t : (state.zone ? 'Not yet' : '…');
+    $(s[2]).textContent = t ? '✓ ' + fmtTime(t) : (state.zone ? 'Not yet' : '…');
   });
 }
 
@@ -358,7 +363,7 @@ function renderRecords() {
     li.appendChild(el('span', 'dt', r.daytime === 'Forenoon' ? 'FN' : 'AN'));
     var main = el('div', 'main');
     main.appendChild(el('div', 'name', all ? r.name : fmtDate(r.date) + ' · ' + r.daytime));
-    main.appendChild(el('div', 'meta', all ? r.daytime + ' · ' + r.time : r.time + ' · ' + r.status));
+    main.appendChild(el('div', 'meta', all ? r.daytime + ' · ' + fmtTime(r.time) : fmtTime(r.time) + ' · ' + r.status));
     li.appendChild(main);
     li.appendChild(el('span', 'chip' + (r.method === 'QR' ? ' qr' : ''), r.method));
     list.appendChild(li);
@@ -458,7 +463,7 @@ function renderMark() {
     case 'loading': btnLabel('Loading…'); break;
     case 'error': btnLabel('Unavailable'); line(m.msg, 'bad'); break;
     case 'noaccess': btnLabel('Not available'); line('Your account is not set up to record attendance. Ask an admin to turn it on.', 'bad'); break;
-    case 'done': btnLabel('Marked ✓', m.time); line('Attendance recorded for the ' + state.daytime.toLowerCase() + ' session.', 'big ok'); break;
+    case 'done': btnLabel('Marked ✓', fmtTime(m.time)); line('Attendance recorded for the ' + state.daytime.toLowerCase() + ' session.', 'big ok'); break;
     case 'geoerr': btnLabel('Location off'); line(m.msg, 'bad'); break;
     case 'locating': btnLabel('Finding you…'); line('Waiting for your location. This can take a few seconds.', 'mono'); break;
     case 'weak':
@@ -483,7 +488,7 @@ $('markBtn').addEventListener('click', function () {
     return call('mark', { latitude: fix.lat, longitude: fix.lon, accuracy: fix.acc, device: navigator.userAgent.slice(0, 180) });
   }).then(function (j) {
     state.marked[j.daytime] = j.time;
-    toast('Attendance recorded · ' + j.daytime + ' ' + j.time);
+    toast('Attendance recorded · ' + j.daytime + ' ' + fmtTime(j.time));
   }).catch(function (e) {
     if (e.code === 'AUTH') { handleErr(e); return; }
     if (e.code === 'DUPLICATE') loadZone();
@@ -584,7 +589,7 @@ function showResult(j) {
   box.textContent = '';
   var r = el('div', 'result');
   r.appendChild(el('strong', '', 'Attendance recorded'));
-  r.appendChild(el('div', '', j.daytime + ' session · ' + j.time));
+  r.appendChild(el('div', '', j.daytime + ' session · ' + fmtTime(j.time)));
   box.appendChild(r);
 }
 
@@ -602,7 +607,7 @@ function submitToken(token) {
   }).then(function (j) {
     scanMsg('');
     showResult(j);
-    toast('Attendance recorded · ' + j.daytime + ' ' + j.time);
+    toast('Attendance recorded · ' + j.daytime + ' ' + fmtTime(j.time));
     state.marked[j.daytime] = j.time;
     renderToday();
   }).catch(function (e) {
@@ -636,7 +641,7 @@ loadZone().then(function () {
     submitToken(deepToken);
   }
 });
-if (!deepToken) setView(TITLES[hash] ? hash : 'record');
+if (!deepToken) setView(TITLES[hash] ? hash : 'mark');
 })();
 </script>
 </body>
