@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SRRC Attendance QR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink-900:#000;--ink-800:#0A0A0A;--ink-700:#161616;--ink-600:#2A2A2A;--dim:#8C8C8C;--amber:#F2600C;--green:#22C55E;--red:#FF7A7A;box-sizing:border-box}
+*,*::before,*::after{box-sizing:inherit}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%;background:var(--ink-900);color:#fff;font-family:'Inter',system-ui,sans-serif}
+body{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;text-align:center;background:radial-gradient(ellipse 900px 500px at 50% -5%,rgba(242,96,12,.14),transparent 60%),linear-gradient(180deg,var(--ink-800),var(--ink-900));background-attachment:fixed}
+.eyebrow{font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);margin:0 0 6px}
+h1{margin:0 0 4px;font-size:clamp(22px,4vw,34px);font-weight:700}
+.session{font:500 14px 'IBM Plex Mono',monospace;color:var(--dim);margin:0 0 18px}
+#qrbox{background:#fff;padding:16px;border-radius:16px;box-shadow:0 20px 50px -20px rgba(0,0,0,.8);min-width:332px;min-height:332px;display:grid;place-items:center}
+#qrbox img,#qrbox canvas{display:block}
+.count{margin:18px 0 0;font:700 28px 'Inter',sans-serif}
+.label{font:400 12px 'IBM Plex Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-top:4px}
+.status{min-height:22px;margin-top:14px;font-size:14px;color:var(--dim)}
+.status.bad{color:var(--red)}
+.marked{margin-top:14px;font:500 14px 'IBM Plex Mono',monospace;color:var(--green)}
+.clock{position:fixed;top:12px;right:16px;font:400 14px 'IBM Plex Mono',monospace;color:var(--dim)}
+.back{position:fixed;top:12px;left:16px;font:500 13px 'IBM Plex Mono',monospace;color:var(--dim);text-decoration:none}
+.back:hover{color:var(--amber)}
+.card{max-width:420px;padding:22px;background:var(--ink-700);border:1px solid var(--ink-600);border-radius:14px}
+.card a{color:var(--amber)}
+@media (max-width:420px){#qrbox{min-width:0;min-height:0;width:100%}}
+</style>
+</head>
+<body>
+<a class="back" href="attendance.html">&larr; Attendance</a>
+<div class="clock" id="clock">--</div>
+
+<div class="card" id="denied" hidden>
+  <h1 style="font-size:20px">Admins only</h1>
+  <p id="deniedMsg"></p>
+  <p><a href="index.html">Back to the hub</a></p>
+</div>
+
+<div id="stage" hidden>
+  <p class="eyebrow">SRRC Neuro OT</p>
+  <h1>Scan to mark attendance</h1>
+  <p class="session" id="session">--</p>
+  <div id="qrbox" aria-label="Attendance QR code"></div>
+  <div class="count" id="countdown">--</div>
+  <div class="label">Refreshes in</div>
+  <div class="marked" id="marked"></div>
+  <div class="status" id="status" role="status" aria-live="polite"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="config.js"></script>
+<script src="srrc-auth.js"></script>
+<script>
+(function () {
+'use strict';
+
+if (!SRRCAuth.requireAuth()) return;
+
+/* The display refreshes every ROTATE_S seconds, but each token stays valid for the server's full
+   validity window, so people who scanned the previous image still have time to finish. */
+var ROTATE_S = 120;
+var countdown = ROTATE_S;
+var timer = null;
+var generating = false;
+var daytime = '';
+
+function $(id) { return document.getElementById(id); }
+function setStatus(msg, bad) { var n = $('status'); n.textContent = msg || ''; n.className = 'status' + (bad ? ' bad' : ''); }
+
+function tickClock() {
+  $('clock').textContent = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+}
+setInterval(tickClock, 1000); tickClock();
+
+function show(stage) { $('stage').hidden = !stage; $('denied').hidden = stage; }
+function deny(msg) { $('deniedMsg').textContent = msg; show(false); }
+
+/** Students open attendance.html?token=... when they scan with their phone camera. */
+function attendanceUrl(token) {
+  return new URL('attendance.html', location.href).href + '?token=' + encodeURIComponent(token);
+}
+
+function drawQR(token) {
+  var box = $('qrbox');
+  box.textContent = '';
+  new QRCode(box, { text: attendanceUrl(token), width: 300, height: 300, correctLevel: QRCode.CorrectLevel.H });
+}
+
+function updateCountdown() { $('countdown').textContent = String(Math.max(countdown, 0)).padStart(2, '0') + ' sec'; }
+
+function startCountdown() {
+  if (timer) clearInterval(timer);
+  updateCountdown();
+  timer = setInterval(function () {
+    countdown--;
+    updateCountdown();
+    if (countdown <= 0) { clearInterval(timer); newToken(); }
+  }, 1000);
+}
+
+function newToken() {
+  if (generating) return;
+  generating = true;
+  setStatus('Generating a secure QR code…');
+  SRRCAuth.call('attendance', 'newToken').then(function (j) {
+    generating = false;
+    show(true);
+    daytime = j.daytime;
+    $('session').textContent = j.daytime + ' session · ' + j.date.split('-').reverse().join('/');
+    drawQR(j.token);
+    setStatus('QR code active');
+    countdown = ROTATE_S;
+    startCountdown();
+    refreshCount();
+  }).catch(function (e) {
+    generating = false;
+    if (e.code === 'AUTH') { SRRCAuth.redirectToLogin(); return; }
+    if (e.code === 'FORBIDDEN') { deny('Only admins can open the QR display. Sign in with an admin account.'); return; }
+    show(true);
+    setStatus(e.message + ' Retrying in 5 seconds…', true);
+    setTimeout(newToken, 5000);
+  });
+}
+
+function refreshCount() {
+  SRRCAuth.call('attendance', 'records', { scope: 'all' }).then(function (j) {
+    var n = (j.records || []).filter(function (r) { return r.daytime === daytime; }).length;
+    $('marked').textContent = n + ' marked so far this ' + daytime.toLowerCase();
+  }).catch(function () { /* the count is a nicety; ignore failures */ });
+}
+setInterval(function () { if (daytime && document.visibilityState === 'visible') refreshCount(); }, 30000);
+
+newToken();
+})();
+</script>
+</body>
+</html>
