@@ -21,7 +21,8 @@
     --amber-dim:#C94E09;
     --mint:#FFFFFF;
     --radius:14px;
-    --logo-width:210px;
+    --logo-width:250px;
+    --carousel-offset:24px;
 
     --nav-prev-x:0px;
     --nav-prev-y:0px;
@@ -62,9 +63,7 @@
     position:fixed;
     inset:0;
     z-index:0;
-    background:
-      radial-gradient(ellipse 900px 500px at 50% -5%, rgba(242,96,12,0.14), transparent 60%),
-      linear-gradient(180deg, var(--ink-800) 0%, var(--ink-900) 100%);
+    background:var(--ink-900);
   }
 
   main{
@@ -125,7 +124,7 @@
     display:flex;
     align-items:center;
     justify-content:center;
-    margin-top:6px;
+    margin-top:var(--carousel-offset);
   }
 
   .carousel-stage{
@@ -153,11 +152,12 @@
     text-align:center;
     gap:16px;
     will-change:transform, opacity;
-    transition:transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease, border-color 0.18s ease, background 0.18s ease;
+    transition:transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease, filter 0.18s ease, border-color 0.18s ease, background 0.18s ease;
     box-shadow:none;
   }
 
   .link-card.no-anim{ transition:none; }
+  .link-card.is-neighbor{ filter:grayscale(1); }
 
   .link-card:focus-visible{
     outline:2px solid var(--amber);
@@ -298,7 +298,7 @@
     }
     .carousel{
       position:fixed;
-      top:50%;
+      top:calc(50% + var(--carousel-offset));
       left:50%;
       width:min(500px, calc(100vw - 32px));
       margin:0;
@@ -306,8 +306,16 @@
     }
     .dots{
       position:fixed;
-      top:calc(50% + clamp(90px, 15vh, 150px) + 20px);
+      top:calc(50% + var(--carousel-offset) + clamp(90px, 15vh, 150px) + 20px);
       left:50%;
+      margin:0;
+      transform:translateX(-50%);
+    }
+    #signOutBtn{
+      position:fixed;
+      top:calc(50% + var(--carousel-offset) + clamp(90px, 15vh, 150px) + 50px);
+      left:50%;
+      z-index:1;
       margin:0;
       transform:translateX(-50%);
     }
@@ -390,6 +398,7 @@
   }
   #signOutBtn{
     display:none; align-items:center; justify-content:center;
+    margin-top:20px;
     padding:8px 18px; color:var(--amber); background:transparent; cursor:pointer;
     border:1px solid var(--amber); border-radius:999px;
     font:inherit; text-transform:uppercase; letter-spacing:0.08em;
@@ -398,6 +407,10 @@
   body.authed #signOutBtn{ display:inline-flex; }
   #signOutBtn:hover{ background:rgba(242,96,12,0.1); }
   #signOutBtn:active{ transform:scale(0.98); }
+  @media (min-height:560px){
+    #signOutBtn{ margin-top:0; }
+    #signOutBtn:active{ transform:translateX(-50%) scale(0.98); }
+  }
   #signOutBtn:focus-visible{ outline:2px solid var(--amber); outline-offset:3px; }
 </style>
 </head>
@@ -456,7 +469,7 @@
           <span class="icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1Z"></path><rect x="5" y="6" width="14" height="15" rx="2"></rect><polyline points="9 13 11 15 15 11"></polyline></svg>
           </span>
-          <p class="link-title">THERAPY REGISTRY</p>
+          <p class="link-title">SESSIONS</p>
         </a>
 
         <a class="link-card" href="inventory.html" target="_blank" rel="noopener" data-index="6">
@@ -481,11 +494,11 @@
     </div>
 
     <div class="dots" id="dots"></div>
+    <button type="button" id="signOutBtn">Sign out</button>
   </main>
 
   <footer>
     <span>DR. MALCOLM SHADRACH</span>
-    <button type="button" id="signOutBtn">Sign out</button>
   </footer>
 
   <script src="config.js"></script>
@@ -533,6 +546,7 @@
         el.style.zIndex = z;
         el.style.pointerEvents = (abs <= 2) ? 'auto' : 'none';
         el.classList.toggle('is-active', active);
+        el.classList.toggle('is-neighbor', abs === 1);
         el.setAttribute('tabindex', active ? '0' : '-1');
       });
       dots.forEach(function(d, i){ d.classList.toggle('is-active', i === current); });
