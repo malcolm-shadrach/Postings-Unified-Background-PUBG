@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SRRC Attendance</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%94%B6%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink-900:#000; --ink-800:#0A0A0A; --ink-700:#161616; --ink-600:#2A2A2A; --ink-500:#3A3A3A;
+  --paper:#fff; --dim:#8C8C8C; --amber:#F2600C; --amber-dim:#C94E09; --green:#22C55E; --red:#FF7A7A;
+  --radius:14px;
+  box-sizing:border-box;
+}
+*,*::before,*::after{box-sizing:inherit}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%;background:var(--ink-900);color:var(--paper);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;background:radial-gradient(ellipse 900px 500px at 50% -5%,rgba(242,96,12,.14),transparent 60%),linear-gradient(180deg,var(--ink-800),var(--ink-900));background-attachment:fixed}
+button{font:inherit;color:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:rgba(10,10,10,.88);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--ink-600)}
+.icon-btn{width:42px;height:42px;display:grid;place-items:center;flex:none;background:var(--ink-700);border:1px solid var(--ink-600);border-radius:10px;cursor:pointer}
+.icon-btn:hover{border-color:var(--amber)}
+.icon-btn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.topbar h1{margin:0;font-size:17px;font-weight:600;letter-spacing:.01em}
+.topbar .sub{margin:0;font:400 11px 'IBM Plex Mono',monospace;color:var(--dim)}
+
+/* side menu */
+#scrim{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .2s}
+#scrim.open{opacity:1;pointer-events:auto}
+#drawer{position:fixed;top:0;bottom:0;left:0;z-index:40;width:min(82vw,290px);display:flex;flex-direction:column;background:var(--ink-800);border-right:1px solid var(--ink-600);transform:translateX(-102%);transition:transform .22s ease;padding:calc(16px + env(safe-area-inset-top,0px)) 14px calc(16px + env(safe-area-inset-bottom,0px))}
+#drawer.open{transform:translateX(0)}
+.brand{font:500 10.5px 'IBM Plex Mono',monospace;letter-spacing:.13em;text-transform:uppercase;color:var(--amber);margin:4px 8px 16px}
+.nav-item{display:flex;align-items:center;gap:12px;width:100%;padding:13px 12px;margin:0 0 4px;background:transparent;border:1px solid transparent;border-radius:10px;cursor:pointer;text-align:left;font-size:15px;font-weight:500;text-decoration:none;color:var(--paper)}
+.nav-item svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.nav-item:hover{background:var(--ink-700)}
+.nav-item[aria-current="page"]{background:rgba(242,96,12,.14);border-color:var(--amber);color:var(--amber)}
+.nav-sep{height:1px;background:var(--ink-600);margin:12px 4px}
+.nav-foot{margin-top:auto;padding:12px 8px 0;font:400 11px 'IBM Plex Mono',monospace;color:var(--dim);overflow-wrap:anywhere}
+.nav-foot strong{display:block;color:var(--paper);font-weight:500;font-size:12px}
+
+main{max-width:560px;margin:0 auto;padding:18px 16px calc(40px + env(safe-area-inset-bottom,0px))}
+.msg{margin:0 0 14px;padding:10px 14px;border-left:5px solid var(--amber);background:rgba(242,96,12,.1);border-radius:6px;font-size:14px}
+
+/* record view */
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.slot{padding:12px 14px;background:var(--ink-700);border:1px solid var(--ink-600);border-radius:var(--radius)}
+.slot .lbl{font:500 10.5px 'IBM Plex Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.slot .val{margin-top:4px;font-size:16px;font-weight:600}
+.slot.done{border-color:var(--green)}
+.slot.done .val{color:var(--green)}
+.slot.now .lbl::after{content:' · now';color:var(--amber)}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.seg{display:flex;border:1px solid var(--ink-600);border-radius:10px;overflow:hidden}
+.seg button{padding:0 14px;min-height:40px;background:var(--ink-700);border:0;border-right:1px solid var(--ink-600);cursor:pointer;font-weight:600;font-size:13px}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--amber);color:#000}
+input[type=date]{min-height:40px;padding:6px 10px;color:var(--paper);background:var(--ink-700);border:1px solid var(--ink-600);border-radius:10px;font:inherit;color-scheme:dark}
+.btn-small{min-height:40px;padding:0 14px;background:var(--ink-700);border:1px solid var(--ink-600);border-radius:10px;cursor:pointer;font-weight:600;font-size:13px}
+.btn-small:hover{border-color:var(--amber);color:var(--amber)}
+.count{margin:0 0 10px;font:400 12px 'IBM Plex Mono',monospace;color:var(--dim)}
+ul.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.rec{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px 14px;background:var(--ink-700);border:1px solid var(--ink-600);border-left:5px solid var(--amber);border-radius:10px}
+.rec .dt{min-width:34px;text-align:center;font:600 12px 'IBM Plex Mono',monospace;padding:4px 6px;border-radius:6px;background:var(--ink-600)}
+.rec .main{min-width:0}
+.rec .name{font-weight:600;overflow-wrap:anywhere}
+.rec .meta{font:400 12px 'IBM Plex Mono',monospace;color:var(--dim);margin-top:2px}
+.chip{font:500 11px 'IBM Plex Mono',monospace;padding:3px 9px;border-radius:999px;border:1px solid var(--ink-500);color:var(--dim);white-space:nowrap}
+.chip.qr{border-color:var(--amber);color:var(--amber)}
+.empty{padding:26px 14px;text-align:center;color:var(--dim);border:1px dashed var(--ink-500);border-radius:10px;font-size:14px}
+
+/* mark view */
+.mark-wrap{display:flex;flex-direction:column;align-items:center;gap:20px;padding:10px 0}
+.mark-btn{position:relative;width:min(64vw,250px);aspect-ratio:1;border-radius:50%;border:0;cursor:pointer;display:grid;place-items:center;text-align:center;padding:18px;font-weight:700;font-size:19px;line-height:1.2;color:#000;background:var(--amber);box-shadow:0 0 0 8px rgba(242,96,12,.18),0 18px 40px -12px rgba(242,96,12,.6);transition:transform .12s,background .2s,box-shadow .2s}
+.mark-btn:not(:disabled):active{transform:scale(.97)}
+.mark-btn small{display:block;margin-top:6px;font:500 12px 'IBM Plex Mono',monospace;letter-spacing:.04em}
+.mark-btn:disabled{cursor:not-allowed;color:var(--dim);background:var(--ink-700);box-shadow:0 0 0 8px rgba(255,255,255,.04);border:1px solid var(--ink-600)}
+.mark-btn.busy{cursor:progress}
+.mark-btn.done{color:#000;background:var(--green);box-shadow:0 0 0 8px rgba(34,197,94,.2)}
+.mark-btn.ready::after{content:'';position:absolute;inset:-8px;border-radius:50%;border:2px solid var(--amber);animation:pulse 1.8s ease-out infinite}
+@keyframes pulse{from{transform:scale(1);opacity:.7}to{transform:scale(1.18);opacity:0}}
+.mark-info{text-align:center;font-size:14px;line-height:1.55;max-width:34ch}
+.mark-info .big{font-weight:600;font-size:15px}
+.mark-info .mono{font:400 12px 'IBM Plex Mono',monospace;color:var(--dim)}
+.mark-info .bad{color:var(--red)}
+.mark-info .ok{color:var(--green)}
+
+/* scanner view */
+.cam{position:relative;width:100%;aspect-ratio:1;background:#000;border:1px solid var(--ink-600);border-radius:var(--radius);overflow:hidden}
+.cam video{width:100%;height:100%;object-fit:cover;display:block}
+.cam .frame{position:absolute;inset:18%;border:3px solid var(--amber);border-radius:16px;box-shadow:0 0 0 999px rgba(0,0,0,.45);pointer-events:none}
+.cam .idle{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:var(--dim);font-size:14px}
+.scan-actions{display:flex;gap:10px;margin:14px 0 8px}
+.btn{flex:1;min-height:46px;border-radius:10px;border:1px solid var(--ink-500);background:var(--ink-700);font-weight:700;cursor:pointer}
+.btn.primary{background:var(--amber);border-color:var(--amber);color:#000}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.scan-msg{min-height:44px;margin:8px 0 0;text-align:center;font-size:14px;line-height:1.5}
+.scan-msg.bad{color:var(--red)}.scan-msg.ok{color:var(--green)}
+.result{margin-top:12px;padding:18px;text-align:center;border:1px solid var(--green);border-radius:var(--radius);background:rgba(34,197,94,.08)}
+.result strong{display:block;font-size:18px;color:var(--green);margin-bottom:4px}
+
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,140px);z-index:60;max-width:calc(100vw - 32px);padding:12px 20px;background:var(--ink-900);border:1px solid var(--amber);border-radius:8px;font-weight:600;font-size:14px;transition:transform .25s}
+.toast.show{transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <button class="icon-btn" id="menuBtn" type="button" aria-label="Open menu" aria-controls="drawer" aria-expanded="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+  </button>
+  <div>
+    <h1 id="viewTitle">Attendance record</h1>
+    <p class="sub" id="viewSub"></p>
+  </div>
+</header>
+
+<div id="scrim"></div>
+<nav id="drawer" aria-label="Attendance menu">
+  <div class="brand">SRRC Neuro OT · Attendance</div>
+  <button class="nav-item" type="button" data-view="record">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="13" y2="16"/></svg>
+    Attendance record
+  </button>
+  <button class="nav-item" type="button" data-view="mark">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="8 12.5 11 15.5 16 9.5"/></svg>
+    Mark attendance
+  </button>
+  <button class="nav-item" type="button" data-view="scan">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><line x1="4" y1="12" x2="20" y2="12"/></svg>
+    Scanner
+  </button>
+  <div class="nav-sep"></div>
+  <a class="nav-item" id="qrLink" href="qr.html" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18h2"/></svg>
+    QR display (admin)
+  </a>
+  <a class="nav-item" href="index.html">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>
+    Hub
+  </a>
+  <button class="nav-item" id="signOutBtn" type="button">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4"/><polyline points="16 8 20 12 16 16"/><line x1="20" y1="12" x2="9" y2="12"/></svg>
+    Sign out
+  </button>
+  <div class="nav-foot"><strong id="whoName"></strong><span id="whoRole"></span></div>
+</nav>
+
+<main>
+  <p class="msg" id="banner" hidden role="status"></p>
+
+  <!-- Attendance record (home) -->
+  <section id="view-record" aria-labelledby="viewTitle">
+    <div class="slots">
+      <div class="slot" id="slotFN"><div class="lbl">Forenoon</div><div class="val" id="slotFNval">…</div></div>
+      <div class="slot" id="slotAN"><div class="lbl">Afternoon</div><div class="val" id="slotANval">…</div></div>
+    </div>
+    <div class="controls" id="adminControls" hidden>
+      <div class="seg" role="group" aria-label="Whose records">
+        <button type="button" data-scope="mine" aria-pressed="true">Mine</button>
+        <button type="button" data-scope="all" aria-pressed="false">Everyone</button>
+      </div>
+      <input type="date" id="recDate" aria-label="Date" hidden>
+    </div>
+    <div class="controls"><button class="btn-small" id="refreshBtn" type="button">Refresh</button></div>
+    <p class="count" id="recCount" aria-live="polite"></p>
+    <ul class="list" id="recList"></ul>
+  </section>
+
+  <!-- Mark attendance -->
+  <section id="view-mark" hidden aria-labelledby="viewTitle">
+    <div class="mark-wrap">
+      <button class="mark-btn" id="markBtn" type="button" disabled>Checking…</button>
+      <div class="mark-info" id="markInfo" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- Scanner -->
+  <section id="view-scan" hidden aria-labelledby="viewTitle">
+    <div class="cam">
+      <video id="cam" playsinline muted></video>
+      <div class="frame" id="camFrame" hidden></div>
+      <div class="idle" id="camIdle">Point the camera at the QR code shown in the department.</div>
+    </div>
+    <div class="scan-actions">
+      <button class="btn primary" id="camStart" type="button">Start camera</button>
+      <button class="btn" id="camStop" type="button" hidden>Stop</button>
+    </div>
+    <p class="scan-msg" id="scanMsg" role="status" aria-live="polite"></p>
+    <div id="scanResult"></div>
+    <canvas id="grab" hidden></canvas>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script src="srrc-auth.js"></script>
+<script>
+(function () {
+'use strict';
+
+if (!SRRCAuth.requireAuth()) return;
+
+var TOKEN_RE = /^[A-Za-z0-9-]{8,64}$/;
+var JSQR_URL = 'https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js';
+var TITLES = { record: 'Attendance record', mark: 'Mark attendance', scan: 'Scanner' };
+
+var state = {
+  view: '', user: SRRCAuth.getUser(), zone: null, daytime: '', date: '',
+  marked: { Forenoon: '', Afternoon: '' }, canMark: false, maxAccuracy: 100,
+  scope: 'mine', recDate: '', records: [], busy: false, zoneError: ''
+};
+var geo = { watchId: null, fix: null, err: '' };
+var cam = { stream: null, raf: 0, detector: null, jsqr: null, running: false, handling: false };
+
+function $(id) { return document.getElementById(id); }
+function el(tag, cls, text) {
+  var n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== undefined) n.textContent = text;
+  return n;
+}
+function makeErr(code, message) { var e = new Error(message); e.code = code; return e; }
+function fmtDate(iso) { var p = String(iso || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : iso; }
+function setText(id, msg) { var n = $(id); n.textContent = msg || ''; n.hidden = !msg; }
+
+var toastTimer = null;
+function toast(msg) {
+  var t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.classList.remove('show'); }, 3500);
+}
+
+/** Distance in metres between two coordinates (same formula as the server). */
+function haversine(lat1, lon1, lat2, lon2) {
+  var R = 6371000;
+  function rad(d) { return d * Math.PI / 180; }
+  var dLat = rad(lat2 - lat1), dLon = rad(lon2 - lon1);
+  var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+/** Pulls the attendance token out of a scanned QR (a full URL with ?token=, or the bare token). */
+function extractToken(text) {
+  var t = String(text || '').trim();
+  try {
+    var p = new URL(t).searchParams.get('token');
+    if (p && TOKEN_RE.test(p)) return p;
+  } catch (e) { /* not a URL */ }
+  return TOKEN_RE.test(t) ? t : '';
+}
+
+function call(action, payload) { return SRRCAuth.call('attendance', action, payload); }
+
+function handleErr(e) {
+  if (e && e.code === 'AUTH') { SRRCAuth.redirectToLogin(); return; }
+  toast(e && e.message ? e.message : 'Something went wrong.');
+}
+
+/* ------------------------------- Side menu ------------------------------- */
+function openMenu(open) {
+  $('drawer').classList.toggle('open', open);
+  $('scrim').classList.toggle('open', open);
+  $('menuBtn').setAttribute('aria-expanded', String(open));
+  if (open) { var cur = document.querySelector('.nav-item[aria-current="page"]') || document.querySelector('.nav-item'); cur.focus(); }
+  else $('menuBtn').focus();
+}
+$('menuBtn').addEventListener('click', function () { openMenu(!$('drawer').classList.contains('open')); });
+$('scrim').addEventListener('click', function () { openMenu(false); });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('drawer').classList.contains('open')) openMenu(false); });
+document.querySelectorAll('.nav-item[data-view]').forEach(function (b) {
+  b.addEventListener('click', function () { setView(b.dataset.view); });
+});
+$('signOutBtn').addEventListener('click', function () { SRRCAuth.logout(); location.replace('index.html'); });
+
+/* --------------------------------- Views --------------------------------- */
+function setView(name) {
+  if (!TITLES[name]) name = 'record';
+  state.view = name;
+  ['record', 'mark', 'scan'].forEach(function (v) {
+    $('view-' + v).hidden = v !== name;
+  });
+  document.querySelectorAll('.nav-item[data-view]').forEach(function (b) {
+    if (b.dataset.view === name) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  });
+  $('viewTitle').textContent = TITLES[name];
+  try { history.replaceState(null, '', '#' + name); } catch (e) { /* ignore */ }
+  if (name === 'mark' || name === 'scan') startGeo(); else stopGeo();
+  if (name !== 'scan') stopCam();
+  if (name === 'record') { renderToday(); loadRecords(); }
+  if (name === 'mark') { renderMark(); loadZone(); }
+  $('drawer').classList.remove('open');
+  $('scrim').classList.remove('open');
+  $('menuBtn').setAttribute('aria-expanded', 'false');
+  window.scrollTo(0, 0);
+}
+
+function applyUser() {
+  var u = state.user;
+  if (!u) return;
+  $('whoName').textContent = u.name;
+  $('whoRole').textContent = u.designation + ' | ' + u.email;
+  $('qrLink').hidden = !u.admin;
+  $('adminControls').hidden = !u.admin;
+  $('viewSub').textContent = u.name;
+}
+
+/* -------------------------------- Zone data -------------------------------- */
+function loadZone() {
+  return call('zone').then(function (j) {
+    state.zone = j.zone; state.daytime = j.daytime; state.date = j.date; state.marked = j.marked;
+    state.canMark = j.canMark; state.maxAccuracy = j.maxAccuracy; state.user = j.user; state.zoneError = '';
+    applyUser(); renderToday(); renderMark();
+  }).catch(function (e) {
+    if (e.code === 'AUTH') { handleErr(e); return; }
+    state.zoneError = e.message; renderMark();
+  });
+}
+
+/* ------------------------------ Record view ------------------------------ */
+function renderToday() {
+  [['Forenoon', 'slotFN', 'slotFNval'], ['Afternoon', 'slotAN', 'slotANval']].forEach(function (s) {
+    var t = state.marked[s[0]];
+    var box = $(s[1]);
+    box.classList.toggle('done', !!t);
+    box.classList.toggle('now', state.daytime === s[0]);
+    $(s[2]).textContent = t ? '✓ ' + t : (state.zone ? 'Not yet' : '…');
+  });
+}
+
+function renderRecords() {
+  var list = $('recList');
+  list.textContent = '';
+  var all = state.scope === 'all';
+  state.records.forEach(function (r) {
+    var li = el('li', 'rec');
+    li.appendChild(el('span', 'dt', r.daytime === 'Forenoon' ? 'FN' : 'AN'));
+    var main = el('div', 'main');
+    main.appendChild(el('div', 'name', all ? r.name : fmtDate(r.date) + ' · ' + r.daytime));
+    main.appendChild(el('div', 'meta', all ? r.daytime + ' · ' + r.time : r.time + ' · ' + r.status));
+    li.appendChild(main);
+    li.appendChild(el('span', 'chip' + (r.method === 'QR' ? ' qr' : ''), r.method));
+    list.appendChild(li);
+  });
+  if (!state.records.length) {
+    var e = el('li'); e.appendChild(el('div', 'empty', all ? 'No attendance recorded for this date.' : 'No attendance recorded yet.'));
+    list.appendChild(e);
+  }
+  $('recCount').textContent = state.records.length + (all ? ' recorded on ' + fmtDate(state.recDate) : ' records in the last 45 days');
+}
+
+function loadRecords() {
+  var payload = state.scope === 'all' ? { scope: 'all', date: state.recDate } : { scope: 'mine' };
+  return call('records', payload).then(function (j) {
+    state.records = j.records || [];
+    if (j.date) { state.recDate = j.date; $('recDate').value = j.date; }
+    renderRecords();
+  }).catch(handleErr);
+}
+
+document.querySelectorAll('#adminControls [data-scope]').forEach(function (b) {
+  b.addEventListener('click', function () {
+    state.scope = b.dataset.scope;
+    document.querySelectorAll('#adminControls [data-scope]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+    $('recDate').hidden = state.scope !== 'all';
+    loadRecords();
+  });
+});
+$('recDate').addEventListener('change', function () { state.recDate = $('recDate').value; loadRecords(); });
+$('refreshBtn').addEventListener('click', function () { loadZone(); loadRecords().then(function () { toast('Refreshed'); }); });
+
+/* --------------------------------- Location --------------------------------- */
+function geoMessage(err) {
+  if (err && err.code === 1) return 'Location permission was denied. Allow location for this site in your browser settings, then reopen this page.';
+  if (err && err.code === 2) return 'Your device could not work out its location. Try near a window or outdoors.';
+  if (err && err.code === 3) return 'Finding your location took too long. Try again near a window or outdoors.';
+  return 'Could not read your location.';
+}
+function toFix(p) { return { lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy, ts: Date.now() }; }
+
+function startGeo() {
+  if (!navigator.geolocation) { geo.err = 'This browser cannot read your location.'; renderMark(); return; }
+  if (geo.watchId !== null) return;
+  geo.err = '';
+  geo.watchId = navigator.geolocation.watchPosition(
+    function (p) { geo.fix = toFix(p); geo.err = ''; renderMark(); },
+    function (e) { geo.err = geoMessage(e); renderMark(); },
+    { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 }
+  );
+}
+function stopGeo() {
+  if (geo.watchId !== null) { navigator.geolocation.clearWatch(geo.watchId); geo.watchId = null; }
+}
+/** A recent fix, or a new one. */
+function freshFix() {
+  if (geo.fix && Date.now() - geo.fix.ts < 15000) return Promise.resolve(geo.fix);
+  return new Promise(function (resolve, reject) {
+    if (!navigator.geolocation) { reject(makeErr('GEO', 'This browser cannot read your location.')); return; }
+    navigator.geolocation.getCurrentPosition(
+      function (p) { geo.fix = toFix(p); resolve(geo.fix); },
+      function (e) { reject(makeErr('GEO', geoMessage(e))); },
+      { enableHighAccuracy: true, maximumAge: 5000, timeout: 30000 }
+    );
+  });
+}
+function distanceNow(fix) {
+  return state.zone ? haversine(fix.lat, fix.lon, state.zone.lat, state.zone.lon) : NaN;
+}
+
+/* ------------------------------ Mark attendance ------------------------------ */
+function markState() {
+  if (state.zoneError) return { s: 'error', msg: state.zoneError };
+  if (!state.zone) return { s: 'loading' };
+  if (!state.canMark) return { s: 'noaccess' };
+  if (state.marked[state.daytime]) return { s: 'done', time: state.marked[state.daytime] };
+  if (geo.err) return { s: 'geoerr', msg: geo.err };
+  if (!geo.fix) return { s: 'locating' };
+  var d = distanceNow(geo.fix);
+  if (geo.fix.acc > state.maxAccuracy) return { s: 'weak', d: d };
+  if (d > state.zone.radius) return { s: 'outside', d: d };
+  return { s: 'ready', d: d };
+}
+
+function renderMark() {
+  if (state.view !== 'mark') return;
+  var m = markState();
+  var btn = $('markBtn'), info = $('markInfo');
+  var session = state.daytime ? state.daytime + ' session' : '';
+  btn.className = 'mark-btn' + (m.s === 'ready' ? ' ready' : '') + (m.s === 'done' ? ' done' : '') + (state.busy ? ' busy' : '');
+  btn.disabled = m.s !== 'ready' || state.busy;
+  info.textContent = '';
+  function line(text, cls) { info.appendChild(el('div', cls || '', text)); }
+  function btnLabel(main, sub) { btn.textContent = main; if (sub) btn.appendChild(el('small', '', sub)); }
+
+  if (state.busy) { btnLabel('Recording…'); return; }
+  switch (m.s) {
+    case 'loading': btnLabel('Loading…'); break;
+    case 'error': btnLabel('Unavailable'); line(m.msg, 'bad'); break;
+    case 'noaccess': btnLabel('Not available'); line('Your account is not set up to record attendance. Ask an admin to turn it on.', 'bad'); break;
+    case 'done': btnLabel('Marked ✓', m.time); line('Attendance recorded for the ' + state.daytime.toLowerCase() + ' session.', 'big ok'); break;
+    case 'geoerr': btnLabel('Location off'); line(m.msg, 'bad'); break;
+    case 'locating': btnLabel('Finding you…'); line('Waiting for your location. This can take a few seconds.', 'mono'); break;
+    case 'weak':
+      btnLabel('GPS too weak', '±' + Math.round(geo.fix.acc) + ' m');
+      line('Move near a window or outdoors for a better GPS signal.', 'bad');
+      break;
+    case 'outside':
+      btnLabel('Outside zone', Math.round(m.d) + ' m away');
+      line('You must be within ' + state.zone.radius + ' m of the attendance point to mark attendance.', 'bad');
+      break;
+    default:
+      btnLabel('Mark attendance', session);
+      line('You are inside the attendance zone.', 'big ok');
+      line(Math.round(m.d) + ' m from the centre · GPS ±' + Math.round(geo.fix.acc) + ' m', 'mono');
+  }
+}
+
+$('markBtn').addEventListener('click', function () {
+  if (state.busy || markState().s !== 'ready') return;
+  state.busy = true; renderMark();
+  freshFix().then(function (fix) {
+    return call('mark', { latitude: fix.lat, longitude: fix.lon, accuracy: fix.acc, device: navigator.userAgent.slice(0, 180) });
+  }).then(function (j) {
+    state.marked[j.daytime] = j.time;
+    toast('Attendance recorded · ' + j.daytime + ' ' + j.time);
+  }).catch(function (e) {
+    if (e.code === 'AUTH') { handleErr(e); return; }
+    if (e.code === 'DUPLICATE') loadZone();
+    toast(e.message);
+  }).then(function () { state.busy = false; renderMark(); renderToday(); loadZone(); });
+});
+
+/* ---------------------------------- Scanner ---------------------------------- */
+function scanMsg(text, cls) {
+  var n = $('scanMsg');
+  n.textContent = text || '';
+  n.className = 'scan-msg' + (cls ? ' ' + cls : '');
+}
+
+function loadJsQR() {
+  if (window.jsQR) return Promise.resolve(window.jsQR);
+  return new Promise(function (resolve, reject) {
+    var s = document.createElement('script');
+    s.src = JSQR_URL;
+    s.onload = function () { resolve(window.jsQR); };
+    s.onerror = function () { reject(makeErr('SCANNER', 'Could not load the QR reader. Check your connection.')); };
+    document.head.appendChild(s);
+  });
+}
+
+function startCam() {
+  if (cam.running) return;
+  $('scanResult').textContent = '';
+  scanMsg('');
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    scanMsg('This browser cannot open the camera. Use your phone camera app to scan the QR instead.', 'bad');
+    return;
+  }
+  var ready = ('BarcodeDetector' in window)
+    ? Promise.resolve().then(function () { cam.detector = new window.BarcodeDetector({ formats: ['qr_code'] }); })
+    : loadJsQR().then(function (q) { cam.jsqr = q; });
+  ready.then(function () {
+    return navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+  }).then(function (stream) {
+    cam.stream = stream; cam.running = true;
+    var v = $('cam');
+    v.srcObject = stream;
+    return v.play();
+  }).then(function () {
+    $('camIdle').hidden = true; $('camFrame').hidden = false;
+    $('camStart').hidden = true; $('camStop').hidden = false;
+    scanMsg('Looking for a QR code…');
+    tick();
+  }).catch(function (e) {
+    stopCam();
+    var denied = e && (e.name === 'NotAllowedError' || e.name === 'SecurityError');
+    scanMsg(denied ? 'Camera permission was denied. Allow camera access for this site and try again.'
+      : (e && e.message ? e.message : 'Could not start the camera.'), 'bad');
+  });
+}
+
+function stopCam() {
+  cam.running = false;
+  cancelAnimationFrame(cam.raf);
+  if (cam.stream) { cam.stream.getTracks().forEach(function (t) { t.stop(); }); cam.stream = null; }
+  var v = $('cam'); v.srcObject = null;
+  $('camIdle').hidden = false; $('camFrame').hidden = true;
+  $('camStart').hidden = false; $('camStop').hidden = true;
+}
+
+var lastTick = 0;
+function tick() {
+  if (!cam.running) return;
+  cam.raf = requestAnimationFrame(tick);
+  var now = Date.now();
+  if (now - lastTick < 120 || cam.handling) return;
+  lastTick = now;
+  var v = $('cam');
+  if (v.readyState < 2 || !v.videoWidth) return;
+  if (cam.detector) {
+    cam.detector.detect(v).then(function (codes) { if (codes.length) onDecoded(codes[0].rawValue); }).catch(function () { /* frame not ready */ });
+  } else {
+    var c = $('grab'), w = 480, h = Math.round(w * v.videoHeight / v.videoWidth);
+    c.width = w; c.height = h;
+    var ctx = c.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(v, 0, 0, w, h);
+    var code = cam.jsqr(ctx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'dontInvert' });
+    if (code) onDecoded(code.data);
+  }
+}
+
+function onDecoded(text) {
+  if (cam.handling) return;
+  var token = extractToken(text);
+  if (!token) { scanMsg('That QR code is not an attendance code.', 'bad'); return; }
+  cam.handling = true;
+  stopCam();
+  submitToken(token).then(function () { cam.handling = false; }, function () { cam.handling = false; });
+}
+
+function showResult(j) {
+  var box = $('scanResult');
+  box.textContent = '';
+  var r = el('div', 'result');
+  r.appendChild(el('strong', '', 'Attendance recorded'));
+  r.appendChild(el('div', '', j.daytime + ' session · ' + j.time));
+  box.appendChild(r);
+}
+
+function submitToken(token) {
+  $('scanResult').textContent = '';
+  scanMsg('Checking your location…');
+  var zoneReady = state.zone ? Promise.resolve() : loadZone();
+  return zoneReady.then(function () { return freshFix(); }).then(function (fix) {
+    var d = distanceNow(fix);
+    if (state.zone && d > state.zone.radius) {
+      throw makeErr('OUT_OF_ZONE', 'You are ' + Math.round(d) + ' m from the attendance point; the limit is ' + state.zone.radius + ' m.');
+    }
+    scanMsg('Recording attendance…');
+    return call('scan', { token: token, latitude: fix.lat, longitude: fix.lon, accuracy: fix.acc, device: navigator.userAgent.slice(0, 180) });
+  }).then(function (j) {
+    scanMsg('');
+    showResult(j);
+    toast('Attendance recorded · ' + j.daytime + ' ' + j.time);
+    state.marked[j.daytime] = j.time;
+    renderToday();
+  }).catch(function (e) {
+    if (e.code === 'AUTH') { handleErr(e); return; }
+    scanMsg(e.message, e.code === 'DUPLICATE' ? '' : 'bad');
+  });
+}
+
+$('camStart').addEventListener('click', startCam);
+$('camStop').addEventListener('click', function () { stopCam(); scanMsg(''); });
+document.addEventListener('visibilitychange', function () {
+  if (document.visibilityState === 'hidden') { stopCam(); stopGeo(); }
+  else if (state.view === 'mark' || state.view === 'scan') { startGeo(); }
+});
+
+/* ----------------------------------- Boot ----------------------------------- */
+applyUser();
+setInterval(function () {
+  if (document.visibilityState === 'visible' && (state.view === 'mark' || state.view === 'record')) loadZone();
+}, 60000);
+
+var params = new URLSearchParams(location.search);
+var deepToken = extractToken(params.get('token') || '');
+var hash = location.hash.replace('#', '');
+
+loadZone().then(function () {
+  if (deepToken) {
+    /* Opened from a QR scanned with the phone's own camera: record it straight away. */
+    try { history.replaceState(null, '', location.pathname + '#scan'); } catch (e) { /* ignore */ }
+    setView('scan');
+    submitToken(deepToken);
+  }
+});
+if (!deepToken) setView(TITLES[hash] ? hash : 'record');
+})();
+</script>
+</body>
+</html>
