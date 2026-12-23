@@ -298,7 +298,7 @@
     }
     .carousel{
       position:fixed;
-      top:calc(50% + var(--carousel-offset));
+      top:calc(50% + var(--carousel-offset) + 12px);
       left:50%;
       width:min(500px, calc(100vw - 32px));
       margin:0;
@@ -313,7 +313,7 @@
     }
     #signOutBtn{
       position:fixed;
-      top:calc(50% + var(--carousel-offset) + clamp(90px, 15vh, 150px) + 50px);
+      top:calc(50% + var(--carousel-offset) + clamp(90px, 15vh, 150px) + 62px);
       left:50%;
       z-index:1;
       margin:0;
@@ -398,7 +398,7 @@
   }
   #signOutBtn{
     display:none; align-items:center; justify-content:center;
-    margin-top:20px;
+    margin-top:32px;
     padding:8px 18px; color:var(--amber); background:transparent; cursor:pointer;
     border:1px solid var(--amber); border-radius:999px;
     font:inherit; text-transform:uppercase; letter-spacing:0.08em;
