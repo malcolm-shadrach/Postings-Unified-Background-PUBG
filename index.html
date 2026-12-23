@@ -22,32 +22,16 @@
     --mint:#FFFFFF;
     --radius:14px;
 
-    /* Easy-to-tune coordinate offsets for the hero text block */
-    --hero-x:0px;
-    --hero-y:0px;
-    --mark-x:0px;
-    --mark-y:-100px;
-    --eyebrow-x:0px;
-    --eyebrow-y:550px;
-    --tagline-x:0px;
-    --tagline-y:-100px;
-    --heading-x:0px;
-    --heading-y:-100px;
-    --hero-gap:0px;
-
-    /* Easy-to-tune coordinate offsets for the carousel and arrows */
-    --carousel-x:0px;
-    --carousel-y:-60px;
-    --carousel-stage-x:0px;
-    --carousel-stage-y:0px;
     --nav-prev-x:0px;
     --nav-prev-y:0px;
     --nav-next-x:0px;
     --nav-next-y:0px;
-    --dots-x:0px;
-    --dots-y:-40px;
-    --dot-x:0px;
-    --dot-y:0px;
+  }
+
+  @property --gate-angle{
+    syntax:'<angle>';
+    inherits:false;
+    initial-value:0deg;
   }
 
   *{box-sizing:border-box;}
@@ -65,7 +49,6 @@
 
   body{
     min-height:100vh;
-    height:100vh;
     display:flex;
     flex-direction:column;
     align-items:center;
@@ -101,54 +84,36 @@
     flex-direction:column;
     align-items:center;
     justify-content:center;
-    transform:translate(var(--hero-x), var(--hero-y));
-    position:relative;
+    padding:4px 0;
   }
 
   .eyebrow{
     font-family:'IBM Plex Mono', monospace;
-    font-size:10.5px;
-    letter-spacing:0.13em;
+    font-size:11px;
+    letter-spacing:0.18em;
     text-transform:uppercase;
-    color:var(--mint);
+    color:var(--paper-dim);
     text-align:center;
-    margin:0 0 calc(4px + var(--hero-gap));
-    opacity:0.9;
-    transform:translate(var(--eyebrow-x), var(--eyebrow-y));
+    margin:0;
   }
 
   .mark{
-    width:100px;
-    height:100px;
-    margin:0 0 calc(10px + var(--hero-gap));
-    transform:translate(var(--mark-x), var(--mark-y));
+    display:block;
+    width:clamp(150px, 42vw, 190px);
+    height:auto;
+    margin:0 0 8px;
   }
 
   .tagline{
     font-family:'IBM Plex Mono', monospace;
     font-weight:500;
-    font-size:9.5px;
-    letter-spacing:0.08em;
+    font-size:clamp(11px, 3vw, 13px);
+    letter-spacing:0.1em;
     text-transform:uppercase;
     text-align:center;
-    color:var(--amber);
-    margin:0 0 calc(20px + var(--hero-gap));
-    max-width:300px;
-    transform:translate(var(--tagline-x), var(--tagline-y));
-  }
-
-  h1{
-    font-family:'Science Gothic', sans-serif;
-    font-optical-sizing:auto;
-    font-weight:300;
-    font-size:clamp(8px, 4vw, 14px);
-    line-height:1.16;
-    text-align:center;
-    letter-spacing:0.01em;
-    margin:0 0 25px;
     color:var(--paper);
-    max-width:360px;
-    transform:translate(var(--heading-x), var(--heading-y));
+    margin:0 0 5px;
+    max-width:100%;
   }
 
   /* ---------- carousel ---------- */
@@ -160,26 +125,24 @@
     align-items:center;
     justify-content:center;
     margin-top:6px;
-    transform:translate(var(--carousel-x), var(--carousel-y));
   }
 
   .carousel-stage{
     position:relative;
     width:100%;
-    height:clamp(240px, 46vh, 300px);
-    transform:translate(var(--carousel-stage-x), var(--carousel-stage-y));
+    height:clamp(190px, 30vh, 240px);
   }
 
   .link-card{
     position:absolute;
     left:50%;
     top:50%;
-    width:clamp(193px, 58vw, 255px);
-    min-height:clamp(245px, 46vh, 305px);
-    padding:26px 20px;
-    background:var(--ink-700);
-    border:1px solid var(--ink-600);
-    border-radius:var(--radius);
+    width:clamp(170px, 54vw, 230px);
+    min-height:0;
+    padding:14px 8px;
+    background:transparent;
+    border:0;
+    border-radius:0;
     text-decoration:none;
     color:var(--paper);
     display:flex;
@@ -187,18 +150,13 @@
     align-items:center;
     justify-content:center;
     text-align:center;
-    gap:14px;
+    gap:12px;
     will-change:transform, opacity;
     transition:transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease, border-color 0.18s ease, background 0.18s ease;
-    box-shadow:0 20px 40px -20px rgba(0,0,0,0.6);
+    box-shadow:none;
   }
 
   .link-card.no-anim{ transition:none; }
-
-  .link-card.is-active:hover, .link-card.is-active:focus-visible{
-    border-color:var(--amber);
-    background:#1F1F1F;
-  }
 
   .link-card:focus-visible{
     outline:2px solid var(--amber);
@@ -207,21 +165,25 @@
 
   .link-card .icon{
     flex:0 0 auto;
-    width:44px;
-    height:44px;
-    border-radius:11px;
-    background:rgba(242,96,12,0.14);
+    width:88px;
+    height:88px;
+    border-radius:50%;
+    background:rgba(242,96,12,0.1);
+    border:1px solid rgba(242,96,12,0.2);
     display:flex;
     align-items:center;
     justify-content:center;
   }
-  .link-card .icon svg{ width:22px; height:22px; stroke:var(--amber); }
+  .link-card .icon svg{ width:54px; height:54px; stroke:var(--amber); }
+  .link-card.is-active:hover .icon,
+  .link-card.is-active:focus-visible .icon{ background:rgba(242,96,12,0.2); }
 
   .link-title{
     font-family:'Inter', sans-serif;
     font-weight:600;
-    font-size:17px;
+    font-size:15px;
     margin:0;
+    order:1;
   }
 
   .link-desc{
@@ -288,7 +250,6 @@
     display:flex;
     gap:8px;
     margin-top:20px;
-    transform:translate(var(--dots-x), var(--dots-y));
   }
   .dot{
     width:7px;
@@ -299,7 +260,6 @@
     padding:0;
     cursor:pointer;
     transition:background 0.18s ease, transform 0.18s ease;
-    transform:translate(var(--dot-x), var(--dot-y));
   }
   .dot.is-active{
     background:var(--amber);
@@ -320,6 +280,7 @@
 
   @media (prefers-reduced-motion: reduce){
     .link-card{ transition:none; }
+    .gate-card{ animation:none; border-color:var(--amber); background:var(--ink-700); }
   }
 
   /* ---------- staff sign-in gate ---------- */
@@ -331,17 +292,23 @@
   }
   body.locked #gate{ display:flex; }
   .gate-card{
+    --gate-angle:0deg;
     width:min(92vw, 340px);
     background:var(--ink-700);
-    border:1px solid var(--ink-600);
+    border:2px solid rgba(242,96,12,0.3);
     border-radius:var(--radius);
     padding:26px 22px;
     box-shadow:0 20px 40px -20px rgba(0,0,0,0.8);
+    background:
+      linear-gradient(var(--ink-700),var(--ink-700)) padding-box,
+      conic-gradient(from var(--gate-angle),transparent 0deg 315deg,rgba(242,96,12,0.45) 330deg,var(--amber) 345deg 360deg) border-box;
+    animation:gate-outline 3s linear infinite;
   }
+  @keyframes gate-outline{ to{ --gate-angle:360deg; } }
   .gate-card h2{
     font-family:'Science Gothic','Inter',sans-serif;
     font-weight:400; font-size:16px; letter-spacing:0.04em;
-    text-transform:uppercase; margin:0 0 4px;
+    text-transform:uppercase; text-align:center; margin:0 0 20px;
   }
   .gate-sub{
     font-family:'IBM Plex Mono',monospace; font-size:11px; line-height:1.5;
@@ -359,11 +326,15 @@
   }
   .gate-card input:focus-visible{ outline:2px solid var(--amber); outline-offset:1px; }
   .gate-card button{
-    width:100%; padding:12px; cursor:pointer;
-    font-family:'IBM Plex Mono',monospace; font-weight:500; font-size:12px;
-    letter-spacing:0.08em; text-transform:uppercase;
-    color:#000; background:var(--amber); border:0; border-radius:8px;
+    width:100%; min-height:54px; display:flex; align-items:center; justify-content:center;
+    padding:12px; cursor:pointer; color:var(--amber);
+    background:rgba(242,96,12,0.08); border:1px solid var(--amber); border-radius:8px;
+    transition:background 0.18s ease, transform 0.18s ease;
   }
+  .gate-card button:hover:not(:disabled){ background:rgba(242,96,12,0.16); }
+  .gate-card button:active:not(:disabled){ transform:scale(0.98); }
+  .gate-card button:focus-visible{ outline:2px solid var(--amber); outline-offset:3px; }
+  .gate-card button svg{ width:26px; height:26px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
   .gate-card button:disabled{ opacity:0.6; cursor:wait; }
   .gate-err{
     margin:0 0 12px; color:#FF8A80;
@@ -394,38 +365,27 @@
 
   <div id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
     <form class="gate-card" id="gateForm" autocomplete="on">
-      <h2 id="gateTitle">Staff sign in</h2>
-      <p class="gate-sub">Use the email registered for you and your PIN.</p>
+      <h2 id="gateTitle">SIGN IN</h2>
       <label for="gateEmail">Registered email</label>
       <input id="gateEmail" type="email" name="email" autocomplete="username" required>
       <label for="gatePin">PIN</label>
       <input id="gatePin" type="password" name="pin" inputmode="numeric" autocomplete="current-password" required>
       <p class="gate-err" id="gateErr" role="alert" hidden></p>
-      <button type="submit" id="gateBtn">Sign in</button>
+      <button type="submit" id="gateBtn" aria-label="Sign in" title="Sign in">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6.05 11A22 22 0 0 1 12 15Z"/>
+          <circle cx="15" cy="8" r="1"/>
+          <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2"/>
+        </svg>
+      </button>
     </form>
   </div>
 
   <main>
     <div class="hero-copy">
-      <p class="eyebrow">VERSION 27.1</p>
-
-      <svg class="mark" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <path d="M50 8 C50 22 40 24 34 34" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
-        <path d="M50 8 C50 22 60 24 66 34" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
-        <path d="M50 8 L50 30" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
-        <path d="M28 20 C34 26 34 30 38 36" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
-        <path d="M72 20 C66 26 66 30 62 36" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
-        <circle cx="50" cy="40" r="9" fill="#F2600C"/>
-        <path d="M50 49 L50 62" stroke="#F2600C" stroke-width="3" stroke-linecap="round"/>
-        <path d="M50 62 C40 66 30 66 24 78" stroke="#F2600C" stroke-width="2.6" stroke-linecap="round"/>
-        <path d="M50 62 C44 68 40 70 36 82" stroke="#F2600C" stroke-width="2.6" stroke-linecap="round"/>
-        <path d="M50 62 C50 70 50 74 50 86" stroke="#F2600C" stroke-width="2.6" stroke-linecap="round"/>
-        <path d="M50 62 C56 68 60 70 64 82" stroke="#F2600C" stroke-width="2.6" stroke-linecap="round"/>
-        <path d="M50 62 C60 66 70 66 76 78" stroke="#F2600C" stroke-width="2.6" stroke-linecap="round"/>
-      </svg>
-
-      <p class="tagline">Sahaya Sri Ramachandra Rehabilitation Centre</p>
-      <h1>NEURO-OCCUPATIONAL THERAPY UNIT</h1>
+      <img class="mark" src="PUBG wtxt.png" alt="PUBG logo">
+      <h1 class="tagline">POSTINGS-UNIFIED BACKGROUND</h1>
+      <p class="eyebrow">SRRC</p>
     </div>
 
     <div class="carousel">
@@ -789,20 +749,27 @@
 
     function showErr(msg){ errEl.textContent = msg || ''; errEl.hidden = !msg; }
 
+    function setSubmitState(loading){
+      btn.disabled = loading;
+      btn.setAttribute('aria-label', loading ? 'Signing in...' : 'Sign in');
+      if (loading) btn.setAttribute('aria-busy', 'true');
+      else btn.removeAttribute('aria-busy');
+    }
+
     form.addEventListener('submit', function(ev){
       ev.preventDefault();
       showErr('');
-      btn.disabled = true; btn.textContent = 'Signing in...';
+      setSubmitState(true);
       SRRCAuth.login(document.getElementById('gateEmail').value.trim(), document.getElementById('gatePin').value.trim())
         .then(function(s){
           document.getElementById('gatePin').value = '';
-          btn.disabled = false; btn.textContent = 'Sign in';
+          setSubmitState(false);
           setGate(s.user);
           var n = nextPage();
           if (n) location.replace(n);
         })
         .catch(function(e){
-          btn.disabled = false; btn.textContent = 'Sign in';
+          setSubmitState(false);
           showErr(e.message);
         });
     });
