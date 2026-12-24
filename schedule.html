@@ -14,33 +14,48 @@
 html{background:radial-gradient(ellipse 900px 500px at 50% -5%,rgba(242,96,12,.14),transparent 60%) fixed,linear-gradient(180deg,var(--ink8),var(--ink9)) fixed;background-color:var(--ink9)}
 body{margin:0;color:#fff;font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
 #net{position:fixed;inset:0;z-index:0;opacity:.55;pointer-events:none}
-.top,.bar,main,footer{position:relative;z-index:1}
-.top{background:var(--ink9);border-bottom:6px solid var(--amber)}
-.head{max-width:1100px;margin:0 auto;padding:24px 20px 20px;display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between}
-.brand{display:flex;gap:16px;align-items:center}
-.mark{width:56px;height:56px;flex:none}
-.eyebrow{font:500 10.5px/1.3 "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--amber);margin:0 0 4px}
-h1{font:300 30px/1.1 "Science Gothic",Inter,sans-serif;letter-spacing:.01em;margin:0 0 4px}
-.date{font:400 12px "IBM Plex Mono",monospace;color:var(--dim)}
-.stats{display:flex;gap:8px;flex-wrap:wrap}
-.stat{display:flex;gap:6px;align-items:baseline;background:var(--amber);color:#000;border-radius:6px;padding:6px 14px;font-weight:600}
-.stat b{font-size:22px;font-weight:700;line-height:1}
-.bar{background:rgba(10,10,10,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--ink6);position:sticky;top:0;z-index:5}
-.barin{max-width:1100px;margin:0 auto;padding:10px 20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.top,main,footer{position:relative;z-index:1}
+.top{position:sticky;top:0;z-index:20;background:rgba(10,10,10,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--ink6)}
+.head{max-width:1100px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;display:grid;grid-template-columns:42px minmax(0,1fr) 42px;gap:12px;align-items:center}
+.icon-btn{width:42px;height:42px;display:grid;place-items:center;background:var(--ink7);border:1px solid var(--ink6);border-radius:10px;cursor:pointer}
+.icon-btn:hover{border-color:var(--amber)}
+.icon-btn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.heading{text-align:center;min-width:0}
+.eyebrow{font:500 10.5px/1.3 "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--amber);margin:0 0 3px}
+h1{font:600 1.5rem/1.15 "Science Gothic",Inter,sans-serif;letter-spacing:.01em;margin:0}
+.date{display:block;margin-top:3px;font:400 12px "IBM Plex Mono",monospace;color:var(--dim)}
+/* side menu */
+#scrim{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .2s}
+#scrim.open{opacity:1;pointer-events:auto}
+#drawer{position:fixed;top:0;bottom:0;left:0;z-index:40;width:min(82vw,290px);display:flex;flex-direction:column;background:var(--ink8);border-right:1px solid var(--ink6);transform:translateX(-102%);transition:transform .22s ease;padding:calc(16px + env(safe-area-inset-top,0px)) 14px calc(16px + env(safe-area-inset-bottom,0px))}
+#drawer.open{transform:translateX(0)}
+.drawer-brand{font:500 10.5px "IBM Plex Mono",monospace;letter-spacing:.13em;text-transform:uppercase;color:var(--amber);margin:4px 8px 16px}
+.nav-item{display:flex;align-items:center;gap:12px;width:100%;padding:13px 12px;margin:0 0 4px;background:transparent;border:1px solid transparent;border-radius:10px;cursor:pointer;text-align:left;font-size:15px;font-weight:500;text-decoration:none;color:#fff}
+.nav-item svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.nav-item:hover{background:var(--ink7)}
+.nav-item[aria-current="page"]{background:rgba(242,96,12,.14);border-color:var(--amber);color:var(--amber)}
+.nav-sep{height:1px;background:var(--ink6);margin:12px 4px}
+.nav-foot{margin-top:auto;padding:12px 8px 0;font:400 11px "IBM Plex Mono",monospace;color:var(--dim);overflow-wrap:anywhere}
+.stats{display:grid;gap:8px;margin:14px 4px 0}
+.stat{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--ink7);color:#fff;border:1px solid var(--ink6);border-radius:8px;padding:8px 12px;font-weight:500;font-size:13px}
+.stat b{font:600 18px/1 "Archivo",sans-serif;color:var(--amber)}
+#src{display:block;margin-top:8px;font:400 11px "IBM Plex Mono",monospace;color:var(--dim)}
+.floating-actions{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:25;display:flex;align-items:center;gap:6px;padding:8px;background:var(--ink7);border:1.5px solid var(--ink5);border-radius:999px;box-shadow:0 6px 24px rgba(0,0,0,.35);transform:translateX(-50%)}
+.float-btn{width:46px;height:46px;display:grid;place-items:center;flex:none;padding:0;background:transparent;border:0;border-radius:50%;cursor:pointer;color:var(--dim);text-decoration:none;transition:transform .16s ease,background .16s ease,color .16s ease}
+.float-btn:hover{color:var(--amber)}
+.float-btn:active{transform:scale(.98);background:var(--amber);color:#000}
+.float-btn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.float-btn[aria-pressed="true"]{color:var(--amber)}
 .seg{display:flex;flex-wrap:wrap;border:1.5px solid var(--ink6);border-radius:8px;overflow:hidden}
 .seg button{font:600 14px Inter,sans-serif;color:#fff;background:var(--ink7);border:0;border-right:1.5px solid var(--ink6);padding:0 14px;min-height:40px;cursor:pointer;white-space:nowrap}
 .seg button:last-child{border-right:0}
 .seg button:hover{background:#1f1f1f}
 .seg button[aria-pressed="true"]{background:var(--amber);color:#000}
 .fl{display:inline-flex;margin:0 0 14px}
-.tool{font:600 14px Inter,sans-serif;color:#fff;background:var(--ink7);border:1.5px solid var(--ink6);border-radius:8px;padding:0 14px;min-height:40px;cursor:pointer}
-.tool:hover{border-color:var(--amber);color:var(--amber)}
-input{font:inherit;color:#fff;background:var(--ink7);border:1.5px solid var(--ink6);border-radius:8px;padding:8px 12px;min-height:40px;min-width:150px;flex:1;max-width:280px}
+input{font:inherit;color:#fff;background:var(--ink7);border:1.5px solid var(--ink6);border-radius:8px;padding:8px 12px;min-height:40px;min-width:150px;width:100%}
 input::placeholder{color:var(--dim)}
 button:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
-.sp{flex:1}
-#src{font:400 12px "IBM Plex Mono",monospace;color:var(--dim)}
-main{max-width:1100px;margin:0 auto;padding:20px 20px 40px}
+main{max-width:1100px;margin:0 auto;padding:20px 20px calc(108px + env(safe-area-inset-bottom,0px))}
 h2{font:500 11px "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);margin:26px 0 10px}
 .sub{font:400 12px "IBM Plex Mono",monospace;color:var(--dim);margin:0}
 .blk{background:var(--ink7);border:1px solid var(--ink6);border-left:6px solid var(--amber);border-radius:var(--r);margin:0 0 12px;overflow:hidden;box-shadow:0 20px 40px -24px rgba(0,0,0,.7)}
@@ -71,39 +86,75 @@ td.n{font:400 13px "IBM Plex Mono",monospace;color:var(--dim)}
 .Completed{background:#fff;color:#000}.Pending{background:var(--amber);color:#000}.Moved{border:1.5px solid var(--dim);color:var(--dim)}
 .empty{padding:40px 0;text-align:center;color:var(--dim)}
 footer{max-width:1100px;margin:0 auto;padding:0 20px 30px;text-align:center;font:400 11px "IBM Plex Mono",monospace;letter-spacing:.06em;color:var(--dim)}
-@media(max-width:560px){h1{font-size:24px}.mark{width:44px;height:44px}}
-a.tool{display:inline-flex;align-items:center;text-decoration:none}
+@media(max-width:560px){h1{font-size:24px}}
 .blk table{min-width:760px}
+.filter-dialog{width:min(92vw,400px);padding:24px 22px;color:#fff;background:var(--ink7);border:1px solid var(--ink6);border-radius:var(--r);box-shadow:0 20px 40px -20px rgba(0,0,0,.8)}
+.filter-dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(6px)}
+.filter-dialog h2{margin:0 0 6px}
+.filter-dialog p{margin:0 0 14px;font:400 12px "IBM Plex Mono",monospace;color:var(--dim)}
+.filter-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.filter-actions button{min-height:42px;padding:8px 14px;background:var(--ink8);border:1px solid var(--ink6);border-radius:8px;color:#fff;cursor:pointer}
+.filter-actions button:hover{border-color:var(--amber);color:var(--amber)}
+#applyFilter{background:var(--amber);border-color:var(--amber);color:#000}
 </style>
 </head>
 <body>
 <canvas id="net" aria-hidden="true"></canvas>
 <header class="top"><div class="head">
-  <div class="brand"><svg class="mark" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <path d="M50 8 C50 22 40 24 34 34" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
-        <path d="M50 8 C50 22 60 24 66 34" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
-        <path d="M50 8 L50 30" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
-        <path d="M28 20 C34 26 34 30 38 36" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
-        <path d="M72 20 C66 26 66 30 62 36" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
-        <circle cx="50" cy="40" r="9" fill="#F2600C"/>
-        <path d="M50 49 L50 62" stroke="#F2600C" stroke-width="3" stroke-linecap="round"/>
-        <path d="M50 62 C40 66 30 66 24 78" stroke="#F2600C" stroke-width="2.6" stroke-linecap="round"/>
-        <path d="M50 62 C44 68 40 70 36 82" stroke="#F2600C" stroke-width="2.6" stroke-linecap="round"/>
-        <path d="M50 62 C50 70 50 74 50 86" stroke="#F2600C" stroke-width="2.6" stroke-linecap="round"/>
-        <path d="M50 62 C56 68 60 70 64 82" stroke="#F2600C" stroke-width="2.6" stroke-linecap="round"/>
-        <path d="M50 62 C60 66 70 66 76 78" stroke="#F2600C" stroke-width="2.6" stroke-linecap="round"/>
-      </svg><div><p class="eyebrow">Neuro-Occupational Therapy Unit</p><h1>Schedule</h1><span id="today" class="date"></span></div></div>
-  <div class="stats" id="stats"></div>
+  <button class="icon-btn" id="menuBtn" type="button" aria-label="Open menu" aria-controls="drawer" aria-expanded="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+  </button>
+  <div class="heading">
+    <p class="eyebrow">Neuro-Occupational Therapy Unit</p>
+    <h1>Schedule</h1>
+    <span id="today" class="date"></span>
+  </div>
+  <span aria-hidden="true"></span>
 </div></header>
-<div class="bar"><div class="barin">
-  <div class="seg"><button data-t="therapy">Therapy</button><button data-t="adl">ADL</button><button data-t="cases">Case presentations</button></div>
-  <input id="q" type="search" placeholder="Search" aria-label="Search">
-  <button class="tool" id="reload">Refresh</button>
-  <a class="tool" href="index.html">Hub</a>
-  <span class="sp"></span><span id="src"></span>
-</div></div>
+<div id="scrim" aria-hidden="true"></div>
+<nav id="drawer" aria-label="Schedule menu">
+  <div class="drawer-brand">Schedule</div>
+  <button class="nav-item" type="button" data-t="therapy" aria-current="page">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v5m8-5v5"/></svg>
+    Therapy
+  </button>
+  <button class="nav-item" type="button" data-t="adl">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg>
+    ADL
+  </button>
+  <button class="nav-item" type="button" data-t="cases">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h8l4 4v14H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M15 3v5h5M9 13h6M9 17h6"/></svg>
+    Case presentations
+  </button>
+  <div class="nav-sep"></div>
+  <div class="drawer-brand">Schedule counts</div>
+  <div class="stats" id="stats"></div>
+  <div class="nav-foot"><span id="src"></span></div>
+</nav>
 <main id="view"></main>
 <footer>Signed-in view. Data comes from the SRRC workbook and refreshes every few minutes.</footer>
+<div class="floating-actions" aria-label="Schedule controls">
+  <a class="float-btn" href="index.html" aria-label="Home" title="Home">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v12h14V9M9 21v-7h6v7"/></svg>
+  </a>
+  <button class="float-btn" id="reload" type="button" aria-label="Refresh schedule" title="Refresh">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5"/><path d="M4 17v-5h5"/><path d="M5.64 9a7 7 0 0 1 11.6-2.6L20 12M4 12l2.76 5.6A7 7 0 0 0 18.36 15"/></svg>
+  </button>
+  <button class="float-btn" id="filterBtn" type="button" aria-label="Filter schedule" aria-haspopup="dialog" aria-controls="filterDialog" aria-pressed="false" title="Filter">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6.5 7.5V19l-3 1v-7.5L4 5Z"/></svg>
+  </button>
+</div>
+<dialog class="filter-dialog" id="filterDialog" aria-labelledby="filterTitle">
+  <form method="dialog">
+    <h2 id="filterTitle">Filter schedule</h2>
+    <p>Search by PG, faculty, intern, or patient's name.</p>
+    <input id="q" type="search" placeholder="Enter a name" aria-label="Filter by PG, faculty, intern, or patient" autocomplete="off">
+    <div class="filter-actions">
+      <button id="clearFilter" type="button">Clear</button>
+      <button id="applyFilter" type="submit">Done</button>
+    </div>
+  </form>
+</dialog>
 <script src="config.js"></script>
 <script src="srrc-auth.js"></script>
 <script>
@@ -195,12 +246,16 @@ function stats(){
 
 var note = '';
 function render(){
-  document.querySelectorAll('[data-t]').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.t === st.tab)); });
+  document.querySelectorAll('[data-t]').forEach(function(b){
+    if (b.dataset.t === st.tab) b.setAttribute('aria-current', 'page');
+    else b.removeAttribute('aria-current');
+  });
   var d = D && D[st.tab];
   var err = D && D.errors && D.errors[st.tab];
   $('#stats').innerHTML = d ? stats() : '';
   $('#view').innerHTML = err ? empty(err) : d ? V[st.tab](d) : empty(D ? 'No data.' : 'Loading…');
   $('#src').textContent = note || (loadedAt ? 'Updated ' + loadedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '');
+  $('#filterBtn').setAttribute('aria-pressed', String(!!st.q));
 }
 
 /* ---------- loading ---------- */
@@ -215,15 +270,39 @@ function load(){
   }).then(function(){ btn.disabled = false; render(); });
 }
 
+function openMenu(open){
+  $('#drawer').classList.toggle('open', open);
+  $('#scrim').classList.toggle('open', open);
+  $('#menuBtn').setAttribute('aria-expanded', String(open));
+  if (open){
+    var current = document.querySelector('#drawer [aria-current="page"]') || document.querySelector('#drawer .nav-item');
+    if (current) current.focus();
+  } else {
+    $('#menuBtn').focus();
+  }
+}
+$('#menuBtn').addEventListener('click', function(){ openMenu(!$('#drawer').classList.contains('open')); });
+$('#scrim').addEventListener('click', function(){ openMenu(false); });
+document.addEventListener('keydown', function(e){
+  if (e.key === 'Escape' && $('#drawer').classList.contains('open')) openMenu(false);
+});
+
+$('#filterBtn').addEventListener('click', function(){ $('#filterDialog').showModal(); $('#q').focus(); });
+$('#q').addEventListener('input', function(e){ st.q = e.target.value; render(); });
+$('#clearFilter').addEventListener('click', function(){ $('#q').value = ''; st.q = ''; render(); $('#q').focus(); });
+
 document.addEventListener('click', function(e){
   var t = e.target.closest('[data-t],[data-f],#reload'); if (!t) return;
-  if (t.dataset.t){ st.tab = t.dataset.t; history.replaceState(null, '', '#' + st.tab); }
+  if (t.dataset.t){
+    st.tab = t.dataset.t;
+    history.replaceState(null, '', '#' + st.tab);
+    openMenu(false);
+  }
   else if (t.dataset.f) st.f = t.dataset.f;
   else if (t.id === 'reload'){ load(); return; }
   render();
 });
-$('#q').addEventListener('input', function(e){ st.q = e.target.value; render(); });
-var h = location.hash.slice(1); if (V[h]) st.tab = h;
+if (location.hash) history.replaceState(null, '', location.pathname + location.search + '#therapy');
 $('#today').textContent = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 render();
 load();
