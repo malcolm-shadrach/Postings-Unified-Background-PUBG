@@ -21,8 +21,8 @@
     --amber-dim:#C94E09;
     --mint:#FFFFFF;
     --radius:14px;
-    --logo-width:250px;
-    --carousel-offset:24px;
+    --logo-width:280px;
+    --carousel-offset:34px;
 
     --nav-prev-x:0px;
     --nav-prev-y:0px;
@@ -299,7 +299,7 @@
   @media (min-height:560px){
     .hero-copy{
       position:absolute;
-      top:clamp(18px, 3vh, 24px);
+      top:clamp(42px, 6vh, 56px);
       left:50%;
       width:min(100%, 420px);
       transform:translateX(-50%);
@@ -321,7 +321,7 @@
     }
     #signOutBtn{
       position:fixed;
-      top:calc(50% + var(--carousel-offset) + clamp(90px, 15vh, 150px) + 62px);
+      top:calc(50% + var(--carousel-offset) + clamp(90px, 15vh, 150px) + 70px);
       left:50%;
       z-index:1;
       margin:0;
@@ -330,7 +330,7 @@
   }
 
   @media (min-height:760px){
-    .hero-copy{ top:clamp(28px, 4vh, 42px); }
+    .hero-copy{ top:clamp(48px, 6vh, 64px); }
   }
 
   @media (max-width:599px){
@@ -344,20 +344,20 @@
 
     .hero-copy{
       position:fixed;
-      top:clamp(8px, 2vh, 18px);
+      top:clamp(36px, 5vh, 48px);
       left:50%;
       width:min(100%, 360px);
       transform:translateX(-50%);
     }
 
     .mark{
-      width:clamp(210px, 38vw, 170px);
+      width:clamp(250px, 45vw, 290px);
       margin-bottom:2px;
     }
 
     .carousel{
       position:fixed;
-      top:50%;
+      top:52%;
       left:50%;
       width:min(500px, calc(100vw - 24px));
       margin:0;
@@ -371,7 +371,7 @@
 
     .dots{
       position:fixed;
-      top:calc(50% + clamp(80px, 14vh, 112px) + 12px);
+      top:calc(52% + clamp(80px, 14vh, 112px) + 12px);
       left:50%;
       margin:0;
       transform:translateX(-50%);
@@ -379,7 +379,7 @@
 
     #signOutBtn{
       position:fixed;
-      top:calc(50% + clamp(80px, 14vh, 112px) + 50px);
+      top:calc(52% + clamp(80px, 14vh, 112px) + 58px);
       left:50%;
       z-index:1;
       margin:0;
@@ -396,15 +396,15 @@
   }
 
   @media (max-width:599px) and (max-height:600px){
-    .hero-copy{ top:6px; }
-    .mark{ width:clamp(120px, 28vw, 125px); }
-    .carousel{ top:54%; }
+    .hero-copy{ top:34px; }
+    .mark{ width:clamp(140px, 30vw, 160px); }
+    .carousel{ top:56%; }
     .carousel-stage{ height:145px; }
     .link-card{ gap:8px; }
     .link-card .icon{ width:76px; height:76px; }
     .link-card .icon svg{ width:48px; height:48px; }
-    .dots{ top:calc(54% + 82px); }
-    #signOutBtn{ top:calc(54% + 118px); }
+    .dots{ top:calc(56% + 82px); }
+    #signOutBtn{ top:calc(56% + 126px); }
     footer{ bottom:6px; }
   }
 
@@ -620,7 +620,7 @@
         if (raw < -n / 2) raw += n;
         var abs = Math.abs(raw);
         var scale, opacity, z, active = false;
-        if (abs === 0){ scale = 1; opacity = 1; z = 50; active = true; }
+        if (abs === 0){ scale = 1 + 5 / el.offsetWidth; opacity = 1; z = 50; active = true; }
         else if (abs === 1){ scale = 0.82; opacity = 0.42; z = 30; }
         else if (abs === 2){ scale = 0.68; opacity = 0.14; z = 10; }
         else { scale = 0.6; opacity = 0; z = 0; }
