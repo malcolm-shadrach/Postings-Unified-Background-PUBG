@@ -106,7 +106,7 @@
     margin:0 0 8px;
   }
   body.launching .mark{
-    transition:transform 1100ms cubic-bezier(0.22,1,0.36,1), opacity 650ms ease;
+    transition:transform 2600ms cubic-bezier(0.22,1,0.36,1), opacity 650ms ease;
     will-change:transform, opacity;
   }
   body.launching .carousel,
@@ -115,11 +115,12 @@
   body.launching footer{
     opacity:0;
   }
+  body.launching #signOutBtn{ pointer-events:none; }
   .carousel, .dots, #signOutBtn, footer{
     transition:opacity 700ms ease;
   }
   #userchip{
-    transition:opacity 450ms ease, top 1100ms cubic-bezier(0.22,1,0.36,1);
+    transition:opacity 450ms ease, top 2600ms cubic-bezier(0.22,1,0.36,1);
   }
 
   .tagline{
@@ -652,7 +653,7 @@
     }
 
     function layout(){
-      var w = cards[0].getBoundingClientRect().width;
+      var w = cards[0].offsetWidth;
       var step = w * 0.72;
       cards.forEach(function(el, i){
         var raw = i - current;
@@ -662,7 +663,7 @@
         if (raw < -n / 2) raw += n;
         var abs = Math.abs(raw);
         var scale, opacity, z, active = false;
-        if (abs === 0){ scale = 1 + 15 / el.offsetWidth; opacity = 1; z = 50; active = true; }
+        if (abs === 0){ scale = 1 + 38 / el.querySelector('.icon').offsetWidth; opacity = 1; z = 50; active = true; }
         else if (abs === 1){ scale = 0.82; opacity = 0.42; z = 30; }
         else if (abs === 2){ scale = 0.68; opacity = 0.14; z = 10; }
         else { scale = 0.6; opacity = 0; z = 0; }
@@ -939,7 +940,7 @@
     var footer = document.querySelector('footer');
 
     function placeSignOut(){
-      if (!body.classList.contains('authed') ||
+      if (!body.classList.contains('authed') || body.classList.contains('launching') ||
           !window.matchMedia('(min-height: 560px), (max-width: 599px)').matches) return;
       var nameRect = userchip.getBoundingClientRect();
       var footerRect = footer.getBoundingClientRect();
@@ -980,6 +981,7 @@
         return;
       }
 
+      placeSignOut();
       body.classList.add('launching');
       var logoRect = mark.getBoundingClientRect();
       var centeredWidth = Math.min(logoRect.width, window.innerWidth * 0.72);
@@ -1004,8 +1006,8 @@
 
       requestAnimationFrame(function(){
         requestAnimationFrame(function(){
-          mark.style.transition = 'opacity 650ms ease, transform 1100ms cubic-bezier(0.22,1,0.36,1)';
-          userchip.style.transition = 'opacity 450ms ease, top 1100ms cubic-bezier(0.22,1,0.36,1)';
+          mark.style.transition = 'opacity 650ms ease, transform 2600ms cubic-bezier(0.22,1,0.36,1)';
+          userchip.style.transition = 'opacity 450ms ease, top 2600ms cubic-bezier(0.22,1,0.36,1)';
           mark.style.opacity = '1';
           userchip.style.opacity = '1';
           scrambleName();
@@ -1018,14 +1020,16 @@
             userchip.style.margin = '';
             userchip.style.transform = '';
             userchip.style.zIndex = '';
-            body.classList.remove('launching');
             window.setTimeout(function(){
-              mark.style.transition = '';
-              mark.style.opacity = '';
-              userchip.style.transition = '';
-              userchip.style.opacity = '';
+              body.classList.remove('launching');
               requestAnimationFrame(placeSignOut);
-            }, 1150);
+              window.setTimeout(function(){
+                mark.style.transition = '';
+                mark.style.opacity = '';
+                userchip.style.transition = '';
+                userchip.style.opacity = '';
+              }, 700);
+            }, 2600);
           }, 700);
         });
       });
