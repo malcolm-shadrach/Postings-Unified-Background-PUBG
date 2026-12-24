@@ -7,9 +7,9 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%94%B6%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Science+Gothic:wght@300;400;500;600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600&family=Science+Gothic:wght@300;400;500;600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{--ink9:#000;--ink8:#0A0A0A;--ink7:#161616;--ink6:#2A2A2A;--dim:#8C8C8C;--amber:#F2600C;--r:10px;color-scheme:dark}
+:root{--ink9:#000;--ink8:#0A0A0A;--ink7:#161616;--ink6:#2A2A2A;--dim:#8C8C8C;--amber:#F2600C;--green:#22C55E;--r:10px;color-scheme:dark}
 *{box-sizing:border-box}
 html{background:radial-gradient(ellipse 900px 500px at 50% -5%,rgba(242,96,12,.14),transparent 60%) fixed,linear-gradient(180deg,var(--ink8),var(--ink9)) fixed;background-color:var(--ink9)}
 body{margin:0;color:#fff;font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
@@ -27,7 +27,7 @@ h1{font:600 1.5rem/1.15 "Science Gothic",Inter,sans-serif;letter-spacing:.01em;m
 /* side menu */
 #scrim{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .2s}
 #scrim.open{opacity:1;pointer-events:auto}
-#drawer{position:fixed;top:0;bottom:0;left:0;z-index:40;width:min(82vw,290px);display:flex;flex-direction:column;background:var(--ink8);border-right:1px solid var(--ink6);transform:translateX(-102%);transition:transform .22s ease;padding:calc(16px + env(safe-area-inset-top,0px)) 14px calc(16px + env(safe-area-inset-bottom,0px))}
+#drawer{position:fixed;top:0;bottom:0;left:0;z-index:40;width:min(82vw,290px);display:flex;flex-direction:column;overflow-y:auto;background:var(--ink8);border-right:1px solid var(--ink6);transform:translateX(-102%);transition:transform .22s ease;padding:calc(16px + env(safe-area-inset-top,0px)) 14px calc(16px + env(safe-area-inset-bottom,0px))}
 #drawer.open{transform:translateX(0)}
 .drawer-brand{font:500 10.5px "IBM Plex Mono",monospace;letter-spacing:.13em;text-transform:uppercase;color:var(--amber);margin:4px 8px 16px}
 .nav-item{display:flex;align-items:center;gap:12px;width:100%;padding:13px 12px;margin:0 0 4px;background:transparent;border:1px solid transparent;border-radius:10px;cursor:pointer;text-align:left;font-size:15px;font-weight:500;text-decoration:none;color:#fff}
@@ -36,6 +36,12 @@ h1{font:600 1.5rem/1.15 "Science Gothic",Inter,sans-serif;letter-spacing:.01em;m
 .nav-item[aria-current="page"]{background:rgba(242,96,12,.14);border-color:var(--amber);color:var(--amber)}
 .nav-sep{height:1px;background:var(--ink6);margin:12px 4px}
 .nav-foot{margin-top:auto;padding:12px 8px 0;font:400 11px "IBM Plex Mono",monospace;color:var(--dim);overflow-wrap:anywhere}
+.column-settings{margin:14px 4px 0;padding:10px;border:1px solid var(--ink6);border-radius:8px;min-width:0}
+.column-settings legend{padding:0 5px;color:var(--amber);font:500 10px "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase}
+.column-options{display:grid;gap:6px}
+.column-option{display:flex;align-items:center;gap:8px;color:#fff;font-size:12px}
+.column-option input[type=checkbox]{width:16px;min-width:16px;min-height:16px;height:16px;margin:0;accent-color:var(--amber)}
+#columnStatus{display:block;min-height:1.4em;margin-top:8px;color:var(--dim);font:400 10px "IBM Plex Mono",monospace}
 .stats{display:grid;gap:8px;margin:14px 4px 0}
 .stat{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--ink7);color:#fff;border:1px solid var(--ink6);border-radius:8px;padding:8px 12px;font-weight:500;font-size:13px}
 .stat b{font:600 18px/1 "Archivo",sans-serif;color:var(--amber)}
@@ -46,6 +52,10 @@ h1{font:600 1.5rem/1.15 "Science Gothic",Inter,sans-serif;letter-spacing:.01em;m
 .float-btn:active{transform:scale(.98);background:var(--amber);color:#000}
 .float-btn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .float-btn[aria-pressed="true"]{color:var(--amber)}
+.time-filter{position:relative}
+.time-filter svg{width:20px;height:20px}
+.time-filter span{position:absolute;bottom:4px;left:0;right:0;text-align:center;font:500 8px/1 "IBM Plex Mono",monospace;letter-spacing:.02em}
+.float-btn:disabled{opacity:.35;cursor:not-allowed}
 .seg{display:flex;flex-wrap:wrap;border:1.5px solid var(--ink6);border-radius:8px;overflow:hidden}
 .seg button{font:600 14px Inter,sans-serif;color:#fff;background:var(--ink7);border:0;border-right:1.5px solid var(--ink6);padding:0 14px;min-height:40px;cursor:pointer;white-space:nowrap}
 .seg button:last-child{border-right:0}
@@ -58,8 +68,14 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-
 main{max-width:1100px;margin:0 auto;padding:20px 20px calc(108px + env(safe-area-inset-bottom,0px))}
 h2{font:500 11px "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);margin:26px 0 10px}
 .sub{font:400 12px "IBM Plex Mono",monospace;color:var(--dim);margin:0}
-.blk{background:var(--ink7);border:1px solid var(--ink6);border-left:6px solid var(--amber);border-radius:var(--r);margin:0 0 12px;overflow:hidden;box-shadow:0 20px 40px -24px rgba(0,0,0,.7)}
-.blk h3{margin:0;padding:10px 16px;font:500 13px "IBM Plex Mono",monospace;background:rgba(242,96,12,.12);border-bottom:1px solid var(--ink6)}
+.blk{background:var(--ink7);border:1px solid var(--ink6);border-radius:var(--r);margin:0 0 12px;overflow:hidden;box-shadow:0 20px 40px -24px rgba(0,0,0,.7)}
+.blk h3{margin:0;padding:10px 16px;font:600 16px Archivo, sans-serif;text-align:center;background:rgba(255,255,255,.03);border-bottom:1px solid var(--ink6)}
+.blk.is-current{border-color:rgba(34,197,94,.7);animation:current-slot-glow 4.5s ease-in-out infinite}
+.blk.is-current h3{color:var(--green);background:rgba(34,197,94,.1)}
+@keyframes current-slot-glow{
+  0%,100%{opacity:.9;box-shadow:0 0 0 rgba(34,197,94,0),0 20px 40px -24px rgba(0,0,0,.7)}
+  50%{opacity:1;box-shadow:0 0 22px rgba(34,197,94,.28),0 0 42px rgba(34,197,94,.12)}
+}
 .sc{overflow-x:auto}
 table{border-collapse:collapse;width:100%;min-width:560px}
 th{text-align:left;font:500 11px "IBM Plex Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
@@ -105,8 +121,7 @@ footer{max-width:1100px;margin:0 auto;padding:0 20px 30px;text-align:center;font
     <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
   </button>
   <div class="heading">
-    <p class="eyebrow">Neuro-Occupational Therapy Unit</p>
-    <h1>Schedule</h1>
+    <h1>SCHEDULE</h1>
     <span id="today" class="date"></span>
   </div>
   <span aria-hidden="true"></span>
@@ -116,7 +131,7 @@ footer{max-width:1100px;margin:0 auto;padding:0 20px 30px;text-align:center;font
   <div class="drawer-brand">Schedule</div>
   <button class="nav-item" type="button" data-t="therapy" aria-current="page">
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v5m8-5v5"/></svg>
-    Therapy
+    THERAPY
   </button>
   <button class="nav-item" type="button" data-t="adl">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg>
@@ -124,21 +139,40 @@ footer{max-width:1100px;margin:0 auto;padding:0 20px 30px;text-align:center;font
   </button>
   <button class="nav-item" type="button" data-t="cases">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h8l4 4v14H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M15 3v5h5M9 13h6M9 17h6"/></svg>
-    Case presentations
+    CASE PRESENTATIONS
   </button>
   <div class="nav-sep"></div>
   <div class="drawer-brand">Schedule counts</div>
   <div class="stats" id="stats"></div>
+  <fieldset class="column-settings" id="columnSettings" hidden>
+    <legend>Columns for everyone</legend>
+    <div class="column-options">
+      <label class="column-option"><input type="checkbox" data-column="slot">Slot number</label>
+      <label class="column-option"><input type="checkbox" data-column="room">Room</label>
+      <label class="column-option"><input type="checkbox" data-column="area">Area</label>
+      <label class="column-option"><input type="checkbox" data-column="patient">Patient</label>
+      <label class="column-option"><input type="checkbox" data-column="pgLead">PG lead</label>
+      <label class="column-option"><input type="checkbox" data-column="pgAst">PG assistant</label>
+      <label class="column-option"><input type="checkbox" data-column="intLead">Intern lead</label>
+      <label class="column-option"><input type="checkbox" data-column="intAst">Intern assistant</label>
+      <label class="column-option"><input type="checkbox" data-column="faculty">Faculty</label>
+    </div>
+    <span id="columnStatus" role="status"></span>
+  </fieldset>
   <div class="nav-foot"><span id="src"></span></div>
 </nav>
 <main id="view"></main>
-<footer>Signed-in view. Data comes from the SRRC workbook and refreshes every few minutes.</footer>
+<footer>24.12.26</footer>
 <div class="floating-actions" aria-label="Schedule controls">
   <a class="float-btn" href="index.html" aria-label="Home" title="Home">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v12h14V9M9 21v-7h6v7"/></svg>
   </a>
   <button class="float-btn" id="reload" type="button" aria-label="Refresh schedule" title="Refresh">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5"/><path d="M4 17v-5h5"/><path d="M5.64 9a7 7 0 0 1 11.6-2.6L20 12M4 12l2.76 5.6A7 7 0 0 0 18.36 15"/></svg>
+  </button>
+  <button class="float-btn time-filter" id="timeFilter" type="button" aria-label="Time filter: All" aria-pressed="false" title="Time filter: All">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+    <span id="timeFilterLabel">ALL</span>
   </button>
   <button class="float-btn" id="filterBtn" type="button" aria-label="Filter schedule" aria-haspopup="dialog" aria-controls="filterDialog" aria-pressed="false" title="Filter">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6.5 7.5V19l-3 1v-7.5L4 5Z"/></svg>
@@ -147,7 +181,6 @@ footer{max-width:1100px;margin:0 auto;padding:0 20px 30px;text-align:center;font
 <dialog class="filter-dialog" id="filterDialog" aria-labelledby="filterTitle">
   <form method="dialog">
     <h2 id="filterTitle">Filter schedule</h2>
-    <p>Search by PG, faculty, intern, or patient's name.</p>
     <input id="q" type="search" placeholder="Enter a name" aria-label="Filter by PG, faculty, intern, or patient" autocomplete="off">
     <div class="filter-actions">
       <button id="clearFilter" type="button">Clear</button>
@@ -168,7 +201,13 @@ var REFRESH_MIN = 5;
 var $ = function(s){ return document.querySelector(s); };
 var D = null;            /* last payload from the server */
 var loadedAt = null;
-var st = { tab: 'therapy', q: '', f: 'All' };
+var scheduleClockFormatter = null;
+var scheduleClockZone = '';
+var user = SRRCAuth.getUser();
+var isAdmin = !!(user && user.admin);
+var columnDefaults = { slot: false, room: true, area: true, patient: true, pgLead: true, pgAst: true, intLead: true, intAst: true, faculty: true };
+var columns = Object.assign({}, columnDefaults);
+var st = { tab: 'therapy', q: '', f: 'All', time: 'all' };
 var esc = function(s){ return String(s === null || s === undefined ? '' : s).replace(/[&<>"]/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]; }); };
 var has = function(){ return !st.q || Array.prototype.join.call(arguments, ' ').toLowerCase().indexOf(st.q.trim().toLowerCase()) >= 0; };
 var cls = function(s){ return /complete/i.test(s) ? 'Completed' : /moved|cancel/i.test(s) ? 'Moved' : 'Pending'; };
@@ -176,11 +215,72 @@ var empty = function(msg){ return '<p class="empty">' + esc(msg || 'Nothing matc
 function fmtDate(iso){ var p = String(iso || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : (iso || ''); }
 function isToday(iso){ return !!D && !!iso && iso === D.todayDate; }
 
+function scheduleMinutes(value, section){
+  var m = /^\s*(\d{1,2}):(\d{2})\s*(AM|PM)?/i.exec(String(value || ''));
+  if (!m) return null;
+  var hour = Number(m[1]), minute = Number(m[2]), suffix = (m[3] || '').toUpperCase();
+  if (suffix === 'PM' && hour < 12) hour += 12;
+  else if (suffix === 'AM' && hour === 12) hour = 0;
+  else if (!suffix && /AFTERNOON/i.test(section) && hour < 12) hour += 12;
+  return hour * 60 + minute;
+}
+
+function scheduleCurrentMinutes(){
+  if (D && D.timeZone){
+    if (!scheduleClockFormatter || scheduleClockZone !== D.timeZone){
+      scheduleClockZone = D.timeZone;
+      scheduleClockFormatter = new Intl.DateTimeFormat('en-GB', {
+        timeZone: scheduleClockZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+      });
+    }
+    var parts = scheduleClockFormatter.formatToParts(new Date());
+    var hour = Number(parts.filter(function(part){ return part.type === 'hour'; })[0].value);
+    var minute = Number(parts.filter(function(part){ return part.type === 'minute'; })[0].value);
+    return hour * 60 + minute;
+  }
+  var now = new Date();
+  return now.getHours() * 60 + now.getMinutes();
+}
+
+function isCurrentBlock(group){
+  var range = /(\d{1,2}:\d{2}\s*(?:AM|PM)?)\s*[-–]\s*(\d{1,2}:\d{2}\s*(?:AM|PM)?)/i.exec(String(group.time || ''));
+  if (!range) return false;
+  var start = scheduleMinutes(range[1], group.sec), end = scheduleMinutes(range[2], group.sec);
+  if (start === null || end === null) return false;
+  var minute = scheduleCurrentMinutes();
+  return minute >= start && minute < end;
+}
+
 /* ---------- views ---------- */
 function vTherapy(d){
-  var rows = d.sessions.filter(function(r){ return has(r.patient, r.pgLead, r.pgAst, r.intLead, r.intAst, r.faculty, r.room, r.area); });
-  if (!rows.length) return d.sessions.length ? empty() : empty('No therapy slots are scheduled.');
-  var interns = d.sessions.some(function(r){ return r.intLead || r.intAst; });
+  var rows = d.sessions.filter(function(r){
+    var sessionMatches = st.time === 'all' ||
+      (st.time === 'forenoon' && /FORENOON/i.test(r.section)) ||
+      (st.time === 'afternoon' && /AFTERNOON/i.test(r.section));
+    return sessionMatches && has(r.patient, r.pgLead, r.pgAst, r.intLead, r.intAst, r.faculty, r.room, r.area);
+  });
+  if (!rows.length){
+    if (!d.sessions.length) return empty('No therapy slots are scheduled.');
+    return empty(st.q ? undefined : 'No therapy slots match this time filter.');
+  }
+  var interns = rows.some(function(r){ return r.intLead || r.intAst; });
+  var fields = [
+    ['slot', 'Slot', function(r){ return '<td class="n">' + esc(r.slot) + '</td>'; }],
+    ['room', 'Room', function(r){ return '<td class="n">' + esc(r.room) + '</td>'; }],
+    ['area', 'Area', function(r){ return '<td>' + esc(r.area) + '</td>'; }],
+    ['patient', 'Patient', function(r){ return '<td class="pt">' + esc(r.patient) + '</td>'; }],
+    ['pgLead', 'PG lead', function(r){ return '<td>' + esc(r.pgLead) + '</td>'; }],
+    ['pgAst', 'PG assistant', function(r){ return '<td>' + esc(r.pgAst) + '</td>'; }]
+  ];
+  if (interns){
+    fields.push(['intLead', 'Intern lead', function(r){ return '<td>' + esc(r.intLead) + '</td>'; }]);
+    fields.push(['intAst', 'Intern assistant', function(r){ return '<td>' + esc(r.intAst) + '</td>'; }]);
+  }
+  fields.push(['faculty', 'Faculty', function(r){
+    return '<td>' + (r.faculty ? '<span class="chip' + (/malcolm/i.test(r.faculty) ? ' m' : '') + '">' + esc(r.faculty) + '</span>' : '') + '</td>';
+  }]);
+  fields = fields.filter(function(field){ return columns[field[0]]; });
+  if (!fields.length) return empty('All therapy columns are hidden. Ask an admin to enable one.');
   var gs = [];
   rows.forEach(function(r){
     var g = gs[gs.length - 1];
@@ -191,13 +291,11 @@ function vTherapy(d){
   var sec;
   gs.forEach(function(g){
     if (g.sec !== sec){ sec = g.sec; h += '<h2>' + esc(sec) + '</h2>'; }
-    h += '<div class="blk"><h3>' + esc(g.time) + '</h3><div class="sc"><table><tr><th>Slot<th>Room<th>Area<th>Patient<th>PG lead<th>PG assistant' +
-      (interns ? '<th>Intern lead<th>Intern assistant' : '') + '<th>Faculty</tr>' +
+    h += '<div class="blk' + (isCurrentBlock(g) ? ' is-current' : '') + '"><h3>' + esc(g.time) + '</h3><div class="sc"><table><thead><tr>' +
+      fields.map(function(field){ return '<th>' + field[1] + '</th>'; }).join('') + '</tr></thead><tbody>' +
       g.rows.map(function(r){
-        return '<tr><td class="n">' + esc(r.slot) + '<td class="n">' + esc(r.room) + '<td>' + esc(r.area) + '<td class="pt">' + esc(r.patient) +
-          '<td>' + esc(r.pgLead) + '<td>' + esc(r.pgAst) + (interns ? '<td>' + esc(r.intLead) + '<td>' + esc(r.intAst) : '') +
-          '<td>' + (r.faculty ? '<span class="chip' + (/malcolm/i.test(r.faculty) ? ' m' : '') + '">' + esc(r.faculty) + '</span>' : '') + '</tr>';
-      }).join('') + '</table></div></div>';
+        return '<tr>' + fields.map(function(field){ return field[2](r); }).join('') + '</tr>';
+      }).join('') + '</tbody></table></div></div>';
   });
   return h;
 }
@@ -245,6 +343,27 @@ function stats(){
 }
 
 var note = '';
+function syncColumnControls(){
+  if (!isAdmin) return;
+  document.querySelectorAll('[data-column]').forEach(function(input){
+    input.checked = !!columns[input.dataset.column];
+  });
+}
+
+function updateTimeFilter(){
+  var modes = {
+    all: { short: 'ALL', label: 'All' },
+    forenoon: { short: 'FN', label: 'Forenoon' },
+    afternoon: { short: 'AN', label: 'Afternoon' }
+  };
+  var mode = modes[st.time];
+  $('#timeFilterLabel').textContent = mode.short;
+  $('#timeFilter').setAttribute('aria-label', 'Time filter: ' + mode.label);
+  $('#timeFilter').title = 'Time filter: ' + mode.label;
+  $('#timeFilter').setAttribute('aria-pressed', String(st.time !== 'all'));
+  $('#timeFilter').disabled = st.tab !== 'therapy';
+}
+
 function render(){
   document.querySelectorAll('[data-t]').forEach(function(b){
     if (b.dataset.t === st.tab) b.setAttribute('aria-current', 'page');
@@ -256,6 +375,7 @@ function render(){
   $('#view').innerHTML = err ? empty(err) : d ? V[st.tab](d) : empty(D ? 'No data.' : 'Loading…');
   $('#src').textContent = note || (loadedAt ? 'Updated ' + loadedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '');
   $('#filterBtn').setAttribute('aria-pressed', String(!!st.q));
+  updateTimeFilter();
 }
 
 /* ---------- loading ---------- */
@@ -264,11 +384,46 @@ function load(){
   btn.disabled = true;
   return SRRCAuth.call('schedule', 'get').then(function(j){
     D = j; loadedAt = new Date(); note = '';
+    if (j.columns){
+      Object.keys(columnDefaults).forEach(function(key){
+        if (typeof j.columns[key] === 'boolean') columns[key] = j.columns[key];
+      });
+      syncColumnControls();
+      if (isAdmin) $('#columnStatus').textContent = 'Shared with all non-admin users.';
+    }
   }).catch(function(e){
     if (e.code === 'AUTH'){ SRRCAuth.redirectToLogin(); return; }
     note = 'Could not refresh: ' + e.message;
   }).then(function(){ btn.disabled = false; render(); });
 }
+
+function saveColumnSettings(){
+  if (!isAdmin) return;
+  var controls = Array.prototype.slice.call(document.querySelectorAll('[data-column]'));
+  var requested = {};
+  controls.forEach(function(input){ requested[input.dataset.column] = input.checked; input.disabled = true; });
+  $('#columnStatus').textContent = 'Saving shared settings…';
+  SRRCAuth.call('schedule', 'setColumns', { columns: requested }).then(function(result){
+    if (!result.columns) throw new Error('The server did not return saved column settings.');
+    columns = result.columns;
+    syncColumnControls();
+    $('#columnStatus').textContent = 'Saved for all non-admin users on their next refresh.';
+    render();
+  }).catch(function(e){
+    syncColumnControls();
+    $('#columnStatus').textContent = 'Could not save: ' + e.message;
+  }).then(function(){
+    controls.forEach(function(input){ input.disabled = false; });
+  });
+}
+
+if (isAdmin){
+  $('#columnSettings').hidden = false;
+  syncColumnControls();
+}
+document.querySelectorAll('[data-column]').forEach(function(input){
+  input.addEventListener('change', saveColumnSettings);
+});
 
 function openMenu(open){
   $('#drawer').classList.toggle('open', open);
@@ -288,6 +443,11 @@ document.addEventListener('keydown', function(e){
 });
 
 $('#filterBtn').addEventListener('click', function(){ $('#filterDialog').showModal(); $('#q').focus(); });
+$('#timeFilter').addEventListener('click', function(){
+  if (st.tab !== 'therapy') return;
+  st.time = st.time === 'all' ? 'forenoon' : st.time === 'forenoon' ? 'afternoon' : 'all';
+  render();
+});
 $('#q').addEventListener('input', function(e){ st.q = e.target.value; render(); });
 $('#clearFilter').addEventListener('click', function(){ $('#q').value = ''; st.q = ''; render(); $('#q').focus(); });
 
