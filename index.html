@@ -111,20 +111,19 @@
   }
   body.launching .carousel,
   body.launching .dots,
-  body.launching #signOutBtn,
   body.launching footer{
     opacity:0;
   }
   body.launching.content-visible .carousel,
   body.launching.content-visible .dots{ opacity:1; }
   body.launching.content-visible footer{ opacity:0.65; }
-  body.launching #signOutBtn{ pointer-events:none; }
-  .carousel, .dots, #signOutBtn, footer{
+  .carousel, .dots, footer{
     transition:opacity 700ms ease;
   }
   #userchip{
-    transition:opacity 450ms ease, top 2600ms cubic-bezier(0.22,1,0.36,1);
+    transition:background 0.18s ease, transform 0.18s ease, opacity 700ms ease, top 2600ms cubic-bezier(0.22,1,0.36,1);
   }
+  body.launching #userchip{ pointer-events:none; }
 
   .tagline{
     font-family:'IBM Plex Mono', monospace;
@@ -307,7 +306,7 @@
   @media (prefers-reduced-motion: reduce){
     .link-card{ transition:none; }
     .gate-card{ animation:none; border-color:var(--amber); background:var(--ink-700); }
-    body.launching .mark, #userchip, .carousel, .dots, #signOutBtn, footer{ transition:none; }
+    body.launching .mark, #userchip, .carousel, .dots, footer{ transition:none; }
   }
 
   @media (min-height:560px){
@@ -330,14 +329,6 @@
       position:fixed;
       top:calc(50% + var(--carousel-offset) + clamp(90px, 15vh, 150px) + 20px + var(--carousel-drop));
       left:50%;
-      margin:0;
-      transform:translateX(-50%);
-    }
-    #signOutBtn{
-      position:fixed;
-      top:calc(75% + 1px + clamp(45px, 7.5vh, 75px) + var(--auth-controls-drop));
-      left:50%;
-      z-index:1;
       margin:0;
       transform:translateX(-50%);
     }
@@ -390,17 +381,6 @@
       transform:translateX(-50%);
     }
 
-    #signOutBtn{
-      position:fixed;
-      top:calc(76.5% + clamp(40px, 7vh, 56px) - 18.5px + var(--auth-controls-drop));
-      left:50%;
-      z-index:1;
-      margin:0;
-      transform:translateX(-50%);
-    }
-
-    #signOutBtn:active{ transform:translateX(-50%) scale(0.98); }
-
     footer{
       position:fixed;
       bottom:8px;
@@ -417,7 +397,6 @@
     .link-card .icon{ width:76px; height:76px; }
     .link-card .icon svg{ width:48px; height:48px; }
     .dots{ top:calc(57% + 82px + var(--carousel-drop)); }
-    #signOutBtn{ top:calc(78.5% + 18px + var(--auth-controls-drop)); }
     footer{ bottom:6px; }
   }
 
@@ -467,7 +446,7 @@
     width:100%; min-height:54px; display:flex; align-items:center; justify-content:center;
     padding:12px; cursor:pointer; color:var(--amber);
     background:rgba(242,96,12,0.08); border:1px solid var(--amber); border-radius:8px;
-    transition:background 0.18s ease, transform 0.18s ease, opacity 700ms ease;
+    transition:background 0.18s ease, transform 0.18s ease;
   }
   .gate-card button:hover:not(:disabled){ background:rgba(242,96,12,0.16); }
   .gate-card button:active:not(:disabled){ transform:scale(0.98); }
@@ -482,26 +461,20 @@
     position:relative; top:var(--auth-controls-drop); z-index:50;
     display:none; align-items:center; justify-content:center;
     width:max-content; max-width:calc(100vw - 32px);
-    margin-top:24px; padding:0;
-    background:transparent; border:0; border-radius:0;
+    margin-top:24px; padding:8px 18px;
+    color:var(--paper); background:transparent; cursor:pointer;
+    border:1px solid var(--amber); border-radius:999px;
     font-family:'Archivo',sans-serif; font-size:13px;
+    text-transform:uppercase; letter-spacing:0.08em;
+    transition:background 0.18s ease, transform 0.18s ease, opacity 700ms ease, top 2600ms cubic-bezier(0.22,1,0.36,1);
   }
-  body.authed #userchip{ display:flex; }
+  body.authed #userchip{ display:inline-flex; }
   #userchip .who{
     max-width:calc(100vw - 32px); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
-    color:var(--paper); text-align:center; text-transform:uppercase; letter-spacing:0.08em;
+    color:inherit; text-align:center;
   }
-  #signOutBtn{
-    display:none; align-items:center; justify-content:center;
-    margin-top:8px;
-    padding:8px 18px; color:var(--amber); background:transparent; cursor:pointer;
-    border:1px solid var(--amber); border-radius:999px;
-    font:inherit; text-transform:uppercase; letter-spacing:0.08em;
-    transition:background 0.18s ease, transform 0.18s ease;
-  }
-  body.authed #signOutBtn{ display:inline-flex; }
-  #signOutBtn:hover{ background:rgba(242,96,12,0.1); }
-  #signOutBtn:active{ transform:scale(0.98); }
+  #userchip:hover{ background:rgba(242,96,12,0.1); }
+  #userchip:active{ transform:scale(0.98); }
   @media (min-height:560px){
     #userchip{
       position:fixed;
@@ -510,11 +483,7 @@
       margin:0;
       transform:translateX(-50%);
     }
-    #signOutBtn{ margin-top:0; }
-    #signOutBtn:active{ transform:translateX(-50%) scale(0.98); }
-  }
-  @media (max-height:559px) and (min-width:600px){
-    #signOutBtn{ position:relative; top:var(--auth-controls-drop); }
+    #userchip:active{ transform:translateX(-50%) scale(0.98); }
   }
   @media (max-height:559px) and (max-width:599px){
     #userchip{
@@ -524,14 +493,7 @@
       margin:0;
       transform:translateX(-50%);
     }
-    #signOutBtn{
-      position:fixed;
-      top:calc(78.5% + 18px + var(--auth-controls-drop));
-      left:50%;
-      margin:0;
-      transform:translateX(-50%);
-    }
-    #signOutBtn:active{ transform:translateX(-50%) scale(0.98); }
+    #userchip:active{ transform:translateX(-50%) scale(0.98); }
   }
   @media (min-height:560px) and (max-width:599px){
     #userchip{
@@ -541,7 +503,42 @@
   @media (min-height:560px) and (max-width:599px) and (max-height:600px){
     #userchip{ top:calc(78.5% + 18px + var(--auth-controls-drop) - 24px); }
   }
-  #signOutBtn:focus-visible{ outline:2px solid var(--amber); outline-offset:3px; }
+  #userchip:focus-visible{ outline:2px solid var(--amber); outline-offset:3px; }
+  #signOutDialog{
+    width:min(92vw, 340px);
+    padding:24px 22px;
+    color:var(--paper); background:var(--ink-700);
+    border:1px solid var(--amber); border-radius:var(--radius);
+    box-shadow:0 20px 40px -20px rgba(0,0,0,0.8);
+  }
+  #signOutDialog::backdrop{
+    background:rgba(0,0,0,0.78);
+    -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
+  }
+  #signOutDialog h2{
+    margin:0 0 10px;
+    font-family:'Science Gothic','Inter',sans-serif;
+    font-size:16px; font-weight:400; letter-spacing:0.04em;
+    text-align:center; text-transform:uppercase;
+  }
+  #signOutDialog p{
+    margin:0; color:var(--paper-dim);
+    font-family:'IBM Plex Mono',monospace; font-size:12px;
+    line-height:1.5; text-align:center;
+  }
+  .signout-actions{
+    display:flex; justify-content:center; gap:12px;
+    margin-top:22px;
+  }
+  .signout-actions button{
+    min-height:42px; padding:8px 14px;
+    background:transparent; border:1px solid var(--ink-600);
+    border-radius:999px; color:var(--paper); cursor:pointer;
+    font:inherit; letter-spacing:0.05em; text-transform:uppercase;
+  }
+  #confirmSignOut{ color:var(--amber); border-color:var(--amber); }
+  .signout-actions button:hover{ background:rgba(242,96,12,0.1); }
+  .signout-actions button:focus-visible{ outline:2px solid var(--amber); outline-offset:3px; }
 </style>
 </head>
 <body class="locked">
@@ -622,13 +619,23 @@
     </div>
 
     <div class="dots" id="dots"></div>
-    <div id="userchip"><span class="who" id="chipName"></span></div>
-    <button type="button" id="signOutBtn">Sign out</button>
+    <button type="button" id="userchip" aria-haspopup="dialog" aria-controls="signOutDialog">
+      <span class="who" id="chipName"></span>
+    </button>
   </main>
 
   <footer>
     <span>DR. MALCOLM SHADRACH</span>
   </footer>
+
+  <dialog id="signOutDialog" aria-labelledby="signOutTitle">
+    <h2 id="signOutTitle">Sign out?</h2>
+    <p>Would you like to sign out of your account?</p>
+    <div class="signout-actions">
+      <button type="button" id="cancelSignOut">Cancel</button>
+      <button type="button" id="confirmSignOut">Sign out</button>
+    </div>
+  </dialog>
 
   <script src="config.js"></script>
   <script src="srrc-auth.js"></script>
@@ -922,34 +929,34 @@
       var locked = !user;
       body.classList.toggle('locked', locked);
       body.classList.toggle('authed', !locked);
-      if (user){
-        document.getElementById('chipName').textContent = user.name;
-        runLaunch();
-      }
+      if (user) document.getElementById('chipName').textContent = user.name;
       // inert keeps keyboard and screen-reader focus off the cards while the gate is up
       ['main', 'footer'].forEach(function(sel){
         var n = document.querySelector(sel);
         if (n) n.inert = locked;
       });
+      if (user) runLaunch();
       if (locked) setTimeout(function(){ document.getElementById('gateEmail').focus(); }, 50);
     }
 
     var launchPlayed = false;
+    var launchScheduled = false;
     var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var mark = document.querySelector('.mark');
     var userchip = document.getElementById('userchip');
     var chipName = document.getElementById('chipName');
-    var signOutBtn = document.getElementById('signOutBtn');
+    var signOutDialog = document.getElementById('signOutDialog');
     var footer = document.querySelector('footer');
+    var dotsWrap = document.getElementById('dots');
 
-    function placeSignOut(){
+    function placeProfileButton(){
       if (!body.classList.contains('authed') || body.classList.contains('launching') ||
           !window.matchMedia('(min-height: 560px), (max-width: 599px)').matches) return;
-      var nameRect = userchip.getBoundingClientRect();
+      var dotsRect = dotsWrap.getBoundingClientRect();
       var footerRect = footer.getBoundingClientRect();
-      var buttonHeight = signOutBtn.getBoundingClientRect().height;
-      var top = (nameRect.bottom + footerRect.top - buttonHeight) / 2;
-      signOutBtn.style.top = Math.max(0, top) + 'px';
+      var buttonHeight = userchip.getBoundingClientRect().height;
+      var top = (dotsRect.bottom + footerRect.top - buttonHeight) / 2;
+      userchip.style.top = Math.max(0, top) + 'px';
     }
 
     function scrambleName(){
@@ -977,71 +984,85 @@
     }
 
     function runLaunch(){
-      if (launchPlayed) return;
-      launchPlayed = true;
-      if (reduceMotion){
-        requestAnimationFrame(placeSignOut);
-        return;
+      if (launchPlayed || launchScheduled) return;
+      launchScheduled = true;
+
+      function startAfterPaint(){
+        requestAnimationFrame(function(){
+          requestAnimationFrame(function(){
+            launchScheduled = false;
+            if (!body.classList.contains('authed') || launchPlayed) return;
+            launchPlayed = true;
+            if (reduceMotion){
+              placeProfileButton();
+              return;
+            }
+
+            placeProfileButton();
+            var destinationTop = userchip.style.top || getComputedStyle(userchip).top;
+            body.classList.add('launching');
+            var logoRect = mark.getBoundingClientRect();
+            var centeredWidth = Math.min(logoRect.width, window.innerWidth * 0.72);
+            var scale = centeredWidth / logoRect.width;
+            var dx = (window.innerWidth - centeredWidth) / 2 - logoRect.left;
+            var dy = (window.innerHeight - logoRect.height * scale) / 2 - logoRect.top;
+            mark.style.transition = 'none';
+            mark.style.transformOrigin = 'top left';
+            mark.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(' + scale + ')';
+            mark.style.opacity = '0';
+
+            var nameTop = (window.innerHeight + logoRect.height * scale) / 2 + 12;
+            userchip.style.transition = 'none';
+            userchip.style.position = 'fixed';
+            userchip.style.left = '50%';
+            userchip.style.top = nameTop + 'px';
+            userchip.style.margin = '0';
+            userchip.style.transform = 'translateX(-50%)';
+            userchip.style.opacity = '0';
+            userchip.style.zIndex = '2';
+            void mark.offsetWidth;
+
+            requestAnimationFrame(function(){
+              requestAnimationFrame(function(){
+                mark.style.transition = 'opacity 650ms ease, transform 2600ms cubic-bezier(0.22,1,0.36,1)';
+                userchip.style.transition = 'opacity 450ms ease, top 2600ms cubic-bezier(0.22,1,0.36,1)';
+                mark.style.opacity = '1';
+                userchip.style.opacity = '1';
+                scrambleName();
+                window.setTimeout(function(){
+                  body.classList.add('content-visible');
+                }, 1500);
+                window.setTimeout(function(){
+                  mark.style.transform = 'none';
+                  mark.style.transformOrigin = '';
+                  userchip.style.position = '';
+                  userchip.style.left = '';
+                  userchip.style.top = destinationTop;
+                  userchip.style.margin = '';
+                  userchip.style.transform = '';
+                  userchip.style.zIndex = '';
+                  window.setTimeout(function(){
+                    body.classList.remove('launching', 'content-visible');
+                    requestAnimationFrame(placeProfileButton);
+                    window.setTimeout(function(){
+                      mark.style.transition = '';
+                      mark.style.opacity = '';
+                      userchip.style.transition = '';
+                      userchip.style.opacity = '';
+                    }, 700);
+                  }, 2600);
+                }, 700);
+              });
+            });
+          });
+        });
       }
 
-      placeSignOut();
-      body.classList.add('launching');
-      var logoRect = mark.getBoundingClientRect();
-      var centeredWidth = Math.min(logoRect.width, window.innerWidth * 0.72);
-      var scale = centeredWidth / logoRect.width;
-      var dx = (window.innerWidth - centeredWidth) / 2 - logoRect.left;
-      var dy = (window.innerHeight - logoRect.height * scale) / 2 - logoRect.top;
-      mark.style.transition = 'none';
-      mark.style.transformOrigin = 'top left';
-      mark.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(' + scale + ')';
-      mark.style.opacity = '0';
-
-      var nameTop = (window.innerHeight + logoRect.height * scale) / 2 + 12;
-      userchip.style.transition = 'none';
-      userchip.style.position = 'fixed';
-      userchip.style.left = '50%';
-      userchip.style.top = nameTop + 'px';
-      userchip.style.margin = '0';
-      userchip.style.transform = 'translateX(-50%)';
-      userchip.style.opacity = '0';
-      userchip.style.zIndex = '2';
-      void mark.offsetWidth;
-
-      requestAnimationFrame(function(){
-        requestAnimationFrame(function(){
-          mark.style.transition = 'opacity 650ms ease, transform 2600ms cubic-bezier(0.22,1,0.36,1)';
-          userchip.style.transition = 'opacity 450ms ease, top 2600ms cubic-bezier(0.22,1,0.36,1)';
-          mark.style.opacity = '1';
-          userchip.style.opacity = '1';
-          scrambleName();
-          window.setTimeout(function(){
-            body.classList.add('content-visible');
-          }, 1500);
-          window.setTimeout(function(){
-            mark.style.transform = 'none';
-            mark.style.transformOrigin = '';
-            userchip.style.position = '';
-            userchip.style.left = '';
-            userchip.style.top = '';
-            userchip.style.margin = '';
-            userchip.style.transform = '';
-            userchip.style.zIndex = '';
-            window.setTimeout(function(){
-              body.classList.remove('launching', 'content-visible');
-              requestAnimationFrame(placeSignOut);
-              window.setTimeout(function(){
-                mark.style.transition = '';
-                mark.style.opacity = '';
-                userchip.style.transition = '';
-                userchip.style.opacity = '';
-              }, 700);
-            }, 2600);
-          }, 700);
-        });
-      });
+      if (!mark.complete) mark.addEventListener('load', startAfterPaint, {once:true});
+      else startAfterPaint();
     }
 
-    window.addEventListener('resize', placeSignOut);
+    window.addEventListener('resize', placeProfileButton);
 
     function nextPage(){
       var n = new URLSearchParams(location.search).get('next') || '';
@@ -1075,7 +1096,16 @@
         });
     });
 
-    document.getElementById('signOutBtn').addEventListener('click', function(){
+    userchip.addEventListener('click', function(){
+      signOutDialog.showModal();
+    });
+
+    document.getElementById('cancelSignOut').addEventListener('click', function(){
+      signOutDialog.close();
+    });
+
+    document.getElementById('confirmSignOut').addEventListener('click', function(){
+      signOutDialog.close();
       SRRCAuth.logout();
       form.reset();
       showErr('');
