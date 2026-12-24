@@ -115,6 +115,9 @@
   body.launching footer{
     opacity:0;
   }
+  body.launching.content-visible .carousel,
+  body.launching.content-visible .dots{ opacity:1; }
+  body.launching.content-visible footer{ opacity:0.65; }
   body.launching #signOutBtn{ pointer-events:none; }
   .carousel, .dots, #signOutBtn, footer{
     transition:opacity 700ms ease;
@@ -1012,6 +1015,9 @@
           userchip.style.opacity = '1';
           scrambleName();
           window.setTimeout(function(){
+            body.classList.add('content-visible');
+          }, 1500);
+          window.setTimeout(function(){
             mark.style.transform = 'none';
             mark.style.transformOrigin = '';
             userchip.style.position = '';
@@ -1021,7 +1027,7 @@
             userchip.style.transform = '';
             userchip.style.zIndex = '';
             window.setTimeout(function(){
-              body.classList.remove('launching');
+              body.classList.remove('launching', 'content-visible');
               requestAnimationFrame(placeSignOut);
               window.setTimeout(function(){
                 mark.style.transition = '';
