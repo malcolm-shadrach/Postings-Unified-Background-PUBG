@@ -23,7 +23,7 @@
     --radius:14px;
     --logo-width:285px;
     --carousel-offset:40px;
-    --carousel-drop:76px;
+    --carousel-drop:57px;
     --auth-controls-drop:38px;
 
     --nav-prev-x:0px;
@@ -105,20 +105,21 @@
     height:auto;
     margin:0 0 8px;
   }
-  body.authed .mark{
-    animation:logo-stamp 850ms cubic-bezier(0.2,0.8,0.25,1) both,
-      logo-glow 1.3s ease-out 850ms both;
+  body.launching .mark{
+    transition:transform 1100ms cubic-bezier(0.22,1,0.36,1), opacity 650ms ease;
+    will-change:transform, opacity;
   }
-  @keyframes logo-stamp{
-    0%{ opacity:0; transform:translateY(-42px) scale(1.35) rotate(-8deg); }
-    55%{ opacity:1; transform:translateY(3px) scale(0.92) rotate(1deg); }
-    72%{ transform:translateY(-2px) scale(1.02) rotate(-0.5deg); }
-    100%{ opacity:1; transform:none; }
+  body.launching .carousel,
+  body.launching .dots,
+  body.launching #signOutBtn,
+  body.launching footer{
+    opacity:0;
   }
-  @keyframes logo-glow{
-    0%{ filter:drop-shadow(0 0 0 rgba(242,96,12,0)); }
-    45%{ filter:drop-shadow(0 0 18px rgba(242,96,12,0.8)); }
-    100%{ filter:drop-shadow(0 0 8px rgba(242,96,12,0.35)); }
+  .carousel, .dots, #signOutBtn, footer{
+    transition:opacity 700ms ease;
+  }
+  #userchip{
+    transition:opacity 450ms ease, top 1100ms cubic-bezier(0.22,1,0.36,1);
   }
 
   .tagline{
@@ -302,7 +303,7 @@
   @media (prefers-reduced-motion: reduce){
     .link-card{ transition:none; }
     .gate-card{ animation:none; border-color:var(--amber); background:var(--ink-700); }
-    body.authed .mark{ animation:none; }
+    body.launching .mark, #userchip, .carousel, .dots, #signOutBtn, footer{ transition:none; }
   }
 
   @media (min-height:560px){
@@ -462,7 +463,7 @@
     width:100%; min-height:54px; display:flex; align-items:center; justify-content:center;
     padding:12px; cursor:pointer; color:var(--amber);
     background:rgba(242,96,12,0.08); border:1px solid var(--amber); border-radius:8px;
-    transition:background 0.18s ease, transform 0.18s ease;
+    transition:background 0.18s ease, transform 0.18s ease, opacity 700ms ease;
   }
   .gate-card button:hover:not(:disabled){ background:rgba(242,96,12,0.16); }
   .gate-card button:active:not(:disabled){ transform:scale(0.98); }
@@ -917,7 +918,10 @@
       var locked = !user;
       body.classList.toggle('locked', locked);
       body.classList.toggle('authed', !locked);
-      if (user) document.getElementById('chipName').textContent = user.name;
+      if (user){
+        document.getElementById('chipName').textContent = user.name;
+        runLaunch();
+      }
       // inert keeps keyboard and screen-reader focus off the cards while the gate is up
       ['main', 'footer'].forEach(function(sel){
         var n = document.querySelector(sel);
@@ -925,6 +929,109 @@
       });
       if (locked) setTimeout(function(){ document.getElementById('gateEmail').focus(); }, 50);
     }
+
+    var launchPlayed = false;
+    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var mark = document.querySelector('.mark');
+    var userchip = document.getElementById('userchip');
+    var chipName = document.getElementById('chipName');
+    var signOutBtn = document.getElementById('signOutBtn');
+    var footer = document.querySelector('footer');
+
+    function placeSignOut(){
+      if (!body.classList.contains('authed') ||
+          !window.matchMedia('(min-height: 560px), (max-width: 599px)').matches) return;
+      var nameRect = userchip.getBoundingClientRect();
+      var footerRect = footer.getBoundingClientRect();
+      var buttonHeight = signOutBtn.getBoundingClientRect().height;
+      var top = (nameRect.bottom + footerRect.top - buttonHeight) / 2;
+      signOutBtn.style.top = Math.max(0, top) + 'px';
+    }
+
+    function scrambleName(){
+      var value = chipName.textContent;
+      if (reduceMotion || !value) return;
+      var chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+      var started = performance.now();
+      var duration = 900;
+      function frame(now){
+        var progress = Math.min(1, (now - started) / duration);
+        var settled = Math.floor(progress * value.length);
+        var output = '';
+        for (var i = 0; i < value.length; i++){
+          if (i < settled || value.charAt(i) === ' '){
+            output += value.charAt(i);
+          } else {
+            output += chars.charAt(Math.floor(Math.random() * chars.length));
+          }
+        }
+        chipName.textContent = output;
+        if (progress < 1) requestAnimationFrame(frame);
+        else chipName.textContent = value;
+      }
+      requestAnimationFrame(frame);
+    }
+
+    function runLaunch(){
+      if (launchPlayed) return;
+      launchPlayed = true;
+      if (reduceMotion){
+        requestAnimationFrame(placeSignOut);
+        return;
+      }
+
+      body.classList.add('launching');
+      var logoRect = mark.getBoundingClientRect();
+      var centeredWidth = Math.min(logoRect.width, window.innerWidth * 0.72);
+      var scale = centeredWidth / logoRect.width;
+      var dx = (window.innerWidth - centeredWidth) / 2 - logoRect.left;
+      var dy = (window.innerHeight - logoRect.height * scale) / 2 - logoRect.top;
+      mark.style.transition = 'none';
+      mark.style.transformOrigin = 'top left';
+      mark.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(' + scale + ')';
+      mark.style.opacity = '0';
+
+      var nameTop = (window.innerHeight + logoRect.height * scale) / 2 + 12;
+      userchip.style.transition = 'none';
+      userchip.style.position = 'fixed';
+      userchip.style.left = '50%';
+      userchip.style.top = nameTop + 'px';
+      userchip.style.margin = '0';
+      userchip.style.transform = 'translateX(-50%)';
+      userchip.style.opacity = '0';
+      userchip.style.zIndex = '2';
+      void mark.offsetWidth;
+
+      requestAnimationFrame(function(){
+        requestAnimationFrame(function(){
+          mark.style.transition = 'opacity 650ms ease, transform 1100ms cubic-bezier(0.22,1,0.36,1)';
+          userchip.style.transition = 'opacity 450ms ease, top 1100ms cubic-bezier(0.22,1,0.36,1)';
+          mark.style.opacity = '1';
+          userchip.style.opacity = '1';
+          scrambleName();
+          window.setTimeout(function(){
+            mark.style.transform = 'none';
+            mark.style.transformOrigin = '';
+            userchip.style.position = '';
+            userchip.style.left = '';
+            userchip.style.top = '';
+            userchip.style.margin = '';
+            userchip.style.transform = '';
+            userchip.style.zIndex = '';
+            body.classList.remove('launching');
+            window.setTimeout(function(){
+              mark.style.transition = '';
+              mark.style.opacity = '';
+              userchip.style.transition = '';
+              userchip.style.opacity = '';
+              requestAnimationFrame(placeSignOut);
+            }, 1150);
+          }, 700);
+        });
+      });
+    }
+
+    window.addEventListener('resize', placeSignOut);
 
     function nextPage(){
       var n = new URLSearchParams(location.search).get('next') || '';
