@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Schedule</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%94%B6%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Science+Gothic:wght@300;400;500;600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink9:#000;--ink8:#0A0A0A;--ink7:#161616;--ink6:#2A2A2A;--dim:#8C8C8C;--amber:#F2600C;--r:10px;color-scheme:dark}
+*{box-sizing:border-box}
+html{background:radial-gradient(ellipse 900px 500px at 50% -5%,rgba(242,96,12,.14),transparent 60%) fixed,linear-gradient(180deg,var(--ink8),var(--ink9)) fixed;background-color:var(--ink9)}
+body{margin:0;color:#fff;font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
+#net{position:fixed;inset:0;z-index:0;opacity:.55;pointer-events:none}
+.top,.bar,main,footer{position:relative;z-index:1}
+.top{background:var(--ink9);border-bottom:6px solid var(--amber)}
+.head{max-width:1100px;margin:0 auto;padding:24px 20px 20px;display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between}
+.brand{display:flex;gap:16px;align-items:center}
+.mark{width:56px;height:56px;flex:none}
+.eyebrow{font:500 10.5px/1.3 "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--amber);margin:0 0 4px}
+h1{font:300 30px/1.1 "Science Gothic",Inter,sans-serif;letter-spacing:.01em;margin:0 0 4px}
+.date{font:400 12px "IBM Plex Mono",monospace;color:var(--dim)}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.stat{display:flex;gap:6px;align-items:baseline;background:var(--amber);color:#000;border-radius:6px;padding:6px 14px;font-weight:600}
+.stat b{font-size:22px;font-weight:700;line-height:1}
+.bar{background:rgba(10,10,10,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--ink6);position:sticky;top:0;z-index:5}
+.barin{max-width:1100px;margin:0 auto;padding:10px 20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:flex;flex-wrap:wrap;border:1.5px solid var(--ink6);border-radius:8px;overflow:hidden}
+.seg button{font:600 14px Inter,sans-serif;color:#fff;background:var(--ink7);border:0;border-right:1.5px solid var(--ink6);padding:0 14px;min-height:40px;cursor:pointer;white-space:nowrap}
+.seg button:last-child{border-right:0}
+.seg button:hover{background:#1f1f1f}
+.seg button[aria-pressed="true"]{background:var(--amber);color:#000}
+.fl{display:inline-flex;margin:0 0 14px}
+.tool{font:600 14px Inter,sans-serif;color:#fff;background:var(--ink7);border:1.5px solid var(--ink6);border-radius:8px;padding:0 14px;min-height:40px;cursor:pointer}
+.tool:hover{border-color:var(--amber);color:var(--amber)}
+input{font:inherit;color:#fff;background:var(--ink7);border:1.5px solid var(--ink6);border-radius:8px;padding:8px 12px;min-height:40px;min-width:150px;flex:1;max-width:280px}
+input::placeholder{color:var(--dim)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.sp{flex:1}
+#src{font:400 12px "IBM Plex Mono",monospace;color:var(--dim)}
+main{max-width:1100px;margin:0 auto;padding:20px 20px 40px}
+h2{font:500 11px "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);margin:26px 0 10px}
+.sub{font:400 12px "IBM Plex Mono",monospace;color:var(--dim);margin:0}
+.blk{background:var(--ink7);border:1px solid var(--ink6);border-left:6px solid var(--amber);border-radius:var(--r);margin:0 0 12px;overflow:hidden;box-shadow:0 20px 40px -24px rgba(0,0,0,.7)}
+.blk h3{margin:0;padding:10px 16px;font:500 13px "IBM Plex Mono",monospace;background:rgba(242,96,12,.12);border-bottom:1px solid var(--ink6)}
+.sc{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:560px}
+th{text-align:left;font:500 11px "IBM Plex Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+th,td{padding:9px 16px;border-top:1px solid var(--ink6);vertical-align:top}
+.blk th{border-top:0}
+td.n{font:400 13px "IBM Plex Mono",monospace;color:var(--dim)}
+.pt{font-weight:600}
+.chip{display:inline-block;padding:1px 10px;border-radius:999px;font-size:13px;font-weight:600;background:#fff;color:#000;white-space:nowrap}
+.chip.m{background:var(--amber)}
+.adl,.cs{background:var(--ink7);border:1px solid var(--ink6)}
+.adl th,.cs th{background:#000}
+.adl th{text-align:center}
+.adl th:nth-child(-n+2){text-align:left}
+.adl td{text-align:center;border:1px solid var(--ink6)}
+.adl td:nth-child(-n+2){text-align:left}
+.adl .off{background:repeating-linear-gradient(135deg,transparent 0 6px,rgba(255,255,255,.04) 6px 7px)}
+.adl .on b{color:var(--amber)}
+.adl .t{font:400 12px "IBM Plex Mono",monospace;color:var(--dim)}
+.adl .tod{background:rgba(242,96,12,.1)}
+.adl th.tod{color:var(--amber);box-shadow:inset 0 -3px var(--amber)}
+.cs tr.now td{background:rgba(242,96,12,.14)}
+.cs tr.now td:first-child{box-shadow:inset 6px 0 var(--amber)}
+.st{display:inline-block;font-weight:700;font-size:12px;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.Completed{background:#fff;color:#000}.Pending{background:var(--amber);color:#000}.Moved{border:1.5px solid var(--dim);color:var(--dim)}
+.empty{padding:40px 0;text-align:center;color:var(--dim)}
+footer{max-width:1100px;margin:0 auto;padding:0 20px 30px;text-align:center;font:400 11px "IBM Plex Mono",monospace;letter-spacing:.06em;color:var(--dim)}
+@media(max-width:560px){h1{font-size:24px}.mark{width:44px;height:44px}}
+a.tool{display:inline-flex;align-items:center;text-decoration:none}
+.blk table{min-width:760px}
+</style>
+</head>
+<body>
+<canvas id="net" aria-hidden="true"></canvas>
+<header class="top"><div class="head">
+  <div class="brand"><svg class="mark" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M50 8 C50 22 40 24 34 34" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M50 8 C50 22 60 24 66 34" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M50 8 L50 30" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M28 20 C34 26 34 30 38 36" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
+        <path d="M72 20 C66 26 66 30 62 36" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
+        <circle cx="50" cy="40" r="9" fill="#F2600C"/>
+        <path d="M50 49 L50 62" stroke="#F2600C" stroke-width="3" stroke-linecap="round"/>
+        <path d="M50 62 C40 66 30 66 24 78" stroke="#F2600C" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M50 62 C44 68 40 70 36 82" stroke="#F2600C" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M50 62 C50 70 50 74 50 86" stroke="#F2600C" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M50 62 C56 68 60 70 64 82" stroke="#F2600C" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M50 62 C60 66 70 66 76 78" stroke="#F2600C" stroke-width="2.6" stroke-linecap="round"/>
+      </svg><div><p class="eyebrow">Neuro-Occupational Therapy Unit</p><h1>Schedule</h1><span id="today" class="date"></span></div></div>
+  <div class="stats" id="stats"></div>
+</div></header>
+<div class="bar"><div class="barin">
+  <div class="seg"><button data-t="therapy">Therapy</button><button data-t="adl">ADL</button><button data-t="cases">Case presentations</button></div>
+  <input id="q" type="search" placeholder="Search" aria-label="Search">
+  <button class="tool" id="reload">Refresh</button>
+  <a class="tool" href="index.html">Hub</a>
+  <span class="sp"></span><span id="src"></span>
+</div></div>
+<main id="view"></main>
+<footer>Signed-in view. Data comes from the SRRC workbook and refreshes every few minutes.</footer>
+<script src="config.js"></script>
+<script src="srrc-auth.js"></script>
+<script>
+(function(){
+'use strict';
+if (!SRRCAuth.requireAuth()) return;
+
+var REFRESH_MIN = 5;
+
+/* ---------- state and helpers ---------- */
+var $ = function(s){ return document.querySelector(s); };
+var D = null;            /* last payload from the server */
+var loadedAt = null;
+var st = { tab: 'therapy', q: '', f: 'All' };
+var esc = function(s){ return String(s === null || s === undefined ? '' : s).replace(/[&<>"]/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]; }); };
+var has = function(){ return !st.q || Array.prototype.join.call(arguments, ' ').toLowerCase().indexOf(st.q.trim().toLowerCase()) >= 0; };
+var cls = function(s){ return /complete/i.test(s) ? 'Completed' : /moved|cancel/i.test(s) ? 'Moved' : 'Pending'; };
+var empty = function(msg){ return '<p class="empty">' + esc(msg || 'Nothing matches. Clear the search to see everything.') + '</p>'; };
+function fmtDate(iso){ var p = String(iso || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : (iso || ''); }
+function isToday(iso){ return !!D && !!iso && iso === D.todayDate; }
+
+/* ---------- views ---------- */
+function vTherapy(d){
+  var rows = d.sessions.filter(function(r){ return has(r.patient, r.pgLead, r.pgAst, r.intLead, r.intAst, r.faculty, r.room, r.area); });
+  if (!rows.length) return d.sessions.length ? empty() : empty('No therapy slots are scheduled.');
+  var interns = d.sessions.some(function(r){ return r.intLead || r.intAst; });
+  var gs = [];
+  rows.forEach(function(r){
+    var g = gs[gs.length - 1];
+    if (!g || g.sec !== r.section || g.time !== r.time){ g = { sec: r.section, time: r.time, rows: [] }; gs.push(g); }
+    g.rows.push(r);
+  });
+  var h = d.title ? '<p class="sub">' + esc(/^\d{4}-/.test(d.title) ? fmtDate(d.title) : d.title) + '</p>' : '';
+  var sec;
+  gs.forEach(function(g){
+    if (g.sec !== sec){ sec = g.sec; h += '<h2>' + esc(sec) + '</h2>'; }
+    h += '<div class="blk"><h3>' + esc(g.time) + '</h3><div class="sc"><table><tr><th>Slot<th>Room<th>Area<th>Patient<th>PG lead<th>PG assistant' +
+      (interns ? '<th>Intern lead<th>Intern assistant' : '') + '<th>Faculty</tr>' +
+      g.rows.map(function(r){
+        return '<tr><td class="n">' + esc(r.slot) + '<td class="n">' + esc(r.room) + '<td>' + esc(r.area) + '<td class="pt">' + esc(r.patient) +
+          '<td>' + esc(r.pgLead) + '<td>' + esc(r.pgAst) + (interns ? '<td>' + esc(r.intLead) + '<td>' + esc(r.intAst) : '') +
+          '<td>' + (r.faculty ? '<span class="chip' + (/malcolm/i.test(r.faculty) ? ' m' : '') + '">' + esc(r.faculty) + '</span>' : '') + '</tr>';
+      }).join('') + '</table></div></div>';
+  });
+  return h;
+}
+
+function vADL(d){
+  var rows = d.rows.filter(function(r){ return has(r.patient, r.room); });
+  if (!rows.length) return d.rows.length ? empty() : empty('No ADL sessions are scheduled.');
+  var t = D && D.todayDate ? (new Date(D.todayDate + 'T00:00:00').getDay() + 6) % 7 : -1;
+  var days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  return '<div class="sc"><table class="adl"><tr><th>Room<th>Patient' +
+    days.map(function(x, i){ return '<th class="' + (i === t ? 'tod' : '') + '">' + x; }).join('') + '</tr>' +
+    rows.map(function(r){
+      return '<tr><td>' + esc(r.room) + '<td><b>' + esc(r.patient) + '</b>' +
+        r.days.map(function(c, i){
+          return '<td class="' + (c ? 'on' : 'off') + ' ' + (i === t ? 'tod' : '') + '">' + (c ? '<b>' + esc(c.activity) + '</b><br><span class="t">' + esc(c.time) + '</span>' : '');
+        }).join('') + '</tr>';
+    }).join('') + '</table></div>';
+}
+
+function vCases(d){
+  var all = d.rows;
+  var n = function(s){ return all.filter(function(r){ return s === 'All' || cls(r.status) === s; }).length; };
+  var chips = '<div class="seg fl">' + ['All', 'Pending', 'Completed', 'Moved'].map(function(s){
+    return '<button aria-pressed="' + (st.f === s) + '" data-f="' + s + '">' + s + ' (' + n(s) + ')</button>';
+  }).join('') + '</div>';
+  var rows = all.filter(function(r){ return (st.f === 'All' || cls(r.status) === st.f) && has(r.student, r.pres); });
+  if (!rows.length) return chips + empty();
+  return chips + '<div class="sc"><table class="cs"><tr><th>Date<th>Presentation<th>Student<th>Year<th>Status<th>Submitted<th>Presented</tr>' +
+    rows.map(function(r){
+      return '<tr class="' + (isToday(r.date) ? 'now' : '') + '"><td>' + esc(fmtDate(r.date)) + '<td>' + esc(r.pres) + '<td><b>' + esc(r.student) + '</b><td>' + esc(r.design) +
+        '<td><span class="st ' + cls(r.status) + '">' + esc(r.status || 'Pending') + '</span><td>' + esc(fmtDate(r.submitted)) + '<td>' + esc(fmtDate(r.presented)) + '</tr>';
+    }).join('') + '</table></div>';
+}
+var V = { therapy: vTherapy, adl: vADL, cases: vCases };
+
+function stats(){
+  var d = D && D[st.tab]; if (!d) return '';
+  var c = function(n, l){ return '<div class="stat"><b>' + n + '</b><span>' + l + '</span></div>'; };
+  if (st.tab === 'therapy'){
+    var pts = {}; d.sessions.forEach(function(r){ pts[r.patient] = 1; });
+    return c(d.sessions.length, 'sessions') + c(Object.keys(pts).length, 'patients');
+  }
+  if (st.tab === 'adl') return c(d.rows.length, 'patients') + c(d.rows.reduce(function(a, r){ return a + r.days.filter(Boolean).length; }, 0), 'activities');
+  return c(d.rows.filter(function(r){ return cls(r.status) === 'Pending'; }).length, 'pending') + c(d.rows.filter(function(r){ return cls(r.status) === 'Completed'; }).length, 'completed');
+}
+
+var note = '';
+function render(){
+  document.querySelectorAll('[data-t]').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.t === st.tab)); });
+  var d = D && D[st.tab];
+  var err = D && D.errors && D.errors[st.tab];
+  $('#stats').innerHTML = d ? stats() : '';
+  $('#view').innerHTML = err ? empty(err) : d ? V[st.tab](d) : empty(D ? 'No data.' : 'Loading…');
+  $('#src').textContent = note || (loadedAt ? 'Updated ' + loadedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '');
+}
+
+/* ---------- loading ---------- */
+function load(){
+  var btn = $('#reload');
+  btn.disabled = true;
+  return SRRCAuth.call('schedule', 'get').then(function(j){
+    D = j; loadedAt = new Date(); note = '';
+  }).catch(function(e){
+    if (e.code === 'AUTH'){ SRRCAuth.redirectToLogin(); return; }
+    note = 'Could not refresh: ' + e.message;
+  }).then(function(){ btn.disabled = false; render(); });
+}
+
+document.addEventListener('click', function(e){
+  var t = e.target.closest('[data-t],[data-f],#reload'); if (!t) return;
+  if (t.dataset.t){ st.tab = t.dataset.t; history.replaceState(null, '', '#' + st.tab); }
+  else if (t.dataset.f) st.f = t.dataset.f;
+  else if (t.id === 'reload'){ load(); return; }
+  render();
+});
+$('#q').addEventListener('input', function(e){ st.q = e.target.value; render(); });
+var h = location.hash.slice(1); if (V[h]) st.tab = h;
+$('#today').textContent = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+render();
+load();
+setInterval(function(){ if (document.visibilityState === 'visible') load(); }, Math.max(1, REFRESH_MIN) * 60000);
+})();
+</script>
+<script>(function(){
+    // ---------------- neuron network background ----------------
+    var canvas = document.getElementById('net');
+    var ctx = canvas.getContext('2d');
+    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var W, H, DPR;
+    var nodes = [], edges = [], pulses = [];
+
+    function resize(){
+      DPR = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth;
+      H = window.innerHeight;
+      canvas.width = W * DPR;
+      canvas.height = H * DPR;
+      canvas.style.width = W + 'px';
+      canvas.style.height = H + 'px';
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      buildNetwork();
+    }
+
+    function buildNetwork(){
+      var count = Math.max(26, Math.min(64, Math.floor((W * H) / 26000)));
+      nodes = [];
+      for (var i = 0; i < count; i++){
+        nodes.push({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          vx: (Math.random() - 0.5) * 0.9,
+          vy: (Math.random() - 0.5) * 0.9
+        });
+      }
+      rebuildEdges();
+    }
+
+    function rebuildEdges(){
+      edges = [];
+      var maxDist = Math.max(W, H) * 0.16;
+      for (var i = 0; i < nodes.length; i++){
+        var dists = [];
+        for (var j = 0; j < nodes.length; j++){
+          if (i === j) continue;
+          var dx = nodes[i].x - nodes[j].x;
+          var dy = nodes[i].y - nodes[j].y;
+          var d = Math.sqrt(dx * dx + dy * dy);
+          if (d < maxDist) dists.push({ j: j, d: d });
+        }
+        dists.sort(function(a, b){ return a.d - b.d; });
+        var k = Math.min(3, dists.length);
+        for (var m = 0; m < k; m++){
+          var a = i, b = dists[m].j;
+          var key = a < b ? a + '-' + b : b + '-' + a;
+          if (!edges.some(function(e){ return e.key === key; })){
+            edges.push({ key: key, a: a, b: b });
+          }
+        }
+      }
+    }
+
+    function spawnPulse(){
+      if (!edges.length) return;
+      var e = edges[Math.floor(Math.random() * edges.length)];
+      var forward = Math.random() < 0.5;
+      pulses.push({
+        a: forward ? e.a : e.b,
+        b: forward ? e.b : e.a,
+        t: 0,
+        speed: 0.018 + Math.random() * 0.022
+      });
+    }
+
+    var frame = 0;
+    var lastEdgeBuild = 0;
+    var lastPulse = 0;
+
+    function draw(now){
+      now = now || performance.now();
+      ctx.clearRect(0, 0, W, H);
+
+      // edges
+      ctx.lineWidth = 1;
+      for (var i = 0; i < edges.length; i++){
+        var e = edges[i], n1 = nodes[e.a], n2 = nodes[e.b];
+        var dx = n1.x - n2.x, dy = n1.y - n2.y;
+        var d = Math.sqrt(dx * dx + dy * dy);
+        var maxDist = Math.max(W, H) * 0.16;
+        var op = Math.max(0, 1 - d / maxDist) * 0.16;
+        ctx.strokeStyle = 'rgba(255,255,255,' + op + ')';
+        ctx.beginPath();
+        ctx.moveTo(n1.x, n1.y);
+        ctx.lineTo(n2.x, n2.y);
+        ctx.stroke();
+      }
+
+      // nodes
+      for (var i2 = 0; i2 < nodes.length; i2++){
+        var n = nodes[i2];
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, 1.6, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,255,255,0.35)';
+        ctx.fill();
+      }
+
+      // pulses (impulses)
+      for (var p = pulses.length - 1; p >= 0; p--){
+        var pu = pulses[p];
+        pu.t += pu.speed;
+        if (pu.t >= 1){ pulses.splice(p, 1); continue; }
+        var na = nodes[pu.a], nb = nodes[pu.b];
+        if (!na || !nb) { pulses.splice(p, 1); continue; }
+        var x = na.x + (nb.x - na.x) * pu.t;
+        var y = na.y + (nb.y - na.y) * pu.t;
+        var fade = Math.sin(pu.t * Math.PI);
+        ctx.beginPath();
+        ctx.arc(x, y, 2.4, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(242,96,12,' + (0.85 * fade) + ')';
+        ctx.shadowColor = 'rgba(242,96,12,0.9)';
+        ctx.shadowBlur = 8 * fade;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+
+      if (!reduceMotion){
+        for (var k = 0; k < nodes.length; k++){
+          var nd = nodes[k];
+          nd.x += nd.vx;
+          nd.y += nd.vy;
+          if (nd.x < 0 || nd.x > W) nd.vx *= -1;
+          if (nd.y < 0 || nd.y > H) nd.vy *= -1;
+        }
+        frame++;
+
+        // Keep the network topology stable for longer so it does not appear
+        // to "jump" once per second.
+        if (now - lastEdgeBuild > 4000){
+          rebuildEdges();
+          lastEdgeBuild = now;
+        }
+
+        // Use elapsed time rather than frame-count randomness for smoother,
+        // more consistent pulse activity across different phone refresh rates.
+        if (now - lastPulse > 500){
+          spawnPulse();
+          lastPulse = now;
+        }
+
+        requestAnimationFrame(draw);
+      }
+    }
+
+    resize();
+    window.addEventListener('resize', resize);
+    lastEdgeBuild = performance.now();
+    lastPulse = performance.now();
+
+    if (reduceMotion){
+      // static network, occasional gentle pulse, no drift
+      draw();
+      setInterval(function(){ spawnPulse(); draw(); }, 2200);
+    } else {
+      for (var s = 0; s < 4; s++) spawnPulse();
+      draw();
+    }
+})();</script>
+</body>
+</html>
