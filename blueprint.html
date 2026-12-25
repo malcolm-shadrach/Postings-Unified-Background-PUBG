@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blueprint</title>
+<link href="https://fonts.googleapis.com/css2?family=Science+Gothic:wght@500;600&family=Archivo:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#000;color:#fff;font:16px/1.5 Archivo,system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:20px 16px 48px}
+h1,h2{font-family:'Science Gothic',Archivo,sans-serif;font-size:21px;margin:24px 0 8px}
+h1{text-align:center}
+a{color:#F26A1B}
+label{display:block;margin:14px 0 4px;color:#ababab}
+input,textarea{width:100%;padding:10px 12px;font:inherit;color:#fff;background:#161616;border:1px solid #4a4a4a;border-radius:8px}
+input[type=checkbox]{width:auto;margin-right:8px}
+button{margin-top:14px;min-height:46px;padding:8px 20px;font:600 16px Archivo,sans-serif;background:#F26A1B;color:#000;border:0;border-radius:8px;cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}
+:focus-visible{outline:3px solid #F26A1B;outline-offset:2px}
+li{margin-bottom:4px}
+#msg{min-height:24px;color:#ffb38a}
+</style>
+</head>
+<body>
+<main>
+  <a href="index.html">Home</a>
+  <h1>Blueprint</h1>
+  <p>Use made-up patients until your department approves real data.</p>
+
+  <label for="names">Patient and family names to remove (not sent to the AI)</label>
+  <input id="names" autocomplete="off">
+  <label for="src">Discharge summary text</label>
+  <textarea id="src" rows="10" maxlength="10000"></textarea>
+  <button id="scrubBtn" type="button">Remove identifiers</button>
+
+  <section id="review" hidden>
+    <label for="clean">Check this text, and delete any identifier that is left</label>
+    <textarea id="clean" rows="10" maxlength="10000"></textarea>
+    <label><input type="checkbox" id="checked">I have checked it for identifiers</label>
+    <button id="goBtn" type="button">Build patient snapshot</button>
+  </section>
+
+  <p id="msg" role="status"></p>
+
+  <section id="result" hidden>
+    <div id="snapshot"></div>
+    <div id="questions"></div>
+    <label for="code">Case code (never a name)</label>
+    <input id="code" placeholder="BP-001">
+    <button id="saveBtn" type="button">Save draft</button>
+  </section>
+</main>
+<script src="config.js"></script>
+<script src="srrc-auth.js"></script>
+<script>
+(function () {
+'use strict';
+if (!SRRCAuth.requireAuth()) return;
+var analysis = null;
+function $(id) { return document.getElementById(id); }
+function add(parent, tag, text) {
+  var n = document.createElement(tag);
+  if (text) n.textContent = text;
+  parent.appendChild(n);
+  return n;
+}
+function run(btn, action, payload, done) {
+  btn.disabled = true;
+  $('msg').textContent = 'Working…';
+  SRRCAuth.call('blueprint', action, payload).then(function (j) {
+    $('msg').textContent = '';
+    done(j);
+  }).catch(function (e) {
+    if (e.code === 'AUTH') SRRCAuth.redirectToLogin();
+    else $('msg').textContent = e.message;
+  }).then(function () { btn.disabled = false; });
+}
+
+$('scrubBtn').addEventListener('click', function () {
+  run(this, 'scrub', { text: $('src').value, names: $('names').value }, function (j) {
+    $('clean').value = j.text;
+    $('checked').checked = false;
+    $('review').hidden = false;
+  });
+});
+
+$('goBtn').addEventListener('click', function () {
+  run(this, 'analyze', { text: $('clean').value, names: $('names').value, checked: $('checked').checked }, function (j) {
+    analysis = j.analysis;
+    render();
+  });
+});
+
+function render() {
+  var box = $('snapshot');
+  box.textContent = '';
+  add(box, 'h2', 'Patient snapshot');
+  add(box, 'p', analysis.diagnosis);
+  [['history', 'History'], ['precautions', 'Precautions'], ['strengths', 'Strengths'],
+   ['deficits', 'Deficits'], ['tools', 'Suggested measures']].forEach(function (k) {
+    add(box, 'h2', k[1]);
+    var ul = add(box, 'ul');
+    (analysis[k[0]].length ? analysis[k[0]] : ['None found']).forEach(function (t) { add(ul, 'li', t); });
+  });
+  var q = $('questions');
+  q.textContent = '';
+  add(q, 'h2', 'Assessment questions');
+  analysis.questions.forEach(function (t, i) {
+    add(q, 'label', t).htmlFor = 'q' + i;
+    var a = add(q, 'textarea');
+    a.id = 'q' + i;
+    a.rows = 2;
+  });
+  $('result').hidden = false;
+}
+
+$('saveBtn').addEventListener('click', function () {
+  var answers = analysis.questions.map(function (t, i) { return { q: t, a: $('q' + i).value.trim() }; });
+  run(this, 'save', { caseCode: $('code').value, analysis: analysis, answers: answers }, function () {
+    $('msg').textContent = 'Draft saved.';
+  });
+});
+})();
+</script>
+</body>
+</html>
