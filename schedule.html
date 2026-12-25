@@ -35,6 +35,9 @@ h1{font:600 1.5rem/1.15 "Science Gothic",Inter,sans-serif;letter-spacing:.01em;m
 .nav-item:hover{background:var(--ink7)}
 .nav-item[aria-current="page"]{background:rgba(242,96,12,.14);border-color:var(--amber);color:var(--amber)}
 .nav-sep{height:1px;background:var(--ink6);margin:12px 4px}
+.viewer-profile{display:grid;gap:3px;margin:0 4px 12px;padding:10px 12px;background:var(--ink7);border:1px solid var(--ink6);border-radius:8px;overflow-wrap:anywhere}
+.viewer-profile strong{font-size:13px;font-weight:600}
+.viewer-profile span{font:400 10px/1.4 "IBM Plex Mono",monospace;color:var(--dim)}
 .nav-foot{margin-top:auto;padding:12px 8px 0;font:400 11px "IBM Plex Mono",monospace;color:var(--dim);overflow-wrap:anywhere}
 .column-settings{margin:14px 4px 0;padding:10px;border:1px solid var(--ink6);border-radius:8px;min-width:0}
 .column-settings legend{padding:0 5px;color:var(--amber);font:500 10px "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase}
@@ -129,6 +132,10 @@ footer{max-width:1100px;margin:0 auto;padding:0 20px 30px;text-align:center;font
 <div id="scrim" aria-hidden="true"></div>
 <nav id="drawer" aria-label="Schedule menu">
   <div class="drawer-brand">Schedule</div>
+  <div class="viewer-profile" aria-live="polite">
+    <strong id="viewerName">Checking sign-in…</strong>
+    <span id="viewerDetails"></span>
+  </div>
   <button class="nav-item" type="button" data-t="therapy" aria-current="page">
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v5m8-5v5"/></svg>
     THERAPY
@@ -203,8 +210,7 @@ var D = null;            /* last payload from the server */
 var loadedAt = null;
 var scheduleClockFormatter = null;
 var scheduleClockZone = '';
-var user = SRRCAuth.getUser();
-var isAdmin = !!(user && user.admin);
+var isAdmin = false;
 var columnDefaults = { slot: false, room: true, area: true, patient: true, pgLead: true, pgAst: true, intLead: true, intAst: true, faculty: true };
 var columns = Object.assign({}, columnDefaults);
 var st = { tab: 'therapy', q: '', f: 'All', time: 'all' };
@@ -350,6 +356,16 @@ function syncColumnControls(){
   });
 }
 
+function setViewerProfile(viewer){
+  var name = viewer.name || viewer.email || 'Signed-in user';
+  var details = [viewer.designation, viewer.email, viewer.admin ? 'Admin' : 'Staff'].filter(Boolean);
+  $('#viewerName').textContent = name;
+  $('#viewerDetails').textContent = details.join(' · ');
+  isAdmin = !!viewer.admin;
+  $('#columnSettings').hidden = !isAdmin;
+  if (isAdmin) syncColumnControls();
+}
+
 function updateTimeFilter(){
   var modes = {
     all: { short: 'ALL', label: 'All' },
@@ -417,10 +433,6 @@ function saveColumnSettings(){
   });
 }
 
-if (isAdmin){
-  $('#columnSettings').hidden = false;
-  syncColumnControls();
-}
 document.querySelectorAll('[data-column]').forEach(function(input){
   input.addEventListener('change', saveColumnSettings);
 });
@@ -465,7 +477,16 @@ document.addEventListener('click', function(e){
 if (location.hash) history.replaceState(null, '', location.pathname + location.search + '#therapy');
 $('#today').textContent = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 render();
-load();
+SRRCAuth.verify().then(function(viewer){
+  setViewerProfile(viewer);
+  return load();
+}).catch(function(e){
+  if (e.code === 'AUTH'){ SRRCAuth.redirectToLogin(); return; }
+  $('#viewerName').textContent = 'Profile unavailable';
+  $('#viewerDetails').textContent = e.message;
+  note = 'Could not verify signed-in profile: ' + e.message;
+  render();
+});
 setInterval(function(){ if (document.visibilityState === 'visible') load(); }, Math.max(1, REFRESH_MIN) * 60000);
 })();
 </script>
