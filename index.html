@@ -307,6 +307,7 @@
   @media (prefers-reduced-motion: reduce){
     .link-card{ transition:none; }
     .gate-card{ animation:none; border-color:var(--amber); background:var(--ink-700); }
+    .startup-spinner{ animation:none; }
     body.launching .mark, #userchip, .carousel, .dots, footer{ transition:none; }
   }
 
@@ -409,6 +410,23 @@
     -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
   }
   body.locked #gate{ display:flex; }
+  body.checking #gate{ display:none; }
+  .startup-screen{
+    position:fixed; inset:0; z-index:200;
+    display:grid; place-items:center;
+    background:#000; color:var(--paper-dim);
+  }
+  .startup-screen[hidden]{ display:none; }
+  .startup-content{
+    display:grid; justify-items:center; gap:14px;
+    font:500 11px 'IBM Plex Mono',monospace; letter-spacing:.12em;
+  }
+  .startup-spinner{
+    width:38px; height:38px;
+    border:3px solid var(--ink-600); border-top-color:var(--amber);
+    border-radius:50%; animation:startup-spin .8s linear infinite;
+  }
+  @keyframes startup-spin{ to{ transform:rotate(360deg); } }
   .gate-card{
     --gate-angle:0deg;
     width:min(92vw, 340px);
@@ -542,9 +560,16 @@
   .signout-actions button:focus-visible{ outline:2px solid var(--amber); outline-offset:3px; }
 </style>
 </head>
-<body class="locked">
+<body class="locked checking">
 
   <canvas id="net" aria-hidden="true"></canvas>
+
+  <div class="startup-screen" id="startupScreen" role="status" aria-live="polite">
+    <div class="startup-content">
+      <span class="startup-spinner" aria-hidden="true"></span>
+      <span>CHECKING SIGN-IN</span>
+    </div>
+  </div>
 
   <div id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
     <form class="gate-card" id="gateForm" autocomplete="on">
@@ -564,7 +589,7 @@
     </form>
   </div>
 
-  <main>
+  <main inert>
     <div class="hero-copy">
       <img class="mark" src="PUBG wtxt.png" alt="PUBG logo">
       <p class="eyebrow">SRRC</p>
@@ -625,7 +650,7 @@
     </button>
   </main>
 
-  <footer>
+  <footer inert>
     <span>DR. MALCOLM SHADRACH</span>
   </footer>
 
@@ -1113,16 +1138,28 @@
       setGate(null);
     });
 
+    var startupStartedAt = performance.now();
+    function finishStartup(user){
+      var delay = Math.max(0, 1000 - (performance.now() - startupStartedAt));
+      window.setTimeout(function(){
+        setGate(user);
+        body.classList.remove('checking');
+        document.getElementById('startupScreen').hidden = true;
+      }, delay);
+    }
+
     var existing = SRRCAuth.getUser();
     if (existing){
       var n = nextPage();
       if (n){ location.replace(n); return; }
-      setGate(existing);
-      // Re-check in the background: a deactivated account or rotated secret locks the page again.
-      // A network failure leaves the person signed in.
-      SRRCAuth.verify().then(function(u){ setGate(u); }).catch(function(e){ if (e.code === 'AUTH') setGate(null); });
+      SRRCAuth.verify().then(function(u){
+        finishStartup(u);
+      }).catch(function(e){
+        // A network failure leaves the person signed in; an invalid session opens the sign-in gate.
+        finishStartup(e.code === 'AUTH' ? null : existing);
+      });
     } else {
-      setGate(null);
+      finishStartup(null);
     }
   })();
   </script>
