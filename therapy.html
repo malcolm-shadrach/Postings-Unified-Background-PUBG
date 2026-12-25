@@ -21,8 +21,8 @@ body{margin:0;background:radial-gradient(ellipse 900px 500px at 50% -5%,rgba(242
 .top{position:sticky;top:0;z-index:20;background:rgba(10,10,10,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .head{position:relative;max-width:1100px;display:grid;grid-template-columns:42px minmax(0,1fr) 42px;gap:12px;align-items:center;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px}
 .head-title{grid-column:2;text-align:center;min-width:0}
-h1{font-size:1.5rem;line-height:1.15;font-weight:600;letter-spacing:.01em;margin:0}
-h2{font-size:1.4rem;line-height:1.2;margin:0 0 4px;font-weight:800}
+h1{font-size:21px;line-height:1.15;font-weight:600;letter-spacing:.01em;margin:0}
+h2{font-size:21px;line-height:1.2;margin:0 0 4px;font-weight:800}
 .sub{margin:0;color:#D0D0D0;max-width:52ch}
 .stat{display:flex;align-items:baseline;gap:8px;background:var(--surface);color:var(--ink);border:1px solid var(--line);padding:10px 16px;border-radius:8px}
 .stat strong{font-size:2rem;line-height:1;font-weight:800;color:var(--orange)}
@@ -110,7 +110,7 @@ li.item.archived button.row{border-color:var(--line-strong)}
 .log-patients button{width:100%;text-align:left}
 .log-patients button[aria-pressed="true"]{border-color:var(--orange);box-shadow:inset 4px 0 var(--orange)}
 .log-detail{min-width:0;border-left:1px solid var(--line);padding-left:16px}
-.log-detail h3{margin:0 0 12px;font-size:1.15rem;overflow-wrap:anywhere}
+.log-detail h3{margin:0 0 12px;font-size:21px;overflow-wrap:anywhere}
 .log-entries{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
 .log-entry{border:1px solid var(--line);border-radius:6px;padding:12px;animation:item-enter .2s ease both}
 .log-entry time{display:block;color:var(--muted);font-size:.85rem;margin-bottom:8px}
@@ -163,7 +163,7 @@ details.prefill summary{cursor:pointer;font-weight:700}
   body{font-size:16px}
   .wrap{padding-left:16px;padding-right:16px}
   .head{padding-top:calc(10px + env(safe-area-inset-top,0px));padding-bottom:10px}
-  h1{font-size:1.35rem}
+  h1{font-size:21px}
   .stat{padding:8px 12px}
   input,select,textarea{font-size:16px}
   button.row{gap:8px;padding:14px}
@@ -176,7 +176,7 @@ details.prefill summary{cursor:pointer;font-weight:700}
   .log-detail{border-left:0;border-top:1px solid var(--line);padding:14px 0 0}
 }
 @media (max-width:420px){
-  h1{font-size:1.25rem}
+  h1{font-size:21px}
   .session-counts{grid-template-columns:minmax(0,1fr) 48px minmax(0,1fr);gap:6px}
   .session-count{flex-direction:column;justify-content:center;gap:4px;padding:8px 4px}
   .session-count strong{font-size:1.5rem}
