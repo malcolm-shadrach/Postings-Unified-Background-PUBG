@@ -52,9 +52,9 @@ button:disabled{opacity:.55;cursor:not-allowed}
 #msg{position:fixed;left:50%;bottom:calc(82px + env(safe-area-inset-bottom,0px));z-index:60;width:min(700px,calc(100vw - 32px));max-height:30vh;overflow:auto;margin:0;padding:12px 16px;border-left:5px solid var(--amber);background:var(--ink-800);border-radius:8px;color:var(--paper);font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.35);opacity:0;visibility:hidden;pointer-events:none;transform:translate(-50%,20px);transition:opacity .2s,transform .2s,visibility .2s}
 #msg:not(:empty){opacity:1;visibility:visible;transform:translate(-50%,0)}
 #pmsg{margin:0 0 10px;color:var(--dim);font:400 12px 'IBM Plex Mono',monospace}
-#cases,#queue{display:grid;gap:6px;margin:0 0 10px}
-#cases:empty,#queue:empty{display:none}
-#cases button,#queue button{min-height:40px;margin:0;padding:8px 12px;text-align:left;font-size:14px}
+#cases{display:grid;gap:6px;margin:0 0 10px}
+#cases:empty{display:none}
+#cases button{min-height:40px;margin:0;padding:8px 12px;text-align:left;font-size:14px}
 #review,#result,#listView,#detail{margin-top:18px}
 #snapshot,#questions,#plan{margin-top:14px}
 #snapshot p{color:#D0D0D0}
@@ -156,8 +156,6 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
   <div class="nav-sep"></div>
   <button class="nav-item admin-only" id="casesBtn" type="button" aria-expanded="false" aria-controls="cases" hidden>Review</button>
   <div id="cases" aria-label="Cases for review"></div>
-  <button class="nav-item admin-only" id="queueBtn" type="button" aria-expanded="false" aria-controls="queue" hidden>Pending Approvals</button>
-  <div id="queue" aria-label="Pending approvals"></div>
   <div class="nav-sep"></div>
   <a class="nav-item admin-only" href="therapy.html" hidden>Sessions</a>
 </nav>
@@ -173,7 +171,7 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
   <button class="primary" id="identifyBtn" type="button">Review potential identifiers</button>
   <section id="identifierPanel" hidden>
     <h3>Potential identifiers</h3>
-    <p class="dim">Selected items will be removed. Emails, phone numbers, titled names, and labeled identifier lines are also redacted automatically. Dates are hidden from AI processing and restored in the displayed history timeline. Review the source carefully; detection can miss identifiers.</p>
+    <p class="dim">Selected items will be removed. Emails, phone numbers, titled names, and labeled identifier lines are also redacted automatically. Dates and times are hidden from AI processing and restored in the displayed history timeline. Review the source carefully; detection can miss identifiers.</p>
     <div id="identifierChoices" class="identifier-choices"></div>
     <label for="customIdentifier">Add an identifier not listed</label>
     <div class="search-panel-head">
@@ -256,11 +254,10 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
 if (!SRRCAuth.requireAuth()) return;
 var analysis = null;
 var review3 = '';
-var pendingId = null;
 var isAdmin = false;
 var selectedIdentifiers = [];
 var linked = /^#case=(BP-[A-Z0-9-]{2,20})$/.exec(location.hash);
-function saveLabel() { return isAdmin ? 'Approve and save' : 'Submit for approval'; }
+function saveLabel() { return isAdmin ? 'Save plan' : 'Save draft'; }
 var FIELDS = [['decision', 'Decision'], ['area', 'Area'], ['finding', 'Finding'], ['measure', 'Measure'], ['baseline', 'Baseline'],
   ['shortTerm', '1-month goal'], ['longTerm', '3-month goal'], ['intervention', 'Intervention'],
   ['dosage', 'Dosage'], ['precautions', 'Precautions'], ['equipment', 'Equipment']];
@@ -442,7 +439,7 @@ $('createSnapshotBtn').addEventListener('click', function () {
     $('identifierChoices').querySelectorAll('input:checked'),
     function (checkbox) { return checkbox.value; }
   );
-  if (!confirm('Proceed to create the patient snapshot? Selected identifiers will be removed. Actual dates stay hidden from AI processing and are restored only in the history timeline. Review the source carefully; automatic detection can miss identifiers.')) return;
+  if (!confirm('Proceed to create the patient snapshot? Selected identifiers will be removed. Actual dates and times stay hidden from AI processing and are restored only in the history timeline. Review the source carefully; automatic detection can miss identifiers.')) return;
   run(this, 'analyze', { text: $('src').value, identifiers: selectedIdentifiers }, function (j) {
     analysis = j.analysis;
     $('identifierPanel').hidden = true;
@@ -569,7 +566,6 @@ function openCase(btn, code) {
 
 function render() {
   review3 = '';
-  pendingId = null;
   $('review3Box').hidden = true;
   $('plan').textContent = '';
   $('saveBtn').textContent = 'Save draft';
@@ -638,7 +634,6 @@ function resetNewRecord() {
   if (hasData && !confirm('Start a new record? The current editor data will be cleared.')) return false;
   analysis = null;
   review3 = '';
-  pendingId = null;
   selectedIdentifiers = [];
   ['src', 'progress', 'code', 'customIdentifier'].forEach(function (id) { $(id).value = ''; });
   $('previous').textContent = '';
@@ -657,50 +652,19 @@ function resetNewRecord() {
 window.blueprintNewRecord = resetNewRecord;
 window.blueprintSetAdmin = function (value) {
   isAdmin = !!value;
-  $('queueBtn').hidden = !isAdmin;
   if ($('plan').firstChild) $('saveBtn').textContent = saveLabel();
 };
 
 $('saveBtn').addEventListener('click', function () {
-  run(this, 'save', { caseCode: $('code').value, analysis: analysis, answers: answers(), plan: planText(), review3: review3, pendingId: pendingId }, function (j) {
-    if (j.status === 'Approved') { pendingId = null; $('queue').textContent = ''; }
-    $('msg').textContent = j.status === 'Pending' ? 'Sent to an admin for approval.' : j.calendar === false ? 'Saved, but the calendar event could not be created.' :
+  run(this, 'save', { caseCode: $('code').value, analysis: analysis, answers: answers(), plan: planText(), review3: review3 }, function (j) {
+    $('msg').textContent = j.calendar === false ? 'Saved, but the calendar event could not be created.' :
       j.calendar ? 'Saved and added to the review calendar.' : 'Saved.';
   });
 });
 SRRCAuth.verify().then(function (u) {
   window.blueprintSetAdmin(!!u.admin);
   if (linked && isAdmin) openCase($('casesBtn'), linked[1]);
-}).catch(function (e) { if (e.code === 'AUTH') SRRCAuth.redirectToLogin(); });
-$('queueBtn').addEventListener('click', function () {
-  if (!isAdmin) return;
-  this.setAttribute('aria-expanded', 'true');
-  run(this, 'pending', {}, function (j) {
-    var box = $('queue');
-    box.textContent = j.cases.length ? '' : 'Nothing is waiting.';
-    j.cases.forEach(function (c) {
-      var btn = add(box, 'button', c.code + ' · ' + c.therapist);
-      btn.type = 'button';
-      btn.addEventListener('click', function () { openPending(btn, c); });
-    });
-  }, $('queue'));
 });
-function openPending(btn, c) {
-  if (!isAdmin) return;
-  if ($('plan').firstChild && !confirm('Leave the current case? Unsaved edits will be lost.')) return;
-  run(btn, 'loadPending', { id: c.id }, function (j) {
-    selectedIdentifiers = [];
-    analysis = j.data.analysis;
-    render();
-    restoreAnswers(j.data.answers);
-    j.data.plan.split('\n\n').forEach(function (text, i) { block(i ? 'Priority ' + i : 'Inferences', text); });
-    $('code').value = c.code;
-    review3 = j.data.review3;
-    pendingId = c.id;
-    $('saveBtn').textContent = saveLabel();
-    if (window.blueprintShowView) window.blueprintShowView('editor');
-  }, $('result'));
-}
 window.blueprintOpen = function (code) { if (isAdmin) openCase($('casesBtn'), code); };
 })();
 </script>
@@ -1060,12 +1024,11 @@ function open(c, index) {
     lines.forEach(function (t) { add(d, 'p', t); });
     d.addEventListener('toggle', function () { if (d.open) scrollToUpdated(d); });
   }
-  if (plan.notes.length) group('Inferences', plan.notes);
-  if (!plan.goals.length && !plan.notes.length) {
-    if (String(v.plan || '').trim()) group('Plan details', [String(v.plan)]);
-    else add(box, 'p', 'No goals or intervention details were saved.', 'dim');
-  }
-  plan.goals.forEach(function (g) {
+  if (plan.goals.length) {
+    if (plan.notes.length) group('Inferences', plan.notes);
+  } else if (String(v.plan || '').trim()) group('Plan details', [String(v.plan)]);
+  else add(box, 'p', 'No goals or intervention details were saved.', 'dim');
+  plan.goals.forEach(function (g, i) {
     var d = add(box, 'details');
     d.className = 'goal-detail';
     d.open = false;
