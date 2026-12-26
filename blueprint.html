@@ -48,6 +48,9 @@ li{margin-bottom:4px}
   <section id="result" hidden>
     <div id="snapshot"></div>
     <div id="questions"></div>
+    <label><input type="checkbox" id="checked2">My answers contain no names or other identifiers</label>
+    <button id="planBtn" type="button">Draft goals and plan</button>
+    <div id="plan"></div>
     <label for="code">Case code (never a name)</label>
     <input id="code" placeholder="BP-001">
     <button id="saveBtn" type="button">Save draft</button>
@@ -60,6 +63,9 @@ li{margin-bottom:4px}
 'use strict';
 if (!SRRCAuth.requireAuth()) return;
 var analysis = null;
+var FIELDS = [['area', 'Area'], ['finding', 'Finding'], ['measure', 'Measure'], ['baseline', 'Baseline'],
+  ['shortTerm', '1-month goal'], ['longTerm', '3-month goal'], ['intervention', 'Intervention'],
+  ['dosage', 'Dosage'], ['precautions', 'Precautions'], ['equipment', 'Equipment']];
 function $(id) { return document.getElementById(id); }
 function add(parent, tag, text) {
   var n = document.createElement(tag);
@@ -94,7 +100,37 @@ $('goBtn').addEventListener('click', function () {
   });
 });
 
+function answers() {
+  return analysis.questions.map(function (t, i) { return { q: t, a: $('q' + i).value.trim() }; });
+}
+function planText() {
+  return Array.prototype.map.call($('plan').querySelectorAll('textarea'), function (t) { return t.value.trim(); }).join('\n\n');
+}
+function block(title, value) {
+  var id = 'p' + $('plan').querySelectorAll('textarea').length;
+  add($('plan'), 'label', title).htmlFor = id;
+  var a = add($('plan'), 'textarea');
+  a.id = id;
+  a.value = value;
+  a.rows = Math.min(18, value.split('\n').length + 4);
+}
+$('planBtn').addEventListener('click', function () {
+  if ($('plan').firstChild && !confirm('Replace the current plan and your edits?')) return;
+  run(this, 'plan', { analysis: analysis, answers: answers(), names: $('names').value, checked: $('checked2').checked }, function (j) {
+    $('plan').textContent = '';
+    block('Inferences', j.plan.inferences.join('\n'));
+    j.plan.goals.forEach(function (g, i) {
+      block('Priority ' + (i + 1), FIELDS.map(function (f) {
+        return f[1] + ': ' + (f[0] === 'equipment' ? g.equipment.join(', ') || 'None' : g[f[0]]);
+      }).join('\n'));
+    });
+    $('saveBtn').textContent = 'Approve and save';
+  });
+});
+
 function render() {
+  $('plan').textContent = '';
+  $('saveBtn').textContent = 'Save draft';
   var box = $('snapshot');
   box.textContent = '';
   add(box, 'h2', 'Patient snapshot');
@@ -118,9 +154,8 @@ function render() {
 }
 
 $('saveBtn').addEventListener('click', function () {
-  var answers = analysis.questions.map(function (t, i) { return { q: t, a: $('q' + i).value.trim() }; });
-  run(this, 'save', { caseCode: $('code').value, analysis: analysis, answers: answers }, function () {
-    $('msg').textContent = 'Draft saved.';
+  run(this, 'save', { caseCode: $('code').value, analysis: analysis, answers: answers(), plan: planText() }, function () {
+    $('msg').textContent = 'Saved.';
   });
 });
 })();
