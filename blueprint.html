@@ -46,6 +46,7 @@ dd.goal{border-left:4px solid #F26A1B;padding-left:10px}
 <nav id="drawer" aria-label="Blueprint menu">
   <button type="button" data-view="editor">New or review</button>
   <button type="button" data-view="plans">Saved plans</button>
+  <a href="therapy.html">Sessions</a>
   <a href="index.html">Home</a>
 </nav>
 <main>
@@ -85,6 +86,9 @@ dd.goal{border-left:4px solid #F26A1B;padding-left:10px}
       <h2>Monthly review</h2>
       <label for="previous">Approved plan</label>
       <textarea id="previous" rows="12" readonly></textarea>
+      <label for="patient">Patient on the session form (not saved)</label>
+      <select id="patient"></select>
+      <button id="sessionsBtn" type="button">Add session summary</button>
       <label for="progress">New scores and progress note (no names)</label>
       <textarea id="progress" rows="6" maxlength="3000"></textarea>
       <label><input type="checkbox" id="checked3">The note contains no identifiers</label>
@@ -230,9 +234,24 @@ function showPlan(j) {
   });
   $('saveBtn').textContent = saveLabel();
 }
+function loadPatients() {
+  var list = $('patient');
+  list.textContent = '';
+  add(list, 'option', 'Choose a patient').value = '';
+  SRRCAuth.call('blueprint', 'patients').then(function (j) {
+    j.names.forEach(function (n) { add(list, 'option', n).value = n; });
+  }).catch(function (e) { $('msg').textContent = e.message; });
+}
+$('sessionsBtn').addEventListener('click', function () {
+  if ($('progress').value.trim() && !confirm('Replace the current progress note?')) return;
+  run(this, 'sessions', { caseCode: $('code').value, patient: $('patient').value }, function (j) {
+    $('progress').value = j.text + '\n\nNew scores: ';
+    $('checked3').checked = false;
+  });
+});
 $('reviseBtn').addEventListener('click', function () {
   if ($('plan').firstChild && !confirm('Replace the current plan and your edits?')) return;
-  run(this, 'revise', { caseCode: $('code').value, progress: $('progress').value, names: $('names').value,
+  run(this, 'revise', { caseCode: $('code').value, progress: $('progress').value, names: $('names').value + ' ' + $('patient').value,
     checked: $('checked3').checked }, showPlan);
 });
 $('casesBtn').addEventListener('click', function () {
@@ -259,6 +278,7 @@ function openCase(btn, code) {
     $('checked3').checked = false;
     review3 = j.data.review3;
     $('review3Box').hidden = false;
+    loadPatients();
   });
 }
 
