@@ -201,8 +201,9 @@ function render() {
 }
 
 $('saveBtn').addEventListener('click', function () {
-  run(this, 'save', { caseCode: $('code').value, analysis: analysis, answers: answers(), plan: planText(), review3: review3 }, function () {
-    $('msg').textContent = 'Saved.';
+  run(this, 'save', { caseCode: $('code').value, analysis: analysis, answers: answers(), plan: planText(), review3: review3 }, function (j) {
+    $('msg').textContent = j.calendar === false ? 'Saved, but the calendar event could not be created.' :
+      j.calendar ? 'Saved and added to the review calendar.' : 'Saved.';
   });
 });
 })();
