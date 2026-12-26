@@ -2,56 +2,110 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Blueprint</title>
-<link href="https://fonts.googleapis.com/css2?family=Science+Gothic:wght@500;600&family=Archivo:wght@400;600&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" sizes="192x192" href="favicon.png?v=20261225">
+<link rel="shortcut icon" href="favicon.ico?v=20261225">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Science+Gothic:wght@400;500;600&family=Archivo:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark}
-*{box-sizing:border-box}
+:root{
+  --ink-900:#000; --ink-800:#0A0A0A; --ink-700:#161616; --ink-600:#2C2C2C; --ink-500:#4A4A4A;
+  --paper:#fff; --dim:#ABABAB; --amber:#F26A1B; --red:#FF7A7A;
+  color-scheme:dark; box-sizing:border-box;
+}
+*,*::before,*::after{box-sizing:inherit}
 [hidden]{display:none!important}
-body{margin:0;background:#000;color:#fff;font:16px/1.5 Archivo,system-ui,sans-serif}
-main{max-width:640px;margin:0 auto;padding:20px 16px 48px}
-h1,h2{font-family:'Science Gothic',Archivo,sans-serif;font-size:21px;margin:24px 0 8px}
-h1{text-align:center}
-a{color:#F26A1B}
-label{display:block;margin:14px 0 4px;color:#ababab}
-input,textarea{width:100%;padding:10px 12px;font:inherit;color:#fff;background:#161616;border:1px solid #4a4a4a;border-radius:8px}
-input[type=checkbox]{width:auto;margin-right:8px}
-button{margin-top:14px;min-height:46px;padding:8px 20px;font:600 16px Archivo,sans-serif;background:#F26A1B;color:#000;border:0;border-radius:8px;cursor:pointer}
-button:disabled{opacity:.5;cursor:wait}
-:focus-visible{outline:3px solid #F26A1B;outline-offset:2px}
-li{margin-bottom:4px}
-#msg{min-height:24px;color:#ffb38a}
-select{width:100%;min-height:44px;padding:8px 12px;font:inherit;color:#fff;background:#161616;border:1px solid #4a4a4a;border-radius:8px}
-.card,details{display:block;width:100%;margin-top:10px;padding:14px 16px;text-align:left;font:inherit;color:#fff;background:#161616;border:1px solid #2c2c2c;border-radius:10px}
+html,body{margin:0;min-height:100%;background:var(--ink-900);color:var(--paper);font:17px/1.5 'Archivo','Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;background:radial-gradient(ellipse 900px 500px at 50% -5%,rgba(242,106,27,.14),transparent 60%),linear-gradient(180deg,var(--ink-800),var(--ink-900));background-attachment:fixed}
+button,input,textarea,select{font:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+a{color:var(--amber)}
+.topbar{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:42px minmax(0,1fr) 42px;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:rgba(10,10,10,.88);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--ink-600)}
+.icon-btn{width:42px;height:42px;display:grid;place-items:center;flex:none;background:var(--ink-700);border:1px solid var(--ink-600);border-radius:10px;cursor:pointer}
+.icon-btn:hover{border-color:var(--amber)}
+.icon-btn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.topbar>div{text-align:center;min-width:0}
+h1,h2,h3{font-family:'Science Gothic','Inter',sans-serif}
+.topbar h1{margin:0;font:600 21px/1.15 'Science Gothic','Inter',sans-serif;letter-spacing:-.02em;text-transform:uppercase}
+.topbar .sub{margin:2px 0 0;font:600 .85rem/1.3 'Archivo',sans-serif;color:var(--dim)}
+main{max-width:700px;margin:0 auto;padding:22px 16px calc(112px + env(safe-area-inset-bottom,0px))}
+#view-editor>p:first-child{margin:0 0 16px;color:#D0D0D0}
+h2{font-size:21px;line-height:1.2;margin:24px 0 8px;font-weight:600}
+h3{font-size:18px;line-height:1.25;margin:20px 0 8px}
+label{display:block;margin:16px 0 6px;color:var(--dim);font-size:.85rem;font-weight:600}
+input,textarea,select{width:100%;min-height:46px;padding:10px 12px;color:var(--paper);background:var(--ink-700);border:1.5px solid var(--ink-500);border-radius:8px}
+textarea{resize:vertical}
+input[type=checkbox]{width:20px;min-height:20px;margin:0;accent-color:var(--amber)}
+label.check{display:flex;align-items:center;gap:9px;color:var(--paper);font-size:1rem;font-weight:400}
+button{min-height:44px;padding:8px 16px;color:var(--paper);background:var(--ink-700);border:1.5px solid var(--ink-500);border-radius:8px;font-weight:700;cursor:pointer;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
+button:not(:disabled):hover{border-color:var(--amber);transform:translateY(-1px)}
+button:not(:disabled):active{transform:scale(.98)}
+button.primary{color:#000;background:var(--amber);border-color:var(--amber)}
+button:disabled{opacity:.55;cursor:not-allowed}
+#view-editor>button,#review>button,#result>button,#review3Box>button{margin-top:14px}
+#msg{display:none;margin:0 0 14px;padding:10px 14px;border-left:5px solid var(--amber);background:rgba(242,96,12,.1);border-radius:6px;color:var(--paper);font-size:14px}
+#msg:not(:empty){display:block}
+#pmsg{margin:0 0 10px;color:var(--dim);font:400 12px 'IBM Plex Mono',monospace}
+#cases,#queue{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px}
+#cases button,#queue button{margin:0}
+#review,#result,#listView,#detail{margin-top:18px}
+#snapshot,#questions,#plan{margin-top:14px}
+#snapshot p{color:#D0D0D0}
+#snapshot ul{padding-left:22px}
+li{margin-bottom:5px}
+.card,details{display:block;width:100%;margin-top:10px;padding:14px 16px;text-align:left;font:inherit;color:var(--paper);background:var(--ink-700);border:1px solid var(--ink-600);border-radius:10px}
 button.card{cursor:pointer}
-button.card:hover{border-color:#F26A1B}
-.due{color:#ff8a80;font-weight:600}
-.dim{color:#ababab;font-size:14px}
+button.card:hover{border-color:var(--amber)}
+button.card strong,button.card div{display:block}
+button.card div{margin-top:3px;color:var(--dim);font-size:.9rem}
+.due{color:var(--red);font-weight:600}
+.dim{color:var(--dim);font-size:14px}
 summary{cursor:pointer;font-weight:600}
-dt{margin-top:10px;color:#ababab;font-size:13px;text-transform:uppercase}
-dd{margin:0;white-space:pre-wrap}
-dd.goal{border-left:4px solid #F26A1B;padding-left:10px}
-#menuBtn{position:fixed;top:12px;left:12px;z-index:20;margin:0;width:46px;padding:0;background:#161616;color:#fff;border:1px solid #2c2c2c;font-size:22px}
-#scrim{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.6)}
-#drawer{position:fixed;inset:0 auto 0 0;z-index:40;width:min(82vw,290px);display:flex;flex-direction:column;gap:6px;padding:20px 14px;background:#0a0a0a;border-right:1px solid #2c2c2c;transform:translateX(-102%);visibility:hidden;transition:transform .22s,visibility .22s}
-#drawer.open{transform:none;visibility:visible}
-#drawer button,#drawer a{margin:0;padding:12px;text-align:left;text-decoration:none;color:#fff;background:none;border:1px solid transparent;border-radius:10px}
-#drawer [aria-current="page"]{color:#F26A1B;border-color:#F26A1B}
+dt{margin-top:10px;color:var(--dim);font-size:13px;text-transform:uppercase}
+dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+dd.goal{border-left:4px solid var(--amber);padding-left:10px}
+#scrim{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .2s}
+#scrim:not([hidden]){opacity:1;pointer-events:auto}
+#drawer{position:fixed;top:0;bottom:0;left:0;z-index:40;width:min(82vw,290px);display:flex;flex-direction:column;gap:6px;padding:calc(16px + env(safe-area-inset-top,0px)) 14px calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink-800);border-right:1px solid var(--ink-600);transform:translateX(-102%);visibility:hidden;transition:transform .22s ease,visibility .22s}
+#drawer.open{transform:translateX(0);visibility:visible}
+.brand{font:500 10.5px 'IBM Plex Mono',monospace;letter-spacing:.13em;text-transform:uppercase;color:var(--amber);margin:4px 8px 16px}
+.nav-item{display:flex;align-items:center;gap:12px;width:100%;margin:0;padding:13px 12px;text-align:left;text-decoration:none;color:var(--paper);background:transparent;border:1px solid transparent;border-radius:10px;font-size:15px;font-weight:500}
+.nav-item:hover{background:var(--ink-700)}
+.nav-item[aria-current="page"]{color:var(--amber);background:rgba(242,106,27,.14);border-color:var(--amber)}
+.nav-sep{height:1px;background:var(--ink-600);margin:12px 4px}
+.floating-actions{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:25;display:flex;align-items:center;gap:6px;padding:8px;background:var(--ink-700);border:1.5px solid var(--ink-500);border-radius:999px;box-shadow:0 6px 24px rgba(0,0,0,.35);transform:translateX(-50%)}
+.float-btn{width:46px;height:46px;display:grid;place-items:center;flex:none;padding:0;background:transparent;border:0;border-radius:50%;cursor:pointer;color:var(--dim);text-decoration:none;transition:transform .16s ease,background .16s ease,color .16s ease}
+.float-btn:hover{color:var(--amber)}
+.float-btn:active,.float-btn[aria-current="page"]{background:var(--amber);color:#000}
+.float-btn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:680px){body{font-size:16px}main{padding-top:18px;padding-right:16px;padding-left:16px}input,textarea,select{font-size:16px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
-<button id="menuBtn" type="button" aria-label="Open menu" aria-controls="drawer" aria-expanded="false">☰</button>
+<header class="topbar">
+  <button class="icon-btn" id="menuBtn" type="button" aria-label="Open menu" aria-controls="drawer" aria-expanded="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="17" x2="20" y2="17"></line></svg>
+  </button>
+  <div>
+    <h1>BLUEPRINT</h1>
+    <p class="sub">Patient plans and reviews</p>
+  </div>
+  <span aria-hidden="true"></span>
+</header>
 <div id="scrim" hidden></div>
 <nav id="drawer" aria-label="Blueprint menu">
-  <button type="button" data-view="editor">New or review</button>
-  <button type="button" data-view="plans">Saved plans</button>
-  <a href="therapy.html">Sessions</a>
-  <a href="index.html">Home</a>
+  <div class="brand">BLUEPRINT</div>
+  <button class="nav-item" type="button" data-view="editor">New or review</button>
+  <button class="nav-item" type="button" data-view="plans">Saved plans</button>
+  <div class="nav-sep"></div>
+  <a class="nav-item" href="therapy.html">Sessions</a>
+  <a class="nav-item" href="index.html">Home</a>
 </nav>
 <main>
-  <h1>Blueprint</h1>
-  <p id="msg" role="status" style="position:sticky;top:0;z-index:10;background:#000"></p>
+  <p id="msg" role="status" aria-live="polite"></p>
   <div id="view-editor">
   <p>Use made-up patients until your department approves real data.</p>
 
@@ -67,21 +121,21 @@ dd.goal{border-left:4px solid #F26A1B;padding-left:10px}
   <p class="dim">The summary text appears below. Files up to 4 MB.</p>
   <label for="src">Discharge summary text</label>
   <textarea id="src" rows="10"></textarea>
-  <button id="scrubBtn" type="button">Remove identifiers</button>
+  <button class="primary" id="scrubBtn" type="button">Remove identifiers</button>
 
   <section id="review" hidden>
     <label for="clean">Check this text, and delete any identifier that is left</label>
     <textarea id="clean" rows="10" maxlength="10000"></textarea>
-    <label><input type="checkbox" id="checked">I have checked it for identifiers</label>
-    <button id="goBtn" type="button">Build patient snapshot</button>
+    <label class="check"><input type="checkbox" id="checked">I have checked it for identifiers</label>
+    <button class="primary" id="goBtn" type="button">Build patient snapshot</button>
   </section>
 
 
   <section id="result" hidden>
     <div id="snapshot"></div>
     <div id="questions"></div>
-    <label><input type="checkbox" id="checked2">My answers contain no names or other identifiers</label>
-    <button id="planBtn" type="button">Draft goals and plan</button>
+    <label class="check"><input type="checkbox" id="checked2">My answers contain no names or other identifiers</label>
+    <button class="primary" id="planBtn" type="button">Draft goals and plan</button>
     <div id="review3Box" hidden>
       <h2>Monthly review</h2>
       <label for="previous">Approved plan</label>
@@ -91,13 +145,13 @@ dd.goal{border-left:4px solid #F26A1B;padding-left:10px}
       <button id="sessionsBtn" type="button">Add session summary</button>
       <label for="progress">New scores and progress note (no names)</label>
       <textarea id="progress" rows="6" maxlength="3000"></textarea>
-      <label><input type="checkbox" id="checked3">The note contains no identifiers</label>
-      <button id="reviseBtn" type="button">Revise goals</button>
+      <label class="check"><input type="checkbox" id="checked3">The note contains no identifiers</label>
+      <button class="primary" id="reviseBtn" type="button">Revise goals</button>
     </div>
     <div id="plan"></div>
     <label for="code">Case code (never a name)</label>
     <input id="code" placeholder="BP-001">
-    <button id="saveBtn" type="button">Save draft</button>
+    <button class="primary" id="saveBtn" type="button">Save draft</button>
   </section>
   </div>
   <div id="view-plans" hidden>
@@ -110,6 +164,17 @@ dd.goal{border-left:4px solid #F26A1B;padding-left:10px}
   <section id="detail" hidden></section>
   </div>
 </main>
+<div class="floating-actions" aria-label="Blueprint controls">
+  <a class="float-btn" href="index.html" aria-label="Home" title="Home">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9v12h14V9M9 21v-7h6v7"></path></svg>
+  </a>
+  <button class="float-btn" type="button" data-view="editor" aria-label="New or review" title="New or review">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+  </button>
+  <button class="float-btn" type="button" data-view="plans" aria-label="Saved plans" title="Saved plans">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"></rect><path d="M9 8h6M9 12h6M9 16h4"></path></svg>
+  </button>
+</div>
 <script src="config.js"></script>
 <script src="srrc-auth.js"></script>
 <script>
