@@ -74,6 +74,14 @@ button.card div{margin-top:3px;color:var(--dim);font-size:.9rem}
 .case-open span.due{color:var(--red);font-weight:600}
 .due{color:var(--red);font-weight:600}
 .dim{color:var(--dim);font-size:14px}
+.detail-title{text-align:center;margin:2px 0 8px}
+.detail-review-btn{display:block;width:auto;min-height:34px;margin:0 auto 12px;padding:5px 12px;color:var(--amber);background:transparent;border-color:var(--ink-500);border-radius:999px;font-size:13px}
+#detail details{margin-top:7px;padding:8px 12px}
+#detail details>summary{font-size:14px;line-height:1.25}
+#detail .goal-detail dt{color:var(--amber)}
+.measure-citation{display:block;margin-top:2px;color:var(--dim);font-size:.88em}
+.measure-source{display:inline-block;margin-top:4px;font-size:13px}
+.measure-note{margin:8px 0 0;color:var(--dim);font-size:13px}
 .identifier-choices{display:grid;gap:6px;margin:12px 0}
 label.identifier-choice{display:flex;align-items:flex-start;gap:10px;margin:0;padding:10px 12px;background:var(--ink-700);border:1px solid var(--ink-600);border-radius:8px;color:var(--paper);font-size:14px;font-weight:400;overflow-wrap:anywhere}
 label.identifier-choice input{flex:none;margin-top:2px}
@@ -218,7 +226,7 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
   <button class="float-btn" id="backToPlans" type="button" aria-label="All cases" title="All cases" hidden>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg>
   </button>
-  <a class="float-btn admin-only" href="index.html" aria-label="Home" title="Home" hidden>
+  <a class="float-btn" href="index.html" aria-label="Home" title="Home">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9v12h14V9M9 21v-7h6v7"></path></svg>
   </a>
   <button class="float-btn admin-only" id="newRecordFloat" type="button" data-view="editor" aria-label="New Record" title="New Record" hidden>
@@ -264,6 +272,35 @@ function add(parent, tag, text) {
   parent.appendChild(n);
   return n;
 }
+function renderMeasureItem(parent, value) {
+  var raw = String(value || ''), match = /(?:\|\s*)?(?:citation|references?|source)\s*:/i.exec(raw);
+  var main = match ? raw.slice(0, match.index).replace(/\s*\|\s*$/, '').trim() : raw;
+  var citation = match ? raw.slice(match.index + match[0].length).trim() : '';
+  var nameMatch = /\bmeasure\s*:\s*([^|;]+)/i.exec(main);
+  var name = nameMatch ? nameMatch[1].trim() : main.split(/\s*[|—–;]\s*/)[0].trim();
+  if (!nameMatch && name.indexOf(':') > 0 && name.indexOf(':') < 60) name = name.split(':')[0].trim();
+  var source = [
+    { pattern: /\b(?:moca|montreal cognitive assessment)\b/i, url: 'https://mocacognition.com/moca-tools/moca-paper-tests', label: 'Official MoCA access' },
+    { pattern: /\b(?:copm|canadian occupational performance measure)\b/i, url: 'https://www.thecopm.ca/buy/', label: 'Official COPM access' },
+    { pattern: /\b(?:fim|functional independence measure)\b/i, url: 'https://www.udsmr.org/', label: 'Official FIM source' },
+    { pattern: /\bberg balance scale\b|\bbbs\b/i, url: 'https://www.sralab.org/rehabilitation-measures/berg-balance-scale', label: 'RehabMeasures record / download options' },
+    { pattern: /\bbarthel index\b/i, url: 'https://www.sralab.org/rehabilitation-measures/barthel-index', label: 'RehabMeasures record / access options' },
+    { pattern: /\baction research arm test\b|\barat\b/i, url: 'https://www.sralab.org/rehabilitation-measures/action-research-arm-test', label: 'RehabMeasures record / access options' },
+    { pattern: /\bbox and block test\b|\bbbt\b/i, url: 'https://www.sralab.org/rehabilitation-measures/box-and-block-test', label: 'RehabMeasures record / download options' }
+  ].filter(function (item) { return item.pattern.test(raw); })[0];
+  var link = source
+    ? source.url
+    : 'https://www.sralab.org/rehabilitation-measures/database?searchstax%5Bquery%5D=' + encodeURIComponent(name);
+  var linkText = source ? source.label : 'Search RehabMeasures for access / download';
+  var item = add(parent, 'li');
+  add(item, 'span', main);
+  if (citation) add(item, 'span', 'Citation: ' + citation, 'measure-citation');
+  var anchor = add(item, 'a', linkText, 'measure-source');
+  anchor.href = link;
+  anchor.target = '_blank';
+  anchor.rel = 'noopener noreferrer';
+}
+window.blueprintRenderMeasure = renderMeasureItem;
 function notice(text) { $('msg').textContent = text || ''; }
 function scrollToUpdated(target) {
   var element = typeof target === 'string' ? $(target) : target;
@@ -565,8 +602,15 @@ function render() {
    ['deficits', 'Deficits'], ['tools', 'Suggested measures']].forEach(function (k) {
     add(box, 'h2', k[1]);
     var ul = add(box, 'ul');
-    (analysis[k[0]].length ? analysis[k[0]] : ['None found']).forEach(function (t) { add(ul, 'li', t); });
-    if (k[0] === 'tools') add(box, 'p', 'Verify diagnosis-specific evidence and citations before use; this app does not independently verify references.', 'dim');
+    if (k[0] === 'tools' && !analysis[k[0]].length) {
+      add(ul, 'li', 'No measures with diagnosis-specific evidence were identified.');
+    } else {
+      (analysis[k[0]].length ? analysis[k[0]] : ['None found']).forEach(function (t) {
+        if (k[0] === 'tools') renderMeasureItem(ul, t);
+        else add(ul, 'li', t);
+      });
+    }
+    if (k[0] === 'tools') add(box, 'p', 'Check evidence and citations before use; references are not verified by this app. Some tools require permission, training, or purchase.', 'measure-note');
   });
   var q = $('questions');
   q.textContent = '';
@@ -973,10 +1017,16 @@ function closeAdminDialog() {
 function open(c, index) {
   var v = c.versions[index], box = $('detail'), plan = parse(v.plan);
   box.textContent = '';
+  box.className = 'detail-view';
   $('listView').hidden = true;
   box.hidden = false;
   $('backToPlans').hidden = false;
-  add(box, 'h2', c.code);
+  add(box, 'h2', c.code).className = 'detail-title';
+  if (isAdmin && index === 0) {
+    var review = add(box, 'button', 'Review this case', 'detail-review-btn');
+    review.type = 'button';
+    review.addEventListener('click', function () { showView('editor'); window.blueprintOpen(c.code); });
+  }
   var pick = add(box, 'select');
   pick.setAttribute('aria-label', 'Plan version');
   c.versions.forEach(function (x, i) {
@@ -987,7 +1037,7 @@ function open(c, index) {
   add(box, 'p', '1-month review ' + date(v.review1) + ' · 3-month review ' + date(v.review3), 'dim');
   var analysis = v.analysis || { diagnosis: v.diagnosis };
   var clinical = add(box, 'details');
-  clinical.open = true;
+  clinical.open = false;
   add(clinical, 'summary', 'Clinical snapshot');
   add(clinical, 'h3', 'Diagnosis');
   add(clinical, 'p', analysis.diagnosis || v.diagnosis);
@@ -997,11 +1047,15 @@ function open(c, index) {
     var values = Array.isArray(analysis[field[0]]) ? analysis[field[0]] : [];
     if (!values.length) {
       add(clinical, 'p', 'None recorded', 'dim');
+      if (field[0] === 'tools') add(clinical, 'p', 'Some tools require permission, training, or purchase.', 'measure-note');
       return;
     }
     var list = add(clinical, 'ul');
-    values.forEach(function (value) { add(list, 'li', value); });
-    if (field[0] === 'tools') add(clinical, 'p', 'Verify diagnosis-specific evidence and citations before use; this app does not independently verify references.', 'dim');
+    values.forEach(function (value) {
+      if (field[0] === 'tools') window.blueprintRenderMeasure(list, value);
+      else add(list, 'li', value);
+    });
+    if (field[0] === 'tools') add(clinical, 'p', 'Check evidence and citations before use; references are not verified by this app. Some tools require permission, training, or purchase.', 'measure-note');
   });
   clinical.addEventListener('toggle', function () { if (clinical.open) scrollToUpdated(clinical); });
   function group(title, lines) {
@@ -1011,9 +1065,10 @@ function open(c, index) {
     d.addEventListener('toggle', function () { if (d.open) scrollToUpdated(d); });
   }
   if (plan.notes.length) group('Inferences', plan.notes);
-  plan.goals.forEach(function (g, i) {
+  plan.goals.forEach(function (g) {
     var d = add(box, 'details');
-    d.open = i === 0;
+    d.className = 'goal-detail';
+    d.open = false;
     add(d, 'summary', (i + 1) + '. ' + (g.Area || 'Goal') + (g.Decision ? ' · ' + g.Decision.split(' - ')[0] : ''));
     d.addEventListener('toggle', function () { if (d.open) scrollToUpdated(d); });
     var dl = add(d, 'dl');
@@ -1024,11 +1079,6 @@ function open(c, index) {
         add(dl, 'dd', g[k], /goal$/.test(k) ? 'goal' : '');
       });
   });
-  if (isAdmin && !index) {
-    var review = add(box, 'button', 'Review this case', 'card');
-    review.type = 'button';
-    review.addEventListener('click', function () { showView('editor'); window.blueprintOpen(c.code); });
-  }
   scrollToUpdated(box);
 }
 
