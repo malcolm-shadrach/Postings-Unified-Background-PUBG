@@ -31,9 +31,9 @@ h1,h2,h3{font-family:'Science Gothic','Inter',sans-serif}
 .topbar h1{margin:0;font:600 21px/1.15 'Science Gothic','Inter',sans-serif;letter-spacing:-.02em;text-transform:uppercase}
 .topbar .sub{margin:2px 0 0;font:600 .85rem/1.3 'Archivo',sans-serif;color:var(--dim)}
 main{max-width:700px;margin:0 auto;padding:22px 16px calc(112px + env(safe-area-inset-bottom,0px))}
-#view-editor>p:first-child{margin:0 0 16px;color:#D0D0D0}
 h2{font-size:21px;line-height:1.2;margin:24px 0 8px;font-weight:600}
 h3{font-size:18px;line-height:1.25;margin:20px 0 8px}
+[id]{scroll-margin-top:86px}
 label{display:block;margin:16px 0 6px;color:var(--dim);font-size:.85rem;font-weight:600}
 input,textarea,select{width:100%;min-height:46px;padding:10px 12px;color:var(--paper);background:var(--ink-700);border:1.5px solid var(--ink-500);border-radius:8px}
 textarea{resize:vertical}
@@ -45,11 +45,12 @@ button:not(:disabled):active{transform:scale(.98)}
 button.primary{color:#000;background:var(--amber);border-color:var(--amber)}
 button:disabled{opacity:.55;cursor:not-allowed}
 #view-editor>button,#review>button,#result>button,#review3Box>button{margin-top:14px}
-#msg{display:none;margin:0 0 14px;padding:10px 14px;border-left:5px solid var(--amber);background:rgba(242,96,12,.1);border-radius:6px;color:var(--paper);font-size:14px}
-#msg:not(:empty){display:block}
+#msg{position:fixed;left:50%;bottom:calc(82px + env(safe-area-inset-bottom,0px));z-index:60;width:min(700px,calc(100vw - 32px));max-height:30vh;overflow:auto;margin:0;padding:12px 16px;border-left:5px solid var(--amber);background:var(--ink-800);border-radius:8px;color:var(--paper);font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.35);opacity:0;visibility:hidden;pointer-events:none;transform:translate(-50%,20px);transition:opacity .2s,transform .2s,visibility .2s}
+#msg:not(:empty){opacity:1;visibility:visible;transform:translate(-50%,0)}
 #pmsg{margin:0 0 10px;color:var(--dim);font:400 12px 'IBM Plex Mono',monospace}
-#cases,#queue{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px}
-#cases button,#queue button{margin:0}
+#cases,#queue{display:grid;gap:6px;margin:0 0 10px}
+#cases:empty,#queue:empty{display:none}
+#cases button,#queue button{min-height:40px;margin:0;padding:8px 12px;text-align:left;font-size:14px}
 #review,#result,#listView,#detail{margin-top:18px}
 #snapshot,#questions,#plan{margin-top:14px}
 #snapshot p{color:#D0D0D0}
@@ -60,6 +61,14 @@ button.card{cursor:pointer}
 button.card:hover{border-color:var(--amber)}
 button.card strong,button.card div{display:block}
 button.card div{margin-top:3px;color:var(--dim);font-size:.9rem}
+.case-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin-top:10px;padding:12px 14px;background:var(--ink-700);border:1px solid var(--ink-600);border-radius:10px}
+.case-open{width:100%;min-width:0;min-height:0;padding:2px 0;text-align:left;background:transparent;border:0;border-radius:4px;font-weight:400}
+.case-open:hover{transform:none!important}
+.case-open strong,.case-open span{display:block}
+.case-open strong{font-size:1rem}
+.case-open span{margin-top:3px;color:var(--dim);font-size:.9rem}
+.case-open span.due{color:var(--red);font-weight:600}
+.case-actions{min-height:38px;padding:6px 10px;font-size:13px}
 .due{color:var(--red);font-weight:600}
 .dim{color:var(--dim);font-size:14px}
 summary{cursor:pointer;font-weight:600}
@@ -68,13 +77,31 @@ dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 dd.goal{border-left:4px solid var(--amber);padding-left:10px}
 #scrim{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .2s}
 #scrim:not([hidden]){opacity:1;pointer-events:auto}
-#drawer{position:fixed;top:0;bottom:0;left:0;z-index:40;width:min(82vw,290px);display:flex;flex-direction:column;gap:6px;padding:calc(16px + env(safe-area-inset-top,0px)) 14px calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink-800);border-right:1px solid var(--ink-600);transform:translateX(-102%);visibility:hidden;transition:transform .22s ease,visibility .22s}
+#drawer{position:fixed;top:0;bottom:0;left:0;z-index:40;width:min(82vw,290px);display:flex;flex-direction:column;gap:6px;overflow-y:auto;padding:calc(16px + env(safe-area-inset-top,0px)) 14px calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink-800);border-right:1px solid var(--ink-600);transform:translateX(-102%);visibility:hidden;transition:transform .22s ease,visibility .22s}
 #drawer.open{transform:translateX(0);visibility:visible}
 .brand{font:500 10.5px 'IBM Plex Mono',monospace;letter-spacing:.13em;text-transform:uppercase;color:var(--amber);margin:4px 8px 16px}
 .nav-item{display:flex;align-items:center;gap:12px;width:100%;margin:0;padding:13px 12px;text-align:left;text-decoration:none;color:var(--paper);background:transparent;border:1px solid transparent;border-radius:10px;font-size:15px;font-weight:500}
 .nav-item:hover{background:var(--ink-700)}
 .nav-item[aria-current="page"]{color:var(--amber);background:rgba(242,106,27,.14);border-color:var(--amber)}
 .nav-sep{height:1px;background:var(--ink-600);margin:12px 4px}
+dialog{width:min(620px,calc(100vw - 24px));max-height:calc(100vh - 32px);padding:0;color:var(--paper);background:var(--ink-700);border:1.5px solid var(--ink-500);border-radius:12px;opacity:0;transform:translateY(14px) scale(.985);transition:opacity .2s,transform .2s,display .2s allow-discrete,overlay .2s allow-discrete}
+dialog[open]{opacity:1;transform:translateY(0) scale(1)}
+dialog::backdrop{background:rgba(0,0,0,.65)}
+.admin-dialog-content{max-height:calc(100vh - 32px);overflow:auto;padding:18px}
+.admin-notice{position:sticky;bottom:-18px;z-index:1;margin:12px -18px -18px;padding:10px 14px;background:var(--ink-800);border-top:1px solid var(--ink-500);color:var(--paper);font-size:14px}
+.admin-notice:empty{display:none}
+.admin-dialog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.admin-dialog-head h2{margin:4px 0 10px}
+.dlg-close{flex:none;width:40px;height:40px;padding:0;border-radius:50%;font-size:22px;line-height:1}
+.admin-options,.admin-form-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.admin-options button{flex:1 1 140px}
+.admin-form-actions{justify-content:flex-end}
+.admin-form-actions button{min-width:110px}
+.admin-form{display:grid;gap:10px}
+.admin-form label{margin:4px 0 2px}
+.admin-form textarea{min-height:100px}
+.admin-form .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.admin-help{margin:0;color:var(--dim);font-size:13px}
 .floating-actions{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:25;display:flex;align-items:center;gap:6px;padding:8px;background:var(--ink-700);border:1.5px solid var(--ink-500);border-radius:999px;box-shadow:0 6px 24px rgba(0,0,0,.35);transform:translateX(-50%)}
 .float-btn{width:46px;height:46px;display:grid;place-items:center;flex:none;padding:0;background:transparent;border:0;border-radius:50%;cursor:pointer;color:var(--dim);text-decoration:none;transition:transform .16s ease,background .16s ease,color .16s ease}
 .float-btn:hover{color:var(--amber)}
@@ -101,22 +128,19 @@ dd.goal{border-left:4px solid var(--amber);padding-left:10px}
   <button class="nav-item" type="button" data-view="editor">New or review</button>
   <button class="nav-item" type="button" data-view="plans">Saved plans</button>
   <div class="nav-sep"></div>
+  <button class="nav-item" id="casesBtn" type="button" aria-expanded="false" aria-controls="cases">Review</button>
+  <div id="cases" aria-label="Cases for review"></div>
+  <button class="nav-item" id="queueBtn" type="button" aria-expanded="false" aria-controls="queue" hidden>Pending Approvals</button>
+  <div id="queue" aria-label="Pending approvals"></div>
+  <div class="nav-sep"></div>
   <a class="nav-item" href="therapy.html">Sessions</a>
-  <a class="nav-item" href="index.html">Home</a>
 </nav>
 <main>
   <p id="msg" role="status" aria-live="polite"></p>
-  <div id="view-editor">
-  <p>Use made-up patients until your department approves real data.</p>
-
-  <button id="casesBtn" type="button">Show cases for review</button>
-  <div id="cases"></div>
-  <button id="queueBtn" type="button" hidden>Awaiting approval</button>
-  <div id="queue"></div>
-
-  <label for="names">Patient and family names to remove (not sent to the AI)</label>
+  <div id="view-editor" hidden>
+  <label for="names">Remove Identifiers</label>
   <input id="names" autocomplete="off">
-  <label for="files">Upload discharge summary (PDF or photos, in page order)</label>
+  <label for="files">Upload</label>
   <input id="files" type="file" accept="application/pdf,image/*" multiple>
   <p class="dim">The summary text appears below. Files up to 4 MB.</p>
   <label for="src">Discharge summary text</label>
@@ -154,7 +178,7 @@ dd.goal{border-left:4px solid var(--amber);padding-left:10px}
     <button class="primary" id="saveBtn" type="button">Save draft</button>
   </section>
   </div>
-  <div id="view-plans" hidden>
+  <div id="view-plans">
   <h2>Saved plans</h2>
   <p id="pmsg" role="status">Loading…</p>
   <section id="listView" hidden>
@@ -175,6 +199,16 @@ dd.goal{border-left:4px solid var(--amber);padding-left:10px}
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"></rect><path d="M9 8h6M9 12h6M9 16h4"></path></svg>
   </button>
 </div>
+<dialog id="adminDialog" aria-labelledby="adminTitle">
+  <div class="admin-dialog-content">
+    <div class="admin-dialog-head">
+      <h2 id="adminTitle"></h2>
+      <button class="dlg-close" id="adminClose" type="button" aria-label="Close">×</button>
+    </div>
+    <div id="adminBody"></div>
+    <p class="admin-notice" id="adminNotice" role="status" aria-live="polite"></p>
+  </div>
+</dialog>
 <script src="config.js"></script>
 <script src="srrc-auth.js"></script>
 <script>
@@ -196,15 +230,27 @@ function add(parent, tag, text) {
   parent.appendChild(n);
   return n;
 }
-function run(btn, action, payload, done) {
+function notice(text) { $('msg').textContent = text || ''; }
+function scrollToUpdated(target) {
+  var element = typeof target === 'string' ? $(target) : target;
+  if (!element) return;
+  window.requestAnimationFrame(function () {
+    var behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    element.scrollIntoView({ behavior: behavior, block: 'start' });
+  });
+}
+window.blueprintNotice = notice;
+window.blueprintScrollTo = scrollToUpdated;
+function run(btn, action, payload, done, target) {
   btn.disabled = true;
-  $('msg').textContent = 'Working…';
+  notice('Working…');
   SRRCAuth.call('blueprint', action, payload).then(function (j) {
-    $('msg').textContent = '';
+    notice('');
     done(j);
+    scrollToUpdated(target);
   }).catch(function (e) {
     if (e.code === 'AUTH') SRRCAuth.redirectToLogin();
-    else $('msg').textContent = e.message;
+    else notice(e.message);
   }).then(function () { btn.disabled = false; });
 }
 
@@ -242,17 +288,18 @@ $('files').addEventListener('change', function () {
   $('review').hidden = true;
   list.reduce(function (chain, file, i) {
     return chain.then(function () {
-      $('msg').textContent = 'Reading file ' + (i + 1) + ' of ' + list.length + '…';
+      notice('Reading file ' + (i + 1) + ' of ' + list.length + '…');
       return prepare(file).then(function (payload) { return SRRCAuth.call('blueprint', 'ocr', payload); })
         .then(function (j) { texts.push(j.text); });
     });
   }, Promise.resolve()).then(function () {
     $('src').value = texts.join('\n\n');
-    $('msg').textContent = $('src').value.length > 10000
-      ? 'Text is over 10,000 characters. Trim it before continuing.' : 'Check the extracted text against the original.';
+    notice($('src').value.length > 10000
+      ? 'Text is over 10,000 characters. Trim it before continuing.' : 'Check the extracted text against the original.');
+    scrollToUpdated($('src'));
   }).catch(function (e) {
     if (e.code === 'AUTH') SRRCAuth.redirectToLogin();
-    else $('msg').textContent = e.message;
+    else notice(e.message);
   }).then(function () { input.disabled = $('scrubBtn').disabled = false; input.value = ''; });
 });
 
@@ -261,14 +308,14 @@ $('scrubBtn').addEventListener('click', function () {
     $('clean').value = j.text;
     $('checked').checked = false;
     $('review').hidden = false;
-  });
+  }, $('review'));
 });
 
 $('goBtn').addEventListener('click', function () {
   run(this, 'analyze', { text: $('clean').value, names: $('names').value, checked: $('checked').checked }, function (j) {
     analysis = j.analysis;
     render();
-  });
+  }, $('result'));
 });
 
 function answers() {
@@ -287,7 +334,7 @@ function block(title, value) {
 }
 $('planBtn').addEventListener('click', function () {
   if ($('plan').firstChild && !confirm('Replace the current plan and your edits?')) return;
-  run(this, 'plan', { analysis: analysis, answers: answers(), names: $('names').value, checked: $('checked2').checked }, showPlan);
+  run(this, 'plan', { analysis: analysis, answers: answers(), names: $('names').value, checked: $('checked2').checked }, showPlan, $('plan'));
 });
 function showPlan(j) {
   $('plan').textContent = '';
@@ -298,6 +345,7 @@ function showPlan(j) {
     }).join('\n'));
   });
   $('saveBtn').textContent = saveLabel();
+  scrollToUpdated($('plan'));
 }
 function loadPatients() {
   var list = $('patient');
@@ -305,31 +353,31 @@ function loadPatients() {
   add(list, 'option', 'Choose a patient').value = '';
   SRRCAuth.call('blueprint', 'patients').then(function (j) {
     j.names.forEach(function (n) { add(list, 'option', n).value = n; });
-  }).catch(function (e) { $('msg').textContent = e.message; });
+  }).catch(function (e) { notice(e.message); });
 }
 $('sessionsBtn').addEventListener('click', function () {
   if ($('progress').value.trim() && !confirm('Replace the current progress note?')) return;
   run(this, 'sessions', { caseCode: $('code').value, patient: $('patient').value }, function (j) {
     $('progress').value = j.text + '\n\nNew scores: ';
     $('checked3').checked = false;
-  });
+  }, $('progress'));
 });
 $('reviseBtn').addEventListener('click', function () {
   if ($('plan').firstChild && !confirm('Replace the current plan and your edits?')) return;
   run(this, 'revise', { caseCode: $('code').value, progress: $('progress').value, names: $('names').value + ' ' + $('patient').value,
-    checked: $('checked3').checked }, showPlan);
+    checked: $('checked3').checked }, showPlan, $('plan'));
 });
 $('casesBtn').addEventListener('click', function () {
+  this.setAttribute('aria-expanded', 'true');
   run(this, 'cases', {}, function (j) {
     var box = $('cases');
     box.textContent = j.cases.length ? '' : 'No approved cases yet.';
     j.cases.forEach(function (c) {
       var btn = add(box, 'button', c.code + (c.overdue ? ' · due now' : ' · due ' + c.due));
       btn.type = 'button';
-      btn.style.marginRight = '8px';
       btn.addEventListener('click', function () { openCase(btn, c.code); });
     });
-  });
+  }, $('cases'));
 });
 function openCase(btn, code) {
   if ($('plan').firstChild && !confirm('Leave the current case? Unsaved edits will be lost.')) return;
@@ -344,7 +392,8 @@ function openCase(btn, code) {
     review3 = j.data.review3;
     $('review3Box').hidden = false;
     loadPatients();
-  });
+    if (window.blueprintShowView) window.blueprintShowView('editor');
+  }, $('result'));
 }
 
 function render() {
@@ -388,16 +437,16 @@ SRRCAuth.verify().then(function (u) {
   if ($('plan').firstChild) $('saveBtn').textContent = saveLabel();
 }).catch(function (e) { if (e.code === 'AUTH') SRRCAuth.redirectToLogin(); });
 $('queueBtn').addEventListener('click', function () {
+  this.setAttribute('aria-expanded', 'true');
   run(this, 'pending', {}, function (j) {
     var box = $('queue');
     box.textContent = j.cases.length ? '' : 'Nothing is waiting.';
     j.cases.forEach(function (c) {
       var btn = add(box, 'button', c.code + ' · ' + c.therapist);
       btn.type = 'button';
-      btn.style.marginRight = '8px';
       btn.addEventListener('click', function () { openPending(btn, c); });
     });
-  });
+  }, $('queue'));
 });
 function openPending(btn, c) {
   if ($('plan').firstChild && !confirm('Leave the current case? Unsaved edits will be lost.')) return;
@@ -410,7 +459,8 @@ function openPending(btn, c) {
     review3 = j.data.review3;
     pendingId = c.id;
     $('saveBtn').textContent = saveLabel();
-  });
+    if (window.blueprintShowView) window.blueprintShowView('editor');
+  }, $('result'));
 }
 var linked = /^#case=(BP-[A-Z0-9-]{2,20})$/.exec(location.hash);
 if (linked) openCase($('casesBtn'), linked[1]);
@@ -422,6 +472,8 @@ window.blueprintOpen = function (code) { openCase($('casesBtn'), code); };
 'use strict';
 if (!SRRCAuth.requireAuth()) return;
 var cases = [], today = '';
+var isAdmin = !!(SRRCAuth.getUser() || {}).admin;
+var preparedFile = null;
 var LABEL = /^(Decision|Area|Finding|Measure|Baseline|1-month goal|3-month goal|Intervention|Dosage|Precautions|Equipment):\s*(.*)$/;
 function $(id) { return document.getElementById(id); }
 function add(parent, tag, text, cls) {
@@ -432,6 +484,10 @@ function add(parent, tag, text, cls) {
   return n;
 }
 function date(iso) { return String(iso || '').split('-').reverse().join('/'); }
+function scrollToUpdated(target) {
+  if (window.blueprintScrollTo) window.blueprintScrollTo(target);
+  else target.scrollIntoView({ behavior: 'auto', block: 'start' });
+}
 
 /* The saved plan is edited text: split it back into inferences and goals. */
 function parse(text) {
@@ -456,14 +512,248 @@ function renderList() {
   cases.filter(function (c) { return (c.code + ' ' + c.versions[0].diagnosis).toLowerCase().indexOf(q) >= 0; })
     .sort(function (a, b) { return String(a.versions[0].review1).localeCompare(String(b.versions[0].review1)); })
     .forEach(function (c) {
-      var v = c.versions[0], b = add(box, 'button', '', 'card');
+      var v = c.versions[0], card = add(box, 'article', '', 'case-card');
+      var b = add(card, 'button', '', 'case-open');
       b.type = 'button';
+      b.setAttribute('aria-label', c.code + ', ' + v.diagnosis + '. Open saved plan.');
       add(b, 'strong', c.code);
-      add(b, 'div', v.diagnosis);
-      add(b, 'div', (v.review1 <= today ? 'Review due ' : 'Next review ') + date(v.review1), v.review1 <= today ? 'due' : 'dim');
-      b.addEventListener('click', function () { open(c, 0); });
+      add(b, 'span', v.diagnosis);
+      add(b, 'span', (v.review1 <= today ? 'Review due ' : 'Next review ') + date(v.review1), v.review1 <= today ? 'due' : 'dim');
+      if (isAdmin) {
+        var more = add(card, 'button', 'Manage', 'case-actions');
+        more.type = 'button';
+        more.setAttribute('aria-label', 'Manage saved plan ' + c.code);
+        more.addEventListener('click', function () { openAdminActions(c); });
+      }
+      var holdTimer = null, longPressed = false;
+      b.addEventListener('pointerdown', function () {
+        if (!isAdmin) return;
+        longPressed = false;
+        holdTimer = setTimeout(function () {
+          longPressed = true;
+          openAdminActions(c);
+        }, 600);
+      });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (eventName) {
+        b.addEventListener(eventName, function () { clearTimeout(holdTimer); });
+      });
+      b.addEventListener('contextmenu', function (event) {
+        if (!isAdmin) return;
+        event.preventDefault();
+        openAdminActions(c);
+      });
+      b.addEventListener('click', function (event) {
+        if (longPressed) {
+          event.preventDefault();
+          longPressed = false;
+          return;
+        }
+        open(c, 0);
+      });
     });
   if (!box.firstChild) add(box, 'p', cases.length ? 'No cases match.' : 'No approved plans yet.', 'dim');
+}
+
+function showAdminDialog(title) {
+  $('adminTitle').textContent = title;
+  $('adminBody').textContent = '';
+  dialogNotice('');
+  if (!$('adminDialog').open) $('adminDialog').showModal();
+  var content = $('adminDialog').querySelector('.admin-dialog-content');
+  var behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+  content.scrollTo({ top: 0, behavior: behavior });
+}
+function dialogNotice(text) { $('adminNotice').textContent = text || ''; }
+function actionButton(parent, label, handler, primary) {
+  var button = add(parent, 'button', label, primary ? 'primary' : '');
+  button.type = 'button';
+  button.addEventListener('click', handler);
+  return button;
+}
+function openAdminActions(c) {
+  if (!isAdmin) return;
+  preparedFile = null;
+  showAdminDialog('Manage ' + c.code);
+  var actions = add($('adminBody'), 'div', '', 'admin-options');
+  actionButton(actions, 'Rename', function () { showRenameForm(c); });
+  actionButton(actions, 'Edit', function () { showEditForm(c); });
+  actionButton(actions, 'Delete', function () { deleteCase(c); });
+  actionButton(actions, 'Share as document', function () { showExportFormats(c); });
+}
+function showRenameForm(c) {
+  showAdminDialog('Rename ' + c.code);
+  var form = add($('adminBody'), 'form', '', 'admin-form');
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();
+    var save = form.querySelector('button[type="submit"]');
+    save.disabled = true;
+    adminCall('adminRename', { oldCode: c.code, newCode: code.value }, function (j) {
+      closeAdminDialog();
+      window.blueprintNotice(j.calendar === false
+        ? 'Renamed the case, but its review calendar could not be updated.'
+        : 'Renamed ' + c.code + ' to ' + code.value.trim().toUpperCase() + '.');
+      load();
+      scrollToUpdated($('listView'));
+    }, save);
+  });
+  var label = add(form, 'label', 'New case code');
+  var code = add(form, 'input');
+  code.value = c.code;
+  code.required = true;
+  code.pattern = 'BP-[A-Z0-9-]{2,20}';
+  code.maxLength = 23;
+  code.addEventListener('input', function () { code.value = code.value.toUpperCase(); });
+  label.htmlFor = code.id = 'renameCode';
+  add(form, 'p', 'The code will be changed on every saved version.', 'admin-help');
+  var actions = add(form, 'div', '', 'admin-form-actions');
+  actionButton(actions, 'Cancel', function () { openAdminActions(c); });
+  var save = add(actions, 'button', 'Rename', 'primary');
+  save.type = 'submit';
+}
+function showEditForm(c) {
+  var v = c.versions[0];
+  showAdminDialog('Edit ' + c.code);
+  var form = add($('adminBody'), 'form', '', 'admin-form');
+  function field(labelText, type, value, name) {
+    var label = add(form, 'label', labelText);
+    var input = add(form, type === 'textarea' ? 'textarea' : 'input');
+    input.name = name;
+    input.value = value || '';
+    if (type !== 'textarea') input.type = type;
+    label.htmlFor = input.id = 'edit-' + name;
+    return input;
+  }
+  var diagnosis = field('Diagnosis', 'text', v.diagnosis, 'diagnosis');
+  diagnosis.required = true;
+  var precautions = field('Precautions (one per line)', 'textarea', v.precautions.join('\n'), 'precautions');
+  var dates = add(form, 'div', '', 'row');
+  var review1Wrap = add(dates, 'div');
+  var review3Wrap = add(dates, 'div');
+  var review1Label = add(review1Wrap, 'label', '1-month review');
+  var review1 = add(review1Wrap, 'input');
+  review1.type = 'date';
+  review1.value = v.review1;
+  review1.required = true;
+  review1Label.htmlFor = review1.id = 'edit-review1';
+  var review3Label = add(review3Wrap, 'label', '3-month review');
+  var review3 = add(review3Wrap, 'input');
+  review3.type = 'date';
+  review3.value = v.review3;
+  review3.required = true;
+  review3Label.htmlFor = review3.id = 'edit-review3';
+  var plan = field('Plan', 'textarea', v.plan, 'plan');
+  plan.required = true;
+  plan.rows = 14;
+  var actions = add(form, 'div', '', 'admin-form-actions');
+  actionButton(actions, 'Cancel', function () { openAdminActions(c); });
+  var save = add(actions, 'button', 'Save new version', 'primary');
+  save.type = 'submit';
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();
+    save.disabled = true;
+    adminCall('adminEdit', {
+      code: c.code, diagnosis: diagnosis.value,
+      precautions: precautions.value.split(/\r?\n/).map(function (line) { return line.trim(); }).filter(Boolean),
+      review1: review1.value, review3: review3.value, plan: plan.value
+    }, function (j) {
+      closeAdminDialog();
+      window.blueprintNotice(j.calendar === false
+        ? 'Saved the new plan version, but its review calendar could not be updated.'
+        : 'Saved a new approved version of ' + c.code + '.');
+      load();
+      scrollToUpdated($('listView'));
+    }, save);
+  });
+}
+function deleteCase(c) {
+  showAdminDialog('Delete ' + c.code + '?');
+  add($('adminBody'), 'p', 'This permanently deletes every approved saved version for this case.');
+  var actions = add($('adminBody'), 'div', '', 'admin-form-actions');
+  actionButton(actions, 'Cancel', function () { openAdminActions(c); });
+  actionButton(actions, 'Delete all versions', function (event) {
+    var button = event.currentTarget;
+    button.disabled = true;
+    adminCall('adminDelete', { code: c.code }, function (j) {
+      closeAdminDialog();
+      window.blueprintNotice(j.calendar === false
+        ? 'Deleted all saved versions, but the review calendar event could not be removed.'
+        : 'Deleted all saved versions of ' + c.code + '.');
+      load();
+      scrollToUpdated($('listView'));
+    }, button);
+  });
+  actions.lastChild.classList.add('primary');
+}
+function showExportFormats(c) {
+  preparedFile = null;
+  showAdminDialog('Share ' + c.code);
+  add($('adminBody'), 'p', 'Choose a document format.');
+  var formats = add($('adminBody'), 'div', '', 'admin-options');
+  actionButton(formats, 'PDF', function () { prepareExport(c, 'pdf'); });
+  actionButton(formats, 'Word (.docx)', function () { prepareExport(c, 'docx'); });
+  actionButton(formats, 'Back', function () { openAdminActions(c); });
+}
+function prepareExport(c, format) {
+  showAdminDialog('Preparing document');
+  dialogNotice('Creating ' + (format === 'pdf' ? 'PDF' : 'Word') + '…');
+  SRRCAuth.call('blueprint', 'export', { code: c.code, format: format }).then(function (j) {
+    var bytes = Uint8Array.from(atob(j.data), function (x) { return x.charCodeAt(0); });
+    preparedFile = new File([bytes], j.filename, { type: j.mimeType });
+    showPreparedFile(c, format);
+  }).catch(function (e) {
+    if (e.code === 'AUTH') SRRCAuth.redirectToLogin();
+    else {
+      showExportFormats(c);
+      dialogNotice(e.message);
+    }
+  });
+}
+function showPreparedFile(c, format) {
+  showAdminDialog('Document ready');
+  add($('adminBody'), 'p', preparedFile.name, 'admin-help');
+  add($('adminBody'), 'p', 'Share it with an app or download it.', 'admin-help');
+  var actions = add($('adminBody'), 'div', '', 'admin-options');
+  actionButton(actions, 'Share with an app', function () {
+    var file = preparedFile;
+    if (!file) return;
+    var supportsFiles = navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }));
+    if (!supportsFiles) { downloadFile(file); return; }
+    navigator.share({ files: [file], title: file.name }).then(function () {
+      closeAdminDialog();
+    }).catch(function (e) {
+      if (e.name !== 'AbortError') {
+        showPreparedFile(c, format);
+        dialogNotice('Sharing is unavailable here. Download the document instead.');
+      }
+    });
+  }, true);
+  actionButton(actions, 'Download', function () { downloadFile(preparedFile); });
+  actionButton(actions, 'Back', function () { showExportFormats(c); });
+}
+function downloadFile(file) {
+  if (!file) return;
+  var url = URL.createObjectURL(file), link = document.createElement('a');
+  link.href = url;
+  link.download = file.name;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  closeAdminDialog();
+}
+function adminCall(action, payload, done, button) {
+  if (button) button.disabled = true;
+  dialogNotice('Working…');
+  SRRCAuth.call('blueprint', action, payload).then(function (j) {
+    dialogNotice('');
+    done(j);
+  }).catch(function (e) {
+    if (e.code === 'AUTH') SRRCAuth.redirectToLogin();
+    else dialogNotice(e.message);
+  }).then(function () { if (button) button.disabled = false; });
+}
+function closeAdminDialog() {
+  if ($('adminDialog').open) $('adminDialog').close();
 }
 
 function open(c, index) {
@@ -473,9 +763,18 @@ function open(c, index) {
   box.hidden = false;
   var back = add(box, 'button', '← All cases', 'card');
   back.type = 'button';
-  back.addEventListener('click', function () { box.hidden = true; $('listView').hidden = false; });
+  back.addEventListener('click', function () {
+    box.hidden = true;
+    $('listView').hidden = false;
+    scrollToUpdated($('listView'));
+  });
   add(box, 'h2', c.code);
   add(box, 'p', v.diagnosis);
+  if (isAdmin && index === 0) {
+    var manage = add(box, 'button', 'Manage current plan', 'primary');
+    manage.type = 'button';
+    manage.addEventListener('click', function () { openAdminActions(c); });
+  }
   var pick = add(box, 'select');
   pick.setAttribute('aria-label', 'Plan version');
   c.versions.forEach(function (x, i) {
@@ -488,6 +787,7 @@ function open(c, index) {
     var d = add(box, 'details');
     add(d, 'summary', title);
     lines.forEach(function (t) { add(d, 'p', t); });
+    d.addEventListener('toggle', function () { if (d.open) scrollToUpdated(d); });
   }
   if (v.precautions.length) group('Precautions', v.precautions);
   if (plan.notes.length) group('Inferences', plan.notes);
@@ -495,6 +795,7 @@ function open(c, index) {
     var d = add(box, 'details');
     d.open = i === 0;
     add(d, 'summary', (i + 1) + '. ' + (g.Area || 'Goal') + (g.Decision ? ' · ' + g.Decision.split(' - ')[0] : ''));
+    d.addEventListener('toggle', function () { if (d.open) scrollToUpdated(d); });
     var dl = add(d, 'dl');
     ['Decision', '1-month goal', '3-month goal', 'Intervention', 'Dosage', 'Precautions', 'Equipment', 'Finding', 'Measure', 'Baseline']
       .forEach(function (k) {
@@ -508,7 +809,7 @@ function open(c, index) {
     review.type = 'button';
     review.addEventListener('click', function () { showView('editor'); window.blueprintOpen(c.code); });
   }
-  window.scrollTo(0, 0);
+  scrollToUpdated(box);
 }
 
 $('search').addEventListener('input', renderList);
@@ -520,11 +821,13 @@ function load() {
     cases = j.cases;
     today = j.today;
     $('pmsg').textContent = '';
-    $('listView').hidden = !$('detail').hidden;
+    $('listView').hidden = false;
     renderList();
+    if (!$('listView').hidden) scrollToUpdated($('listView'));
   }).catch(function (e) {
+    $('pmsg').textContent = '';
     if (e.code === 'AUTH') SRRCAuth.redirectToLogin();
-    else $('pmsg').textContent = e.message;
+    else window.blueprintNotice(e.message);
   });
 }
 function menu(open) {
@@ -539,15 +842,33 @@ function showView(name) {
     else btn.removeAttribute('aria-current');
   });
   menu(false);
+  scrollToUpdated($('view-' + name));
   if (name === 'plans') load();
 }
+window.blueprintShowView = showView;
+$('adminClose').addEventListener('click', closeAdminDialog);
+$('adminDialog').addEventListener('close', function () { preparedFile = null; });
+$('adminDialog').addEventListener('click', function (event) {
+  if (event.target === $('adminDialog')) closeAdminDialog();
+});
+SRRCAuth.verify().then(function (u) {
+  isAdmin = !!u.admin;
+  renderList();
+}).catch(function (e) {
+  if (e.code === 'AUTH') SRRCAuth.redirectToLogin();
+});
+showView(/^#case=BP-[A-Z0-9-]{2,20}$/.test(location.hash) ? 'editor' : 'plans');
 $('menuBtn').addEventListener('click', function () { menu(!$('drawer').classList.contains('open')); });
 $('scrim').addEventListener('click', function () { menu(false); });
-document.addEventListener('keydown', function (e) { if (e.key === 'Escape') menu(false); });
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') {
+    menu(false);
+    closeAdminDialog();
+  }
+});
 document.querySelectorAll('[data-view]').forEach(function (btn) {
   btn.addEventListener('click', function () { showView(btn.dataset.view); });
 });
-showView(location.hash === '#plans' ? 'plans' : 'editor');
 })();
 </script>
 </body>
