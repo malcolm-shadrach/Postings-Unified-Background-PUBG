@@ -26,7 +26,7 @@ li{margin-bottom:4px}
 </head>
 <body>
 <main>
-  <a href="index.html">Home</a>
+  <a href="index.html">Home</a> · <a href="plans.html">Saved plans</a>
   <h1>Blueprint</h1>
   <p>Use made-up patients until your department approves real data.</p>
 
@@ -206,6 +206,8 @@ $('saveBtn').addEventListener('click', function () {
       j.calendar ? 'Saved and added to the review calendar.' : 'Saved.';
   });
 });
+var linked = /^#case=(BP-[A-Z0-9-]{2,20})$/.exec(location.hash);
+if (linked) openCase($('casesBtn'), linked[1]);
 })();
 </script>
 </body>

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blueprint plans</title>
+<link href="https://fonts.googleapis.com/css2?family=Science+Gothic:wght@500;600&family=Archivo:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#000;color:#fff;font:16px/1.5 Archivo,system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 16px 48px}
+h1,h2{font-family:'Science Gothic',Archivo,sans-serif;font-size:21px;margin:20px 0 8px}
+h1{text-align:center}
+a{color:#F26A1B}
+input,select{width:100%;min-height:44px;padding:8px 12px;font:inherit;color:#fff;background:#161616;border:1px solid #4a4a4a;border-radius:8px}
+.card,details{display:block;width:100%;margin-top:10px;padding:14px 16px;text-align:left;font:inherit;color:#fff;background:#161616;border:1px solid #2c2c2c;border-radius:10px}
+button.card{cursor:pointer}
+button.card:hover{border-color:#F26A1B}
+.due{color:#ff8a80;font-weight:600}
+.dim{color:#ababab;font-size:14px}
+summary{cursor:pointer;font-weight:600}
+dt{margin-top:10px;color:#ababab;font-size:13px;text-transform:uppercase}
+dd{margin:0;white-space:pre-wrap}
+dd.goal{border-left:4px solid #F26A1B;padding-left:10px}
+:focus-visible{outline:3px solid #F26A1B;outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+  <a href="index.html">Home</a> · <a href="blueprint.html">New or review</a>
+  <h1>Saved plans</h1>
+  <p id="msg" role="status">Loading…</p>
+  <section id="listView" hidden>
+    <input id="search" type="search" placeholder="Search case code or diagnosis" aria-label="Search cases">
+    <div id="list"></div>
+  </section>
+  <section id="detail" hidden></section>
+</main>
+<script src="config.js"></script>
+<script src="srrc-auth.js"></script>
+<script>
+(function () {
+'use strict';
+if (!SRRCAuth.requireAuth()) return;
+var cases = [], today = '';
+var LABEL = /^(Decision|Area|Finding|Measure|Baseline|1-month goal|3-month goal|Intervention|Dosage|Precautions|Equipment):\s*(.*)$/;
+function $(id) { return document.getElementById(id); }
+function add(parent, tag, text, cls) {
+  var n = document.createElement(tag);
+  if (text) n.textContent = text;
+  if (cls) n.className = cls;
+  parent.appendChild(n);
+  return n;
+}
+function date(iso) { return String(iso || '').split('-').reverse().join('/'); }
+
+/* The saved plan is edited text: split it back into inferences and goals. */
+function parse(text) {
+  var out = { notes: [], goals: [] }, goal = null;
+  String(text || '').split('\n').forEach(function (line) {
+    var m = LABEL.exec(line);
+    if (m) {
+      if (!goal || goal[m[1]] !== undefined || m[1] === 'Decision') { goal = {}; out.goals.push(goal); }
+      goal[m[1]] = m[2];
+      goal.last = m[1];
+    } else if (line.trim()) {
+      if (goal) goal[goal.last] += '\n' + line;
+      else out.notes.push(line);
+    }
+  });
+  return out;
+}
+
+function renderList() {
+  var q = $('search').value.trim().toLowerCase(), box = $('list');
+  box.textContent = '';
+  cases.filter(function (c) { return (c.code + ' ' + c.versions[0].diagnosis).toLowerCase().indexOf(q) >= 0; })
+    .sort(function (a, b) { return String(a.versions[0].review1).localeCompare(String(b.versions[0].review1)); })
+    .forEach(function (c) {
+      var v = c.versions[0], b = add(box, 'button', '', 'card');
+      b.type = 'button';
+      add(b, 'strong', c.code);
+      add(b, 'div', v.diagnosis);
+      add(b, 'div', (v.review1 <= today ? 'Review due ' : 'Next review ') + date(v.review1), v.review1 <= today ? 'due' : 'dim');
+      b.addEventListener('click', function () { open(c, 0); });
+    });
+  if (!box.firstChild) add(box, 'p', cases.length ? 'No cases match.' : 'No approved plans yet.', 'dim');
+}
+
+function open(c, index) {
+  var v = c.versions[index], box = $('detail'), plan = parse(v.plan);
+  box.textContent = '';
+  $('listView').hidden = true;
+  box.hidden = false;
+  var back = add(box, 'button', '← All cases', 'card');
+  back.type = 'button';
+  back.addEventListener('click', function () { box.hidden = true; $('listView').hidden = false; });
+  add(box, 'h2', c.code);
+  add(box, 'p', v.diagnosis);
+  var pick = add(box, 'select');
+  pick.setAttribute('aria-label', 'Plan version');
+  c.versions.forEach(function (x, i) {
+    add(pick, 'option', date(x.saved) + ' · ' + x.therapist + (i ? '' : ' (current)')).value = i;
+  });
+  pick.value = index;
+  pick.addEventListener('change', function () { open(c, Number(pick.value)); });
+  add(box, 'p', '1-month review ' + date(v.review1) + ' · 3-month review ' + date(v.review3), 'dim');
+  function group(title, lines) {
+    var d = add(box, 'details');
+    add(d, 'summary', title);
+    lines.forEach(function (t) { add(d, 'p', t); });
+  }
+  if (v.precautions.length) group('Precautions', v.precautions);
+  if (plan.notes.length) group('Inferences', plan.notes);
+  plan.goals.forEach(function (g, i) {
+    var d = add(box, 'details');
+    d.open = i === 0;
+    add(d, 'summary', (i + 1) + '. ' + (g.Area || 'Goal') + (g.Decision ? ' · ' + g.Decision.split(' - ')[0] : ''));
+    var dl = add(d, 'dl');
+    ['Decision', '1-month goal', '3-month goal', 'Intervention', 'Dosage', 'Precautions', 'Equipment', 'Finding', 'Measure', 'Baseline']
+      .forEach(function (k) {
+        if (g[k] === undefined) return;
+        add(dl, 'dt', k);
+        add(dl, 'dd', g[k], /goal$/.test(k) ? 'goal' : '');
+      });
+  });
+  if (!index) add(add(box, 'p'), 'a', 'Review this case').href = 'blueprint.html#case=' + c.code;
+  window.scrollTo(0, 0);
+}
+
+$('search').addEventListener('input', renderList);
+SRRCAuth.call('blueprint', 'plans').then(function (j) {
+  cases = j.cases;
+  today = j.today;
+  $('msg').textContent = '';
+  $('listView').hidden = false;
+  renderList();
+}).catch(function (e) {
+  if (e.code === 'AUTH') SRRCAuth.redirectToLogin();
+  else $('msg').textContent = e.message;
+});
+})();
+</script>
+</body>
+</html>
