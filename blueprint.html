@@ -113,27 +113,27 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
 </head>
 <body>
 <header class="topbar">
-  <button class="icon-btn" id="menuBtn" type="button" aria-label="Open menu" aria-controls="drawer" aria-expanded="false">
+  <button class="icon-btn admin-only" id="menuBtn" type="button" aria-label="Open menu" aria-controls="drawer" aria-expanded="false" hidden>
     <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="17" x2="20" y2="17"></line></svg>
   </button>
   <div>
     <h1>BLUEPRINT</h1>
-    <p class="sub">Patient plans and reviews</p>
+    <p class="sub">Saved plans</p>
   </div>
   <span aria-hidden="true"></span>
 </header>
 <div id="scrim" hidden></div>
-<nav id="drawer" aria-label="Blueprint menu">
+<nav id="drawer" class="admin-only" aria-label="Blueprint menu" hidden>
   <div class="brand">BLUEPRINT</div>
-  <button class="nav-item" type="button" data-view="editor">New or review</button>
+  <button class="nav-item admin-only" id="editorNav" type="button" data-view="editor" hidden>New or review</button>
   <button class="nav-item" type="button" data-view="plans">Saved plans</button>
   <div class="nav-sep"></div>
-  <button class="nav-item" id="casesBtn" type="button" aria-expanded="false" aria-controls="cases">Review</button>
+  <button class="nav-item admin-only" id="casesBtn" type="button" aria-expanded="false" aria-controls="cases" hidden>Review</button>
   <div id="cases" aria-label="Cases for review"></div>
-  <button class="nav-item" id="queueBtn" type="button" aria-expanded="false" aria-controls="queue" hidden>Pending Approvals</button>
+  <button class="nav-item admin-only" id="queueBtn" type="button" aria-expanded="false" aria-controls="queue" hidden>Pending Approvals</button>
   <div id="queue" aria-label="Pending approvals"></div>
   <div class="nav-sep"></div>
-  <a class="nav-item" href="therapy.html">Sessions</a>
+  <a class="nav-item admin-only" href="therapy.html" hidden>Sessions</a>
 </nav>
 <main>
   <p id="msg" role="status" aria-live="polite"></p>
@@ -188,7 +188,7 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
   <section id="detail" hidden></section>
   </div>
 </main>
-<div class="floating-actions" aria-label="Blueprint controls">
+<div class="floating-actions admin-only" id="floatingActions" aria-label="Blueprint controls" hidden>
   <a class="float-btn" href="index.html" aria-label="Home" title="Home">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9v12h14V9M9 21v-7h6v7"></path></svg>
   </a>
@@ -199,7 +199,7 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"></rect><path d="M9 8h6M9 12h6M9 16h4"></path></svg>
   </button>
 </div>
-<dialog id="adminDialog" aria-labelledby="adminTitle">
+<dialog class="admin-only" id="adminDialog" aria-labelledby="adminTitle" hidden>
   <div class="admin-dialog-content">
     <div class="admin-dialog-head">
       <h2 id="adminTitle"></h2>
@@ -218,7 +218,8 @@ if (!SRRCAuth.requireAuth()) return;
 var analysis = null;
 var review3 = '';
 var pendingId = null;
-var isAdmin = !!(SRRCAuth.getUser() || {}).admin;
+var isAdmin = false;
+var linked = /^#case=(BP-[A-Z0-9-]{2,20})$/.exec(location.hash);
 function saveLabel() { return isAdmin ? 'Approve and save' : 'Submit for approval'; }
 var FIELDS = [['decision', 'Decision'], ['area', 'Area'], ['finding', 'Finding'], ['measure', 'Measure'], ['baseline', 'Baseline'],
   ['shortTerm', '1-month goal'], ['longTerm', '3-month goal'], ['intervention', 'Intervention'],
@@ -242,6 +243,7 @@ function scrollToUpdated(target) {
 window.blueprintNotice = notice;
 window.blueprintScrollTo = scrollToUpdated;
 function run(btn, action, payload, done, target) {
+  if (!isAdmin) return;
   btn.disabled = true;
   notice('Working…');
   SRRCAuth.call('blueprint', action, payload).then(function (j) {
@@ -282,6 +284,7 @@ function prepare(file) {
 }
 $('files').addEventListener('change', function () {
   var input = this, list = Array.prototype.slice.call(input.files), texts = [];
+  if (!isAdmin) { input.value = ''; return; }
   if (!list.length) return;
   if ($('src').value.trim() && !confirm('Replace the current summary text?')) { input.value = ''; return; }
   input.disabled = $('scrubBtn').disabled = true;
@@ -368,6 +371,7 @@ $('reviseBtn').addEventListener('click', function () {
     checked: $('checked3').checked }, showPlan, $('plan'));
 });
 $('casesBtn').addEventListener('click', function () {
+  if (!isAdmin) return;
   this.setAttribute('aria-expanded', 'true');
   run(this, 'cases', {}, function (j) {
     var box = $('cases');
@@ -380,6 +384,7 @@ $('casesBtn').addEventListener('click', function () {
   }, $('cases'));
 });
 function openCase(btn, code) {
+  if (!isAdmin) return;
   if ($('plan').firstChild && !confirm('Leave the current case? Unsaved edits will be lost.')) return;
   run(btn, 'load', { caseCode: code }, function (j) {
     analysis = j.data.analysis;
@@ -435,8 +440,10 @@ SRRCAuth.verify().then(function (u) {
   isAdmin = !!u.admin;
   $('queueBtn').hidden = !isAdmin;
   if ($('plan').firstChild) $('saveBtn').textContent = saveLabel();
+  if (linked && isAdmin) openCase($('casesBtn'), linked[1]);
 }).catch(function (e) { if (e.code === 'AUTH') SRRCAuth.redirectToLogin(); });
 $('queueBtn').addEventListener('click', function () {
+  if (!isAdmin) return;
   this.setAttribute('aria-expanded', 'true');
   run(this, 'pending', {}, function (j) {
     var box = $('queue');
@@ -449,6 +456,7 @@ $('queueBtn').addEventListener('click', function () {
   }, $('queue'));
 });
 function openPending(btn, c) {
+  if (!isAdmin) return;
   if ($('plan').firstChild && !confirm('Leave the current case? Unsaved edits will be lost.')) return;
   run(btn, 'loadPending', { id: c.id }, function (j) {
     analysis = j.data.analysis;
@@ -462,9 +470,7 @@ function openPending(btn, c) {
     if (window.blueprintShowView) window.blueprintShowView('editor');
   }, $('result'));
 }
-var linked = /^#case=(BP-[A-Z0-9-]{2,20})$/.exec(location.hash);
-if (linked) openCase($('casesBtn'), linked[1]);
-window.blueprintOpen = function (code) { openCase($('casesBtn'), code); };
+window.blueprintOpen = function (code) { if (isAdmin) openCase($('casesBtn'), code); };
 })();
 </script>
 <script>
@@ -472,7 +478,7 @@ window.blueprintOpen = function (code) { openCase($('casesBtn'), code); };
 'use strict';
 if (!SRRCAuth.requireAuth()) return;
 var cases = [], today = '';
-var isAdmin = !!(SRRCAuth.getUser() || {}).admin;
+var isAdmin = false;
 var preparedFile = null;
 var LABEL = /^(Decision|Area|Finding|Measure|Baseline|1-month goal|3-month goal|Intervention|Dosage|Precautions|Equipment):\s*(.*)$/;
 function $(id) { return document.getElementById(id); }
@@ -804,7 +810,7 @@ function open(c, index) {
         add(dl, 'dd', g[k], /goal$/.test(k) ? 'goal' : '');
       });
   });
-  if (!index) {
+  if (isAdmin && !index) {
     var review = add(box, 'button', 'Review this case', 'card');
     review.type = 'button';
     review.addEventListener('click', function () { showView('editor'); window.blueprintOpen(c.code); });
@@ -831,11 +837,13 @@ function load() {
   });
 }
 function menu(open) {
+  if (open && !isAdmin) return;
   $('drawer').classList.toggle('open', open);
   $('scrim').hidden = !open;
   $('menuBtn').setAttribute('aria-expanded', String(open));
 }
 function showView(name) {
+  if (!isAdmin && name !== 'plans') name = 'plans';
   ['editor', 'plans'].forEach(function (v) { $('view-' + v).hidden = v !== name; });
   document.querySelectorAll('[data-view]').forEach(function (btn) {
     if (btn.dataset.view === name) btn.setAttribute('aria-current', 'page');
@@ -853,11 +861,15 @@ $('adminDialog').addEventListener('click', function (event) {
 });
 SRRCAuth.verify().then(function (u) {
   isAdmin = !!u.admin;
+  document.querySelectorAll('.admin-only').forEach(function (element) {
+    element.hidden = !isAdmin;
+  });
   renderList();
+  if (isAdmin && /^#case=BP-[A-Z0-9-]{2,20}$/.test(location.hash)) showView('editor');
 }).catch(function (e) {
   if (e.code === 'AUTH') SRRCAuth.redirectToLogin();
 });
-showView(/^#case=BP-[A-Z0-9-]{2,20}$/.test(location.hash) ? 'editor' : 'plans');
+showView('plans');
 $('menuBtn').addEventListener('click', function () { menu(!$('drawer').classList.contains('open')); });
 $('scrim').addEventListener('click', function () { menu(false); });
 document.addEventListener('keydown', function (e) {
