@@ -22,12 +22,35 @@ button:disabled{opacity:.5;cursor:wait}
 :focus-visible{outline:3px solid #F26A1B;outline-offset:2px}
 li{margin-bottom:4px}
 #msg{min-height:24px;color:#ffb38a}
+select{width:100%;min-height:44px;padding:8px 12px;font:inherit;color:#fff;background:#161616;border:1px solid #4a4a4a;border-radius:8px}
+.card,details{display:block;width:100%;margin-top:10px;padding:14px 16px;text-align:left;font:inherit;color:#fff;background:#161616;border:1px solid #2c2c2c;border-radius:10px}
+button.card{cursor:pointer}
+button.card:hover{border-color:#F26A1B}
+.due{color:#ff8a80;font-weight:600}
+.dim{color:#ababab;font-size:14px}
+summary{cursor:pointer;font-weight:600}
+dt{margin-top:10px;color:#ababab;font-size:13px;text-transform:uppercase}
+dd{margin:0;white-space:pre-wrap}
+dd.goal{border-left:4px solid #F26A1B;padding-left:10px}
+#menuBtn{position:fixed;top:12px;left:12px;z-index:20;margin:0;width:46px;padding:0;background:#161616;color:#fff;border:1px solid #2c2c2c;font-size:22px}
+#scrim{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.6)}
+#drawer{position:fixed;inset:0 auto 0 0;z-index:40;width:min(82vw,290px);display:flex;flex-direction:column;gap:6px;padding:20px 14px;background:#0a0a0a;border-right:1px solid #2c2c2c;transform:translateX(-102%);visibility:hidden;transition:transform .22s,visibility .22s}
+#drawer.open{transform:none;visibility:visible}
+#drawer button,#drawer a{margin:0;padding:12px;text-align:left;text-decoration:none;color:#fff;background:none;border:1px solid transparent;border-radius:10px}
+#drawer [aria-current="page"]{color:#F26A1B;border-color:#F26A1B}
 </style>
 </head>
 <body>
+<button id="menuBtn" type="button" aria-label="Open menu" aria-controls="drawer" aria-expanded="false">☰</button>
+<div id="scrim" hidden></div>
+<nav id="drawer" aria-label="Blueprint menu">
+  <button type="button" data-view="editor">New or review</button>
+  <button type="button" data-view="plans">Saved plans</button>
+  <a href="index.html">Home</a>
+</nav>
 <main>
-  <a href="index.html">Home</a> · <a href="plans.html">Saved plans</a>
   <h1>Blueprint</h1>
+  <div id="view-editor">
   <p>Use made-up patients until your department approves real data.</p>
 
   <button id="casesBtn" type="button">Show cases for review</button>
@@ -67,6 +90,16 @@ li{margin-bottom:4px}
     <input id="code" placeholder="BP-001">
     <button id="saveBtn" type="button">Save draft</button>
   </section>
+  </div>
+  <div id="view-plans" hidden>
+  <h2>Saved plans</h2>
+  <p id="pmsg" role="status">Loading…</p>
+  <section id="listView" hidden>
+    <input id="search" type="search" placeholder="Search case code or diagnosis" aria-label="Search cases">
+    <div id="list"></div>
+  </section>
+  <section id="detail" hidden></section>
+  </div>
 </main>
 <script src="config.js"></script>
 <script src="srrc-auth.js"></script>
@@ -208,6 +241,140 @@ $('saveBtn').addEventListener('click', function () {
 });
 var linked = /^#case=(BP-[A-Z0-9-]{2,20})$/.exec(location.hash);
 if (linked) openCase($('casesBtn'), linked[1]);
+window.blueprintOpen = function (code) { openCase($('casesBtn'), code); };
+})();
+</script>
+<script>
+(function () {
+'use strict';
+if (!SRRCAuth.requireAuth()) return;
+var cases = [], today = '';
+var LABEL = /^(Decision|Area|Finding|Measure|Baseline|1-month goal|3-month goal|Intervention|Dosage|Precautions|Equipment):\s*(.*)$/;
+function $(id) { return document.getElementById(id); }
+function add(parent, tag, text, cls) {
+  var n = document.createElement(tag);
+  if (text) n.textContent = text;
+  if (cls) n.className = cls;
+  parent.appendChild(n);
+  return n;
+}
+function date(iso) { return String(iso || '').split('-').reverse().join('/'); }
+
+/* The saved plan is edited text: split it back into inferences and goals. */
+function parse(text) {
+  var out = { notes: [], goals: [] }, goal = null;
+  String(text || '').split('\n').forEach(function (line) {
+    var m = LABEL.exec(line);
+    if (m) {
+      if (!goal || goal[m[1]] !== undefined || m[1] === 'Decision') { goal = {}; out.goals.push(goal); }
+      goal[m[1]] = m[2];
+      goal.last = m[1];
+    } else if (line.trim()) {
+      if (goal) goal[goal.last] += '\n' + line;
+      else out.notes.push(line);
+    }
+  });
+  return out;
+}
+
+function renderList() {
+  var q = $('search').value.trim().toLowerCase(), box = $('list');
+  box.textContent = '';
+  cases.filter(function (c) { return (c.code + ' ' + c.versions[0].diagnosis).toLowerCase().indexOf(q) >= 0; })
+    .sort(function (a, b) { return String(a.versions[0].review1).localeCompare(String(b.versions[0].review1)); })
+    .forEach(function (c) {
+      var v = c.versions[0], b = add(box, 'button', '', 'card');
+      b.type = 'button';
+      add(b, 'strong', c.code);
+      add(b, 'div', v.diagnosis);
+      add(b, 'div', (v.review1 <= today ? 'Review due ' : 'Next review ') + date(v.review1), v.review1 <= today ? 'due' : 'dim');
+      b.addEventListener('click', function () { open(c, 0); });
+    });
+  if (!box.firstChild) add(box, 'p', cases.length ? 'No cases match.' : 'No approved plans yet.', 'dim');
+}
+
+function open(c, index) {
+  var v = c.versions[index], box = $('detail'), plan = parse(v.plan);
+  box.textContent = '';
+  $('listView').hidden = true;
+  box.hidden = false;
+  var back = add(box, 'button', '← All cases', 'card');
+  back.type = 'button';
+  back.addEventListener('click', function () { box.hidden = true; $('listView').hidden = false; });
+  add(box, 'h2', c.code);
+  add(box, 'p', v.diagnosis);
+  var pick = add(box, 'select');
+  pick.setAttribute('aria-label', 'Plan version');
+  c.versions.forEach(function (x, i) {
+    add(pick, 'option', date(x.saved) + ' · ' + x.therapist + (i ? '' : ' (current)')).value = i;
+  });
+  pick.value = index;
+  pick.addEventListener('change', function () { open(c, Number(pick.value)); });
+  add(box, 'p', '1-month review ' + date(v.review1) + ' · 3-month review ' + date(v.review3), 'dim');
+  function group(title, lines) {
+    var d = add(box, 'details');
+    add(d, 'summary', title);
+    lines.forEach(function (t) { add(d, 'p', t); });
+  }
+  if (v.precautions.length) group('Precautions', v.precautions);
+  if (plan.notes.length) group('Inferences', plan.notes);
+  plan.goals.forEach(function (g, i) {
+    var d = add(box, 'details');
+    d.open = i === 0;
+    add(d, 'summary', (i + 1) + '. ' + (g.Area || 'Goal') + (g.Decision ? ' · ' + g.Decision.split(' - ')[0] : ''));
+    var dl = add(d, 'dl');
+    ['Decision', '1-month goal', '3-month goal', 'Intervention', 'Dosage', 'Precautions', 'Equipment', 'Finding', 'Measure', 'Baseline']
+      .forEach(function (k) {
+        if (g[k] === undefined) return;
+        add(dl, 'dt', k);
+        add(dl, 'dd', g[k], /goal$/.test(k) ? 'goal' : '');
+      });
+  });
+  if (!index) {
+    var review = add(box, 'button', 'Review this case', 'card');
+    review.type = 'button';
+    review.addEventListener('click', function () { showView('editor'); window.blueprintOpen(c.code); });
+  }
+  window.scrollTo(0, 0);
+}
+
+$('search').addEventListener('input', renderList);
+function load() {
+  $('pmsg').textContent = 'Loading…';
+  $('detail').hidden = true;
+  $('listView').hidden = true;
+  SRRCAuth.call('blueprint', 'plans').then(function (j) {
+    cases = j.cases;
+    today = j.today;
+    $('pmsg').textContent = '';
+    $('listView').hidden = !$('detail').hidden;
+    renderList();
+  }).catch(function (e) {
+    if (e.code === 'AUTH') SRRCAuth.redirectToLogin();
+    else $('pmsg').textContent = e.message;
+  });
+}
+function menu(open) {
+  $('drawer').classList.toggle('open', open);
+  $('scrim').hidden = !open;
+  $('menuBtn').setAttribute('aria-expanded', String(open));
+}
+function showView(name) {
+  ['editor', 'plans'].forEach(function (v) { $('view-' + v).hidden = v !== name; });
+  document.querySelectorAll('[data-view]').forEach(function (btn) {
+    if (btn.dataset.view === name) btn.setAttribute('aria-current', 'page');
+    else btn.removeAttribute('aria-current');
+  });
+  menu(false);
+  if (name === 'plans') load();
+}
+$('menuBtn').addEventListener('click', function () { menu(!$('drawer').classList.contains('open')); });
+$('scrim').addEventListener('click', function () { menu(false); });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') menu(false); });
+document.querySelectorAll('[data-view]').forEach(function (btn) {
+  btn.addEventListener('click', function () { showView(btn.dataset.view); });
+});
+showView(location.hash === '#plans' ? 'plans' : 'editor');
 })();
 </script>
 </body>
