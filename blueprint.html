@@ -30,6 +30,9 @@ li{margin-bottom:4px}
   <h1>Blueprint</h1>
   <p>Use made-up patients until your department approves real data.</p>
 
+  <button id="casesBtn" type="button">Show cases for review</button>
+  <div id="cases"></div>
+
   <label for="names">Patient and family names to remove (not sent to the AI)</label>
   <input id="names" autocomplete="off">
   <label for="src">Discharge summary text</label>
@@ -50,6 +53,15 @@ li{margin-bottom:4px}
     <div id="questions"></div>
     <label><input type="checkbox" id="checked2">My answers contain no names or other identifiers</label>
     <button id="planBtn" type="button">Draft goals and plan</button>
+    <div id="review3Box" hidden>
+      <h2>Monthly review</h2>
+      <label for="previous">Approved plan</label>
+      <textarea id="previous" rows="12" readonly></textarea>
+      <label for="progress">New scores and progress note (no names)</label>
+      <textarea id="progress" rows="6" maxlength="3000"></textarea>
+      <label><input type="checkbox" id="checked3">The note contains no identifiers</label>
+      <button id="reviseBtn" type="button">Revise goals</button>
+    </div>
     <div id="plan"></div>
     <label for="code">Case code (never a name)</label>
     <input id="code" placeholder="BP-001">
@@ -63,7 +75,8 @@ li{margin-bottom:4px}
 'use strict';
 if (!SRRCAuth.requireAuth()) return;
 var analysis = null;
-var FIELDS = [['area', 'Area'], ['finding', 'Finding'], ['measure', 'Measure'], ['baseline', 'Baseline'],
+var review3 = '';
+var FIELDS = [['decision', 'Decision'], ['area', 'Area'], ['finding', 'Finding'], ['measure', 'Measure'], ['baseline', 'Baseline'],
   ['shortTerm', '1-month goal'], ['longTerm', '3-month goal'], ['intervention', 'Intervention'],
   ['dosage', 'Dosage'], ['precautions', 'Precautions'], ['equipment', 'Equipment']];
 function $(id) { return document.getElementById(id); }
@@ -116,19 +129,53 @@ function block(title, value) {
 }
 $('planBtn').addEventListener('click', function () {
   if ($('plan').firstChild && !confirm('Replace the current plan and your edits?')) return;
-  run(this, 'plan', { analysis: analysis, answers: answers(), names: $('names').value, checked: $('checked2').checked }, function (j) {
-    $('plan').textContent = '';
-    block('Inferences', j.plan.inferences.join('\n'));
-    j.plan.goals.forEach(function (g, i) {
-      block('Priority ' + (i + 1), FIELDS.map(function (f) {
-        return f[1] + ': ' + (f[0] === 'equipment' ? g.equipment.join(', ') || 'None' : g[f[0]]);
-      }).join('\n'));
+  run(this, 'plan', { analysis: analysis, answers: answers(), names: $('names').value, checked: $('checked2').checked }, showPlan);
+});
+function showPlan(j) {
+  $('plan').textContent = '';
+  block('Inferences', j.plan.inferences.join('\n'));
+  j.plan.goals.forEach(function (g, i) {
+    block('Priority ' + (i + 1), FIELDS.filter(function (f) { return g[f[0]] !== undefined; }).map(function (f) {
+      return f[1] + ': ' + (f[0] === 'equipment' ? g.equipment.join(', ') || 'None' : g[f[0]]);
+    }).join('\n'));
+  });
+  $('saveBtn').textContent = 'Approve and save';
+}
+$('reviseBtn').addEventListener('click', function () {
+  if ($('plan').firstChild && !confirm('Replace the current plan and your edits?')) return;
+  run(this, 'revise', { caseCode: $('code').value, progress: $('progress').value, names: $('names').value,
+    checked: $('checked3').checked }, showPlan);
+});
+$('casesBtn').addEventListener('click', function () {
+  run(this, 'cases', {}, function (j) {
+    var box = $('cases');
+    box.textContent = j.cases.length ? '' : 'No approved cases yet.';
+    j.cases.forEach(function (c) {
+      var btn = add(box, 'button', c.code + (c.overdue ? ' · due now' : ' · due ' + c.due));
+      btn.type = 'button';
+      btn.style.marginRight = '8px';
+      btn.addEventListener('click', function () { openCase(btn, c.code); });
     });
-    $('saveBtn').textContent = 'Approve and save';
   });
 });
+function openCase(btn, code) {
+  if ($('plan').firstChild && !confirm('Leave the current case? Unsaved edits will be lost.')) return;
+  run(btn, 'load', { caseCode: code }, function (j) {
+    analysis = j.data.analysis;
+    render();
+    (j.data.answers || []).forEach(function (x, i) { if ($('q' + i)) $('q' + i).value = x.a; });
+    $('code').value = code;
+    $('previous').value = j.data.plan;
+    $('progress').value = '';
+    $('checked3').checked = false;
+    review3 = j.data.review3;
+    $('review3Box').hidden = false;
+  });
+}
 
 function render() {
+  review3 = '';
+  $('review3Box').hidden = true;
   $('plan').textContent = '';
   $('saveBtn').textContent = 'Save draft';
   var box = $('snapshot');
@@ -154,7 +201,7 @@ function render() {
 }
 
 $('saveBtn').addEventListener('click', function () {
-  run(this, 'save', { caseCode: $('code').value, analysis: analysis, answers: answers(), plan: planText() }, function () {
+  run(this, 'save', { caseCode: $('code').value, analysis: analysis, answers: answers(), plan: planText(), review3: review3 }, function () {
     $('msg').textContent = 'Saved.';
   });
 });
