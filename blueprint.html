@@ -50,6 +50,7 @@ dd.goal{border-left:4px solid #F26A1B;padding-left:10px}
 </nav>
 <main>
   <h1>Blueprint</h1>
+  <p id="msg" role="status" style="position:sticky;top:0;z-index:10;background:#000"></p>
   <div id="view-editor">
   <p>Use made-up patients until your department approves real data.</p>
 
@@ -60,8 +61,11 @@ dd.goal{border-left:4px solid #F26A1B;padding-left:10px}
 
   <label for="names">Patient and family names to remove (not sent to the AI)</label>
   <input id="names" autocomplete="off">
+  <label for="files">Upload discharge summary (PDF or photos, in page order)</label>
+  <input id="files" type="file" accept="application/pdf,image/*" multiple>
+  <p class="dim">The summary text appears below. Files up to 4 MB.</p>
   <label for="src">Discharge summary text</label>
-  <textarea id="src" rows="10" maxlength="10000"></textarea>
+  <textarea id="src" rows="10"></textarea>
   <button id="scrubBtn" type="button">Remove identifiers</button>
 
   <section id="review" hidden>
@@ -71,7 +75,6 @@ dd.goal{border-left:4px solid #F26A1B;padding-left:10px}
     <button id="goBtn" type="button">Build patient snapshot</button>
   </section>
 
-  <p id="msg" role="status"></p>
 
   <section id="result" hidden>
     <div id="snapshot"></div>
@@ -135,6 +138,54 @@ function run(btn, action, payload, done) {
     else $('msg').textContent = e.message;
   }).then(function () { btn.disabled = false; });
 }
+
+function encode(blob) {
+  return new Promise(function (resolve, reject) {
+    var reader = new FileReader();
+    reader.onload = function () { resolve(String(reader.result).split(',')[1]); };
+    reader.onerror = function () { reject(new Error('Could not open the file.')); };
+    reader.readAsDataURL(blob);
+  });
+}
+/* Photos are shrunk to 2000 px JPEG so uploads stay small. PDFs go as they are. */
+function prepare(file) {
+  if (file.type === 'application/pdf') {
+    if (file.size > 4 * 1024 * 1024) return Promise.reject(new Error(file.name + ' is over 4 MB.'));
+    return encode(file).then(function (data) { return { mime: file.type, data: data }; });
+  }
+  return createImageBitmap(file).then(function (img) {
+    var scale = Math.min(1, 2000 / Math.max(img.width, img.height));
+    var canvas = document.createElement('canvas');
+    canvas.width = Math.round(img.width * scale);
+    canvas.height = Math.round(img.height * scale);
+    var ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    return { mime: 'image/jpeg', data: canvas.toDataURL('image/jpeg', 0.85).split(',')[1] };
+  }, function () { throw new Error(file.name + ' cannot be opened here. Use JPG, PNG or PDF.'); });
+}
+$('files').addEventListener('change', function () {
+  var input = this, list = Array.prototype.slice.call(input.files), texts = [];
+  if (!list.length) return;
+  if ($('src').value.trim() && !confirm('Replace the current summary text?')) { input.value = ''; return; }
+  input.disabled = $('scrubBtn').disabled = true;
+  $('review').hidden = true;
+  list.reduce(function (chain, file, i) {
+    return chain.then(function () {
+      $('msg').textContent = 'Reading file ' + (i + 1) + ' of ' + list.length + '…';
+      return prepare(file).then(function (payload) { return SRRCAuth.call('blueprint', 'ocr', payload); })
+        .then(function (j) { texts.push(j.text); });
+    });
+  }, Promise.resolve()).then(function () {
+    $('src').value = texts.join('\n\n');
+    $('msg').textContent = $('src').value.length > 10000
+      ? 'Text is over 10,000 characters. Trim it before continuing.' : 'Check the extracted text against the original.';
+  }).catch(function (e) {
+    if (e.code === 'AUTH') SRRCAuth.redirectToLogin();
+    else $('msg').textContent = e.message;
+  }).then(function () { input.disabled = $('scrubBtn').disabled = false; input.value = ''; });
+});
 
 $('scrubBtn').addEventListener('click', function () {
   run(this, 'scrub', { text: $('src').value, names: $('names').value }, function (j) {
