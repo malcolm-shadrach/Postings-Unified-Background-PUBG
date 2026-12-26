@@ -29,8 +29,12 @@ a{color:var(--amber)}
 .topbar>div{text-align:center;min-width:0}
 h1,h2,h3{font-family:'Science Gothic','Inter',sans-serif}
 .topbar h1{margin:0;font:600 21px/1.15 'Science Gothic','Inter',sans-serif;letter-spacing:-.02em;text-transform:uppercase}
-.topbar .sub{margin:2px 0 0;font:600 .85rem/1.3 'Archivo',sans-serif;color:var(--dim)}
 main{max-width:700px;margin:0 auto;padding:22px 16px calc(112px + env(safe-area-inset-bottom,0px))}
+.viewer .topbar{position:relative;grid-template-columns:minmax(0,1fr);padding:calc(18px + env(safe-area-inset-top,0px)) 16px 16px;background:var(--ink-800)}
+.viewer .topbar>span{display:none}
+.viewer main{max-width:760px;padding:20px 18px calc(112px + env(safe-area-inset-bottom,0px))}
+.viewer [id]{scroll-margin-top:16px}
+.viewer #listView{margin-top:0}
 h2{font-size:21px;line-height:1.2;margin:24px 0 8px;font-weight:600}
 h3{font-size:18px;line-height:1.25;margin:20px 0 8px}
 [id]{scroll-margin-top:86px}
@@ -102,31 +106,35 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
 .admin-form textarea{min-height:100px}
 .admin-form .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .admin-help{margin:0;color:var(--dim);font-size:13px}
+.search-panel{position:fixed;left:50%;bottom:calc(82px + env(safe-area-inset-bottom,0px));z-index:26;width:min(700px,calc(100vw - 32px));padding:14px;background:var(--ink-700);border:1.5px solid var(--ink-500);border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.4);transform:translateX(-50%)}
+.search-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.search-panel-head label{margin:0 0 8px}
+.search-close{width:38px;height:38px;min-height:38px;padding:0;border-radius:50%;font-size:20px}
+.search-panel input{margin-top:4px}
 .floating-actions{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:25;display:flex;align-items:center;gap:6px;padding:8px;background:var(--ink-700);border:1.5px solid var(--ink-500);border-radius:999px;box-shadow:0 6px 24px rgba(0,0,0,.35);transform:translateX(-50%)}
 .float-btn{width:46px;height:46px;display:grid;place-items:center;flex:none;padding:0;background:transparent;border:0;border-radius:50%;cursor:pointer;color:var(--dim);text-decoration:none;transition:transform .16s ease,background .16s ease,color .16s ease}
 .float-btn:hover{color:var(--amber)}
 .float-btn:active,.float-btn[aria-current="page"]{background:var(--amber);color:#000}
 .float-btn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-@media(max-width:680px){body{font-size:16px}main{padding-top:18px;padding-right:16px;padding-left:16px}input,textarea,select{font-size:16px}}
+@media(max-width:680px){body{font-size:16px}main{padding-top:18px;padding-right:16px;padding-left:16px}.viewer main{padding-top:18px;padding-right:16px;padding-left:16px}input,textarea,select{font-size:16px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
-<body>
+<body class="viewer">
 <header class="topbar">
   <button class="icon-btn admin-only" id="menuBtn" type="button" aria-label="Open menu" aria-controls="drawer" aria-expanded="false" hidden>
     <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="17" x2="20" y2="17"></line></svg>
   </button>
   <div>
     <h1>BLUEPRINT</h1>
-    <p class="sub">Saved plans</p>
   </div>
   <span aria-hidden="true"></span>
 </header>
 <div id="scrim" hidden></div>
 <nav id="drawer" class="admin-only" aria-label="Blueprint menu" hidden>
   <div class="brand">BLUEPRINT</div>
-  <button class="nav-item admin-only" id="editorNav" type="button" data-view="editor" hidden>New or review</button>
-  <button class="nav-item" type="button" data-view="plans">Saved plans</button>
+  <button class="nav-item admin-only" id="editorNav" type="button" data-view="editor" hidden>New Record</button>
+  <button class="nav-item" type="button" data-view="plans">Plans</button>
   <div class="nav-sep"></div>
   <button class="nav-item admin-only" id="casesBtn" type="button" aria-expanded="false" aria-controls="cases" hidden>Review</button>
   <div id="cases" aria-label="Cases for review"></div>
@@ -138,6 +146,7 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
 <main>
   <p id="msg" role="status" aria-live="polite"></p>
   <div id="view-editor" hidden>
+  <h2>New Record</h2>
   <label for="names">Remove Identifiers</label>
   <input id="names" autocomplete="off">
   <label for="files">Upload</label>
@@ -179,24 +188,32 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
   </section>
   </div>
   <div id="view-plans">
-  <h2>Saved plans</h2>
   <p id="pmsg" role="status">Loading…</p>
   <section id="listView" hidden>
-    <input id="search" type="search" placeholder="Search case code or diagnosis" aria-label="Search cases">
     <div id="list"></div>
   </section>
   <section id="detail" hidden></section>
   </div>
 </main>
-<div class="floating-actions admin-only" id="floatingActions" aria-label="Blueprint controls" hidden>
-  <a class="float-btn" href="index.html" aria-label="Home" title="Home">
+<div class="search-panel" id="searchPanel" role="search" hidden>
+  <div class="search-panel-head">
+    <label for="search">Search plans</label>
+    <button class="search-close" id="searchClose" type="button" aria-label="Close search">×</button>
+  </div>
+  <input id="search" type="search" placeholder="Case code or diagnosis" aria-label="Search saved plans">
+</div>
+<div class="floating-actions" id="floatingActions" aria-label="Blueprint controls">
+  <a class="float-btn admin-only" href="index.html" aria-label="Home" title="Home" hidden>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9v12h14V9M9 21v-7h6v7"></path></svg>
   </a>
-  <button class="float-btn" type="button" data-view="editor" aria-label="New or review" title="New or review">
+  <button class="float-btn admin-only" id="newRecordFloat" type="button" data-view="editor" aria-label="New Record" title="New Record" hidden>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
   </button>
-  <button class="float-btn" type="button" data-view="plans" aria-label="Saved plans" title="Saved plans">
+  <button class="float-btn admin-only" type="button" data-view="plans" aria-label="Plans" title="Plans" hidden>
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"></rect><path d="M9 8h6M9 12h6M9 16h4"></path></svg>
+  </button>
+  <button class="float-btn" id="searchToggle" type="button" aria-label="Search plans" title="Search plans" aria-controls="searchPanel" aria-expanded="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
   </button>
 </div>
 <dialog class="admin-only" id="adminDialog" aria-labelledby="adminTitle" hidden>
@@ -429,6 +446,37 @@ function render() {
   $('result').hidden = false;
 }
 
+function resetNewRecord() {
+  if (!isAdmin) return false;
+  if ($('files').disabled || $('msg').textContent === 'Working…') {
+    notice('Please wait for the current operation to finish.');
+    return false;
+  }
+  var hasData = !!analysis || !!$('plan').firstChild ||
+    ['names', 'src', 'clean', 'previous', 'progress', 'code'].some(function (id) { return !!$(id).value; });
+  if (hasData && !confirm('Start a new record? The current editor data will be cleared.')) return false;
+  analysis = null;
+  review3 = '';
+  pendingId = null;
+  ['names', 'src', 'clean', 'previous', 'progress', 'code'].forEach(function (id) { $(id).value = ''; });
+  $('files').value = '';
+  $('patient').textContent = '';
+  ['checked', 'checked2', 'checked3'].forEach(function (id) { $(id).checked = false; });
+  $('review').hidden = true;
+  $('review3Box').hidden = true;
+  $('result').hidden = true;
+  ['snapshot', 'questions', 'plan'].forEach(function (id) { $(id).textContent = ''; });
+  $('saveBtn').textContent = saveLabel();
+  notice('');
+  return true;
+}
+window.blueprintNewRecord = resetNewRecord;
+window.blueprintSetAdmin = function (value) {
+  isAdmin = !!value;
+  $('queueBtn').hidden = !isAdmin;
+  if ($('plan').firstChild) $('saveBtn').textContent = saveLabel();
+};
+
 $('saveBtn').addEventListener('click', function () {
   run(this, 'save', { caseCode: $('code').value, analysis: analysis, answers: answers(), plan: planText(), review3: review3, pendingId: pendingId }, function (j) {
     if (j.status === 'Approved') { pendingId = null; $('queue').textContent = ''; }
@@ -437,9 +485,7 @@ $('saveBtn').addEventListener('click', function () {
   });
 });
 SRRCAuth.verify().then(function (u) {
-  isAdmin = !!u.admin;
-  $('queueBtn').hidden = !isAdmin;
-  if ($('plan').firstChild) $('saveBtn').textContent = saveLabel();
+  window.blueprintSetAdmin(!!u.admin);
   if (linked && isAdmin) openCase($('casesBtn'), linked[1]);
 }).catch(function (e) { if (e.code === 'AUTH') SRRCAuth.redirectToLogin(); });
 $('queueBtn').addEventListener('click', function () {
@@ -514,6 +560,11 @@ function parse(text) {
 
 function renderList() {
   var q = $('search').value.trim().toLowerCase(), box = $('list');
+  var wasInDetail = !$('detail').hidden;
+  if (wasInDetail) {
+    $('detail').hidden = true;
+    $('listView').hidden = false;
+  }
   box.textContent = '';
   cases.filter(function (c) { return (c.code + ' ' + c.versions[0].diagnosis).toLowerCase().indexOf(q) >= 0; })
     .sort(function (a, b) { return String(a.versions[0].review1).localeCompare(String(b.versions[0].review1)); })
@@ -558,6 +609,7 @@ function renderList() {
       });
     });
   if (!box.firstChild) add(box, 'p', cases.length ? 'No cases match.' : 'No approved plans yet.', 'dim');
+  if (wasInDetail) scrollToUpdated($('listView'));
 }
 
 function showAdminDialog(title) {
@@ -775,7 +827,6 @@ function open(c, index) {
     scrollToUpdated($('listView'));
   });
   add(box, 'h2', c.code);
-  add(box, 'p', v.diagnosis);
   if (isAdmin && index === 0) {
     var manage = add(box, 'button', 'Manage current plan', 'primary');
     manage.type = 'button';
@@ -789,13 +840,30 @@ function open(c, index) {
   pick.value = index;
   pick.addEventListener('change', function () { open(c, Number(pick.value)); });
   add(box, 'p', '1-month review ' + date(v.review1) + ' · 3-month review ' + date(v.review3), 'dim');
+  var analysis = v.analysis || { diagnosis: v.diagnosis };
+  var clinical = add(box, 'details');
+  clinical.open = true;
+  add(clinical, 'summary', 'Clinical snapshot');
+  add(clinical, 'h3', 'Diagnosis');
+  add(clinical, 'p', analysis.diagnosis || v.diagnosis);
+  [['history', 'History'], ['precautions', 'Precautions'], ['strengths', 'Strengths'],
+   ['deficits', 'Deficits'], ['tools', 'Suggested measures']].forEach(function (field) {
+    add(clinical, 'h3', field[1]);
+    var values = Array.isArray(analysis[field[0]]) ? analysis[field[0]] : [];
+    if (!values.length) {
+      add(clinical, 'p', 'None recorded', 'dim');
+      return;
+    }
+    var list = add(clinical, 'ul');
+    values.forEach(function (value) { add(list, 'li', value); });
+  });
+  clinical.addEventListener('toggle', function () { if (clinical.open) scrollToUpdated(clinical); });
   function group(title, lines) {
     var d = add(box, 'details');
     add(d, 'summary', title);
     lines.forEach(function (t) { add(d, 'p', t); });
     d.addEventListener('toggle', function () { if (d.open) scrollToUpdated(d); });
   }
-  if (v.precautions.length) group('Precautions', v.precautions);
   if (plan.notes.length) group('Inferences', plan.notes);
   plan.goals.forEach(function (g, i) {
     var d = add(box, 'details');
@@ -819,6 +887,14 @@ function open(c, index) {
 }
 
 $('search').addEventListener('input', renderList);
+function setSearchOpen(open) {
+  $('searchPanel').hidden = !open;
+  $('searchToggle').setAttribute('aria-expanded', String(open));
+  if (open) {
+    if (!$('detail').hidden) renderList();
+    window.requestAnimationFrame(function () { $('search').focus(); });
+  }
+}
 function load() {
   $('pmsg').textContent = 'Loading…';
   $('detail').hidden = true;
@@ -850,6 +926,8 @@ function showView(name) {
     else btn.removeAttribute('aria-current');
   });
   menu(false);
+  $('searchToggle').hidden = name !== 'plans';
+  if (name !== 'plans') setSearchOpen(false);
   scrollToUpdated($('view-' + name));
   if (name === 'plans') load();
 }
@@ -861,6 +939,8 @@ $('adminDialog').addEventListener('click', function (event) {
 });
 SRRCAuth.verify().then(function (u) {
   isAdmin = !!u.admin;
+  document.body.classList.toggle('viewer', !isAdmin);
+  if (window.blueprintSetAdmin) window.blueprintSetAdmin(isAdmin);
   document.querySelectorAll('.admin-only').forEach(function (element) {
     element.hidden = !isAdmin;
   });
@@ -870,16 +950,22 @@ SRRCAuth.verify().then(function (u) {
   if (e.code === 'AUTH') SRRCAuth.redirectToLogin();
 });
 showView('plans');
+$('searchToggle').addEventListener('click', function () { setSearchOpen($('searchPanel').hidden); });
+$('searchClose').addEventListener('click', function () { setSearchOpen(false); });
 $('menuBtn').addEventListener('click', function () { menu(!$('drawer').classList.contains('open')); });
 $('scrim').addEventListener('click', function () { menu(false); });
 document.addEventListener('keydown', function (e) {
   if (e.key === 'Escape') {
     menu(false);
     closeAdminDialog();
+    setSearchOpen(false);
   }
 });
 document.querySelectorAll('[data-view]').forEach(function (btn) {
-  btn.addEventListener('click', function () { showView(btn.dataset.view); });
+  btn.addEventListener('click', function () {
+    if (btn.dataset.view === 'editor' && (!window.blueprintNewRecord || !window.blueprintNewRecord())) return;
+    showView(btn.dataset.view);
+  });
 });
 })();
 </script>
