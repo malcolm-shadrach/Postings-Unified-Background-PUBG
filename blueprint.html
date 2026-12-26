@@ -52,7 +52,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 #msg{position:fixed;left:50%;bottom:calc(82px + env(safe-area-inset-bottom,0px));z-index:60;width:min(700px,calc(100vw - 32px));max-height:30vh;overflow:auto;margin:0;padding:12px 16px;border-left:5px solid var(--amber);background:var(--ink-800);border-radius:8px;color:var(--paper);font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.35);opacity:0;visibility:hidden;pointer-events:none;transform:translate(-50%,20px);transition:opacity .2s,transform .2s,visibility .2s}
 #msg:not(:empty){opacity:1;visibility:visible;transform:translate(-50%,0)}
 #pmsg{margin:0 0 10px;color:var(--dim);font:400 12px 'IBM Plex Mono',monospace}
-#cases{display:grid;gap:6px;margin:0 0 10px}
+#cases{display:grid;gap:6px;margin:0}
 #cases:empty{display:none}
 #cases button{min-height:40px;margin:0;padding:8px 12px;text-align:left;font-size:14px}
 #review,#result,#listView,#detail{margin-top:18px}
@@ -99,13 +99,13 @@ dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 dd.goal{border-left:4px solid var(--amber);padding-left:10px}
 #scrim{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .2s}
 #scrim:not([hidden]){opacity:1;pointer-events:auto}
-#drawer{position:fixed;top:0;bottom:0;left:0;z-index:40;width:min(82vw,290px);display:flex;flex-direction:column;gap:6px;overflow-y:auto;padding:calc(16px + env(safe-area-inset-top,0px)) 14px calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink-800);border-right:1px solid var(--ink-600);transform:translateX(-102%);visibility:hidden;transition:transform .22s ease,visibility .22s}
+#drawer{position:fixed;top:0;bottom:0;left:0;z-index:40;width:min(82vw,290px);display:flex;flex-direction:column;gap:4px;overflow-y:auto;padding:calc(16px + env(safe-area-inset-top,0px)) 14px calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink-800);border-right:1px solid var(--ink-600);transform:translateX(-102%);visibility:hidden;transition:transform .22s ease,visibility .22s}
 #drawer.open{transform:translateX(0);visibility:visible}
-.brand{font:500 10.5px 'IBM Plex Mono',monospace;letter-spacing:.13em;text-transform:uppercase;color:var(--amber);margin:4px 8px 16px}
+.brand{font:500 10.5px 'IBM Plex Mono',monospace;letter-spacing:.13em;text-transform:uppercase;color:var(--amber);margin:4px 8px 8px}
 .nav-item{display:flex;align-items:center;gap:12px;width:100%;margin:0;padding:13px 12px;text-align:left;text-decoration:none;color:var(--paper);background:transparent;border:1px solid transparent;border-radius:10px;font-size:15px;font-weight:500}
 .nav-item:hover{background:var(--ink-700)}
 .nav-item[aria-current="page"]{color:var(--amber);background:rgba(242,106,27,.14);border-color:var(--amber)}
-.nav-sep{height:1px;background:var(--ink-600);margin:12px 4px}
+.nav-sep{height:1px;background:var(--ink-600);margin:8px 4px}
 dialog{width:min(620px,calc(100vw - 24px));max-height:calc(100vh - 32px);padding:0;color:var(--paper);background:var(--ink-700);border:1.5px solid var(--ink-500);border-radius:12px;opacity:0;transform:translateY(14px) scale(.985);transition:opacity .2s,transform .2s,display .2s allow-discrete,overlay .2s allow-discrete}
 dialog[open]{opacity:1;transform:translateY(0) scale(1)}
 dialog::backdrop{background:rgba(0,0,0,.65)}
@@ -117,6 +117,8 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
 .dlg-close{flex:none;width:40px;height:40px;padding:0;border-radius:50%;font-size:22px;line-height:1}
 .admin-options,.admin-form-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .admin-options button{flex:1 1 140px}
+.admin-options-list{display:grid;grid-template-columns:minmax(0,1fr)}
+.admin-options-list button{width:100%;text-align:left}
 .admin-form-actions{justify-content:flex-end}
 .admin-form-actions button{min-width:110px}
 .admin-form{display:grid;gap:10px}
@@ -124,7 +126,7 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
 .admin-form textarea{min-height:100px}
 .admin-form .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .admin-help{margin:0;color:var(--dim);font-size:13px}
-.search-panel{position:fixed;left:50%;bottom:calc(82px + env(safe-area-inset-bottom,0px));z-index:26;width:min(700px,calc(100vw - 32px));padding:14px;background:var(--ink-700);border:1.5px solid var(--ink-500);border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.4);transform:translateX(-50%)}
+.search-panel,.history-panel{position:fixed;left:50%;bottom:calc(82px + env(safe-area-inset-bottom,0px));z-index:26;width:min(700px,calc(100vw - 32px));padding:14px;background:var(--ink-700);border:1.5px solid var(--ink-500);border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.4);transform:translateX(-50%)}
 .search-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .search-panel-head label{margin:0 0 8px}
 .search-close{width:38px;height:38px;min-height:38px;padding:0;border-radius:50%;font-size:20px}
@@ -135,6 +137,7 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
 .float-btn:active,.float-btn[aria-current="page"]{background:var(--amber);color:#000}
 .float-btn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:680px){body{font-size:16px}main{padding-top:18px;padding-right:16px;padding-left:16px}.viewer main{padding-top:18px;padding-right:16px;padding-left:16px}input,textarea,select{font-size:16px}}
+@media(max-width:380px){.floating-actions{gap:3px;padding:6px}.float-btn{width:40px;height:40px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -151,7 +154,7 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
 <div id="scrim" hidden></div>
 <nav id="drawer" class="admin-only" aria-label="Blueprint menu" hidden>
   <div class="brand">BLUEPRINT</div>
-  <button class="nav-item admin-only" id="editorNav" type="button" data-view="editor" hidden>New Record</button>
+  <button class="nav-item admin-only" id="editorNav" type="button" data-view="editor" hidden>New</button>
   <button class="nav-item" type="button" data-view="plans">Plans</button>
   <div class="nav-sep"></div>
   <button class="nav-item admin-only" id="casesBtn" type="button" aria-expanded="false" aria-controls="cases" hidden>Review</button>
@@ -219,6 +222,13 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
   </div>
   <input id="search" type="search" placeholder="Case code or diagnosis" aria-label="Search saved plans">
 </div>
+<div class="history-panel" id="historyPanel" role="group" aria-label="Plan history" hidden>
+  <div class="search-panel-head">
+    <label for="historySelect">Plan history</label>
+    <button class="search-close" id="historyClose" type="button" aria-label="Close plan history">×</button>
+  </div>
+  <select id="historySelect" aria-label="Select a previous plan"></select>
+</div>
 <div class="floating-actions" id="floatingActions" aria-label="Blueprint controls">
   <button class="float-btn" id="backToPlans" type="button" aria-label="All cases" title="All cases" hidden>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg>
@@ -231,6 +241,9 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
   </button>
   <button class="float-btn admin-only" type="button" data-view="plans" aria-label="Plans" title="Plans" hidden>
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"></rect><path d="M9 8h6M9 12h6M9 16h4"></path></svg>
+  </button>
+  <button class="float-btn" id="historyToggle" type="button" aria-label="Plan history" title="History" aria-controls="historyPanel" aria-expanded="false" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"></path><path d="M3 3v5h5M12 7v5l3 2"></path></svg>
   </button>
   <button class="float-btn" id="searchToggle" type="button" aria-label="Search plans" title="Search plans" aria-controls="searchPanel" aria-expanded="false">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
@@ -672,7 +685,7 @@ window.blueprintOpen = function (code) { if (isAdmin) openCase($('casesBtn'), co
 (function () {
 'use strict';
 if (!SRRCAuth.requireAuth()) return;
-var cases = [], today = '';
+var cases = [], today = '', currentCase = null;
 var isAdmin = false;
 var preparedFile = null;
 var LABEL = /^\s*(?:[-*•]\s*)?(Decision|Area|Finding|Measure|Baseline|[13]\s*-?\s*month goal|Intervention|Dosage|Precautions|Equipment)\s*:\s*(.*)$/i;
@@ -731,6 +744,8 @@ function renderList() {
     $('detail').hidden = true;
     $('listView').hidden = false;
     $('backToPlans').hidden = true;
+    $('historyToggle').hidden = true;
+    $('historyPanel').hidden = true;
   }
   box.textContent = '';
   cases.filter(function (c) { return (c.code + ' ' + c.versions[0].diagnosis).toLowerCase().indexOf(q) >= 0; })
@@ -792,11 +807,11 @@ function openAdminActions(c) {
   if (!isAdmin) return;
   preparedFile = null;
   showAdminDialog('Manage ' + c.code);
-  var actions = add($('adminBody'), 'div', '', 'admin-options');
+  var actions = add($('adminBody'), 'div', '', 'admin-options admin-options-list');
   actionButton(actions, 'Rename', function () { showRenameForm(c); });
   actionButton(actions, 'Edit', function () { showEditForm(c); });
   actionButton(actions, 'Delete', function () { deleteCase(c); });
-  actionButton(actions, 'Share as document', function () { showExportFormats(c); });
+  actionButton(actions, 'Share', function () { showExportFormats(c); });
 }
 function showRenameForm(c) {
   showAdminDialog('Rename ' + c.code);
@@ -976,6 +991,16 @@ function closeAdminDialog() {
 
 function open(c, index) {
   var v = c.versions[index], box = $('detail'), plan = parse(v.plan);
+  currentCase = c;
+  $('historyPanel').hidden = true;
+  $('historyToggle').setAttribute('aria-expanded', 'false');
+  $('historyToggle').hidden = c.versions.length < 2;
+  var historySelect = $('historySelect');
+  historySelect.textContent = '';
+  c.versions.forEach(function (x, i) {
+    add(historySelect, 'option', date(x.saved) + ' · ' + x.therapist + (i ? '' : ' (current)')).value = i;
+  });
+  historySelect.value = index;
   box.textContent = '';
   box.className = 'detail-view';
   $('listView').hidden = true;
@@ -987,14 +1012,6 @@ function open(c, index) {
     review.type = 'button';
     review.addEventListener('click', function () { showView('editor'); window.blueprintOpen(c.code); });
   }
-  var pick = add(box, 'select');
-  pick.setAttribute('aria-label', 'Plan version');
-  c.versions.forEach(function (x, i) {
-    add(pick, 'option', date(x.saved) + ' · ' + x.therapist + (i ? '' : ' (current)')).value = i;
-  });
-  pick.value = index;
-  pick.addEventListener('change', function () { open(c, Number(pick.value)); });
-  add(box, 'p', '1-month review ' + date(v.review1) + ' · 3-month review ' + date(v.review3), 'dim');
   var analysis = v.analysis || { diagnosis: v.diagnosis };
   var clinical = add(box, 'details');
   clinical.open = false;
@@ -1042,6 +1059,7 @@ function open(c, index) {
         add(dl, 'dd', g[k], /goal$/.test(k) ? 'goal' : '');
       });
   });
+  add(box, 'p', '1-month review ' + date(v.review1) + ' · 3-month review ' + date(v.review3), 'dim');
   scrollToUpdated(box);
 }
 
@@ -1050,6 +1068,8 @@ function setSearchOpen(open) {
   $('searchPanel').hidden = !open;
   $('searchToggle').setAttribute('aria-expanded', String(open));
   if (open) {
+    $('historyPanel').hidden = true;
+    $('historyToggle').setAttribute('aria-expanded', 'false');
     if (!$('detail').hidden) renderList();
     window.requestAnimationFrame(function () { $('search').focus(); });
   }
@@ -1059,6 +1079,8 @@ function load() {
   $('detail').hidden = true;
   $('listView').hidden = true;
   $('backToPlans').hidden = true;
+  $('historyToggle').hidden = true;
+  $('historyPanel').hidden = true;
   SRRCAuth.call('blueprint', 'plans').then(function (j) {
     cases = j.cases;
     today = j.today;
@@ -1087,7 +1109,11 @@ function showView(name) {
   });
   menu(false);
   $('searchToggle').hidden = name !== 'plans';
-  if (name !== 'plans') $('backToPlans').hidden = true;
+  if (name !== 'plans') {
+    $('backToPlans').hidden = true;
+    $('historyToggle').hidden = true;
+    $('historyPanel').hidden = true;
+  }
   if (name !== 'plans') setSearchOpen(false);
   scrollToUpdated($('view-' + name));
   if (name === 'plans') load();
@@ -1113,10 +1139,26 @@ SRRCAuth.verify().then(function (u) {
 showView('plans');
 $('searchToggle').addEventListener('click', function () { setSearchOpen($('searchPanel').hidden); });
 $('searchClose').addEventListener('click', function () { setSearchOpen(false); });
+$('historyToggle').addEventListener('click', function () {
+  var open = $('historyPanel').hidden;
+  $('searchPanel').hidden = true;
+  $('searchToggle').setAttribute('aria-expanded', 'false');
+  $('historyPanel').hidden = !open;
+  this.setAttribute('aria-expanded', String(open));
+});
+$('historyClose').addEventListener('click', function () {
+  $('historyPanel').hidden = true;
+  $('historyToggle').setAttribute('aria-expanded', 'false');
+});
+$('historySelect').addEventListener('change', function () {
+  if (currentCase) open(currentCase, Number(this.value));
+});
 $('backToPlans').addEventListener('click', function () {
   $('detail').hidden = true;
   $('listView').hidden = false;
   this.hidden = true;
+  $('historyToggle').hidden = true;
+  $('historyPanel').hidden = true;
   scrollToUpdated($('listView'));
 });
 $('menuBtn').addEventListener('click', function () { menu(!$('drawer').classList.contains('open')); });
@@ -1126,6 +1168,8 @@ document.addEventListener('keydown', function (e) {
     menu(false);
     closeAdminDialog();
     setSearchOpen(false);
+    $('historyPanel').hidden = true;
+    $('historyToggle').setAttribute('aria-expanded', 'false');
   }
 });
 document.querySelectorAll('[data-view]').forEach(function (btn) {
