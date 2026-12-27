@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<script src="theme.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PUBG</title>
 <link rel="icon" type="image/png" sizes="192x192" href="favicon.png?v=20261225">
@@ -18,8 +19,8 @@
     --ink-600:#2A2A2A;
     --paper:#FFFFFF;
     --paper-dim:#8C8C8C;
-    --amber:#F2600C;
-    --amber-dim:#C94E09;
+    --amber:var(--t-accent,#F2600C);
+    --amber-dim:var(--t-accent,#C94E09);
     --mint:#FFFFFF;
     --radius:14px;
     --logo-width:285px;
@@ -191,15 +192,15 @@
     width:112px;
     height:112px;
     border-radius:50%;
-    background:rgba(242,96,12,0.1);
-    border:1px solid rgba(242,96,12,0.2);
+    background:rgba(var(--t-rgb,242,96,12),0.1);
+    border:1px solid rgba(var(--t-rgb,242,96,12),0.2);
     display:flex;
     align-items:center;
     justify-content:center;
   }
   .link-card .icon svg{ width:68px; height:68px; stroke:var(--amber); }
   .link-card.is-active:hover .icon,
-  .link-card.is-active:focus-visible .icon{ background:rgba(242,96,12,0.2); }
+  .link-card.is-active:focus-visible .icon{ background:rgba(var(--t-rgb,242,96,12),0.2); }
 
   .link-title{
     font-family:'Science Gothic','Inter',sans-serif;
@@ -243,7 +244,7 @@
     height:38px;
     border-radius:50%;
     border:1px solid var(--ink-600);
-    background:rgba(10,10,10,0.6);
+    background:rgba(var(--t-bar,10,10,10),0.6);
     color:var(--paper);
     display:flex;
     align-items:center;
@@ -413,13 +414,13 @@
     --gate-angle:0deg;
     width:min(92vw, 340px);
     background:var(--ink-700);
-    border:2px solid rgba(242,96,12,0.3);
+    border:2px solid rgba(var(--t-rgb,242,96,12),0.3);
     border-radius:var(--radius);
     padding:26px 22px;
     box-shadow:0 20px 40px -20px rgba(0,0,0,0.8);
     background:
       linear-gradient(var(--ink-700),var(--ink-700)) padding-box,
-      conic-gradient(from var(--gate-angle),transparent 0deg 315deg,rgba(242,96,12,0.45) 330deg,var(--amber) 345deg 360deg) border-box;
+      conic-gradient(from var(--gate-angle),transparent 0deg 315deg,rgba(var(--t-rgb,242,96,12),0.45) 330deg,var(--amber) 345deg 360deg) border-box;
     animation:gate-outline 3s linear infinite;
   }
   @keyframes gate-outline{ to{ --gate-angle:360deg; } }
@@ -446,10 +447,10 @@
   .gate-card button{
     width:100%; min-height:54px; display:flex; align-items:center; justify-content:center;
     padding:12px; cursor:pointer; color:var(--amber);
-    background:rgba(242,96,12,0.08); border:1px solid var(--amber); border-radius:8px;
+    background:rgba(var(--t-rgb,242,96,12),0.08); border:1px solid var(--amber); border-radius:8px;
     transition:background 0.18s ease, transform 0.18s ease;
   }
-  .gate-card button:hover:not(:disabled){ background:rgba(242,96,12,0.16); }
+  .gate-card button:hover:not(:disabled){ background:rgba(var(--t-rgb,242,96,12),0.16); }
   .gate-card button:active:not(:disabled){ transform:scale(0.98); }
   .gate-card button:focus-visible{ outline:2px solid var(--amber); outline-offset:3px; }
   .gate-card button svg{ width:26px; height:26px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
@@ -474,7 +475,7 @@
     max-width:calc(100vw - 32px); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
     color:inherit; text-align:center; font-family:'Science Gothic','Inter',sans-serif;
   }
-  #userchip:hover{ background:rgba(242,96,12,0.1); }
+  #userchip:hover{ background:rgba(var(--t-rgb,242,96,12),0.1); }
   #userchip:active{ transform:scale(0.98); }
   @media (min-height:560px){
     #userchip{
@@ -538,7 +539,7 @@
     font:inherit; letter-spacing:0.05em; text-transform:uppercase;
   }
   #confirmSignOut{ color:var(--amber); border-color:var(--amber); }
-  .signout-actions button:hover{ background:rgba(242,96,12,0.1); }
+  .signout-actions button:hover{ background:rgba(var(--t-rgb,242,96,12),0.1); }
   .signout-actions button:focus-visible{ outline:2px solid var(--amber); outline-offset:3px; }
 </style>
 </head>
@@ -867,8 +868,8 @@
         var fade = Math.sin(pu.t * Math.PI);
         ctx.beginPath();
         ctx.arc(x, y, 2.4, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(242,96,12,' + (0.85 * fade) + ')';
-        ctx.shadowColor = 'rgba(242,96,12,0.9)';
+        ctx.fillStyle = 'rgba(' + SRRCTheme.rgb() + ',' + (0.85 * fade) + ')';
+        ctx.shadowColor = 'rgba(' + SRRCTheme.rgb() + ',0.9)';
         ctx.shadowBlur = 8 * fade;
         ctx.fill();
         ctx.shadowBlur = 0;
@@ -930,6 +931,7 @@
       var locked = !user;
       body.classList.toggle('locked', locked);
       body.classList.toggle('authed', !locked);
+      SRRCTheme.apply();
       if (user) document.getElementById('chipName').textContent = user.name;
       // inert keeps keyboard and screen-reader focus off the cards while the gate is up
       ['main', 'footer'].forEach(function(sel){

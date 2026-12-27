@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<script src="theme.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Blueprint</title>
 <link rel="icon" type="image/png" sizes="192x192" href="favicon.png?v=20261225">
@@ -12,17 +13,17 @@
 <style>
 :root{
   --ink-900:#000; --ink-800:#0A0A0A; --ink-700:#161616; --ink-600:#2C2C2C; --ink-500:#4A4A4A;
-  --paper:#fff; --dim:#ABABAB; --amber:#F26A1B; --red:#FF7A7A;
+  --paper:#fff; --dim:#ABABAB; --amber:var(--t-accent,#F26A1B); --red:#FF7A7A;
   color-scheme:dark; box-sizing:border-box;
 }
 *,*::before,*::after{box-sizing:inherit}
 [hidden]{display:none!important}
 html,body{margin:0;min-height:100%;background:var(--ink-900);color:var(--paper);font:17px/1.5 'Archivo','Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
-body{min-height:100vh;background:radial-gradient(ellipse 900px 500px at 50% -5%,rgba(242,106,27,.14),transparent 60%),linear-gradient(180deg,var(--ink-800),var(--ink-900));background-attachment:fixed}
+body{min-height:100vh;background:radial-gradient(ellipse 900px 500px at 50% -5%,rgba(var(--t-rgb,242,106,27),.14),transparent 60%),linear-gradient(180deg,var(--ink-800),var(--ink-900));background-attachment:fixed}
 button,input,textarea,select{font:inherit}
 button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 a{color:var(--amber)}
-.topbar{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:42px minmax(0,1fr) 42px;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:rgba(10,10,10,.88);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--ink-600)}
+.topbar{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:42px minmax(0,1fr) 42px;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:rgba(var(--t-bar,10,10,10),.88);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--ink-600)}
 .icon-btn{width:42px;height:42px;display:grid;place-items:center;flex:none;background:var(--ink-700);border:1px solid var(--ink-600);border-radius:10px;cursor:pointer}
 .icon-btn:hover{border-color:var(--amber)}
 .icon-btn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -104,7 +105,7 @@ dd.goal{border-left:4px solid var(--amber);padding-left:10px}
 .brand{font:500 10.5px 'IBM Plex Mono',monospace;letter-spacing:.13em;text-transform:uppercase;color:var(--amber);margin:4px 8px 8px}
 .nav-item{display:flex;align-items:center;gap:12px;width:100%;margin:0;padding:13px 12px;text-align:left;text-decoration:none;color:var(--paper);background:transparent;border:1px solid transparent;border-radius:10px;font-size:15px;font-weight:500}
 .nav-item:hover{background:var(--ink-700)}
-.nav-item[aria-current="page"]{color:var(--amber);background:rgba(242,106,27,.14);border-color:var(--amber)}
+.nav-item[aria-current="page"]{color:var(--amber);background:rgba(var(--t-rgb,242,106,27),.14);border-color:var(--amber)}
 .nav-sep{height:1px;background:var(--ink-600);margin:8px 4px}
 dialog{width:min(620px,calc(100vw - 24px));max-height:calc(100vh - 32px);padding:0;color:var(--paper);background:var(--ink-700);border:1.5px solid var(--ink-500);border-radius:12px;opacity:0;transform:translateY(14px) scale(.985);transition:opacity .2s,transform .2s,display .2s allow-discrete,overlay .2s allow-discrete}
 dialog[open]{opacity:1;transform:translateY(0) scale(1)}

@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="theme.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sessions</title>
 <link rel="icon" type="image/png" sizes="192x192" href="favicon.png?v=20261225">
@@ -10,15 +11,15 @@
 <style>
 :root{
   --bg:#000; --surface:#161616; --ink:#fff; --muted:#ABABAB; --line:#2C2C2C; --line-strong:#4A4A4A;
-  --orange:#F26A1B; --orange-ink:#000; --chip-dark:#fff; --chip-dark-ink:#000; --danger:#FF8A80; --warn-bg:rgba(242,106,27,.1);
+  --orange:var(--t-accent,#F26A1B); --orange-ink:#000; --chip-dark:#fff; --chip-dark-ink:#000; --danger:#FF8A80; --warn-bg:rgba(var(--t-rgb,242,106,27),.1);
   --green:#22C55E; box-sizing:border-box; color-scheme:dark;
 }
 html{background:var(--bg);scroll-padding-top:env(safe-area-inset-top,0px)}
 *,*::before,*::after{box-sizing:inherit}
 [hidden]{display:none!important}
-body{margin:0;background:radial-gradient(ellipse 900px 500px at 50% -5%,rgba(242,106,27,.14),transparent 60%),linear-gradient(180deg,#0A0A0A,var(--bg));background-attachment:fixed;color:var(--ink);font:17px/1.5 "Archivo","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;min-height:100vh}
+body{margin:0;background:radial-gradient(ellipse 900px 500px at 50% -5%,rgba(var(--t-rgb,242,106,27),.14),transparent 60%),linear-gradient(180deg,#0A0A0A,var(--bg));background-attachment:fixed;color:var(--ink);font:17px/1.5 "Archivo","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;min-height:100vh}
 .wrap{max-width:880px;margin:0 auto;padding:0 20px}
-.top{position:sticky;top:0;z-index:20;background:rgba(10,10,10,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top{position:sticky;top:0;z-index:20;background:rgba(var(--t-bar,10,10,10),.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .head{position:relative;max-width:1100px;display:grid;grid-template-columns:42px minmax(0,1fr) 42px;gap:12px;align-items:center;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px}
 .head-title{grid-column:2;text-align:center;min-width:0}
 h1{font-size:21px;line-height:1.15;font-weight:600;letter-spacing:.01em;margin:0}
