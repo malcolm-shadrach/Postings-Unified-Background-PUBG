@@ -19,17 +19,31 @@ main{max-width:880px;margin:0 auto;padding:18px 16px calc(110px + env(safe-area-
 input,select{width:100%;min-height:46px;padding:9px 12px;font:inherit;color:#fff;background:var(--ink7);border:1.5px solid var(--ink5);border-radius:8px}
 :focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 .count{margin:12px 0}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.stat{min-height:46px;padding:8px 12px;text-align:left;color:#fff;background:var(--ink7);border:1.5px solid var(--ink5);border-radius:10px;cursor:pointer}
+.stat strong{display:block;font:700 16px Archivo,sans-serif}.stat span{display:block;font:400 11px 'IBM Plex Mono',monospace;color:var(--dim)}
+.stat.out{border-color:var(--amber)}.stat.out strong{color:var(--amber)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
-.card{display:flex;flex-direction:column;gap:6px;padding:14px;background:var(--ink7);border:1px solid var(--ink6);border-radius:14px;overflow-wrap:anywhere}
+.card{position:relative;display:flex;flex-direction:column;gap:6px;padding:14px;background:var(--ink7);border:1px solid var(--ink6);border-radius:14px;overflow-wrap:anywhere;cursor:pointer}
 .card.out{border-color:var(--amber)}
+.card-head{display:flex;align-items:center;gap:8px;padding-right:44px;min-height:34px}
+.card-head strong{font-size:15px;text-transform:uppercase;text-align:right}
+.qty-badge{position:absolute;top:10px;right:10px;min-width:34px;height:34px;padding:0 8px;display:grid;place-items:center;font:700 14px 'IBM Plex Mono',monospace;color:#fff;background:var(--ink6);border:1px solid var(--ink5);border-radius:999px}
+.qty-badge.borrowed{color:#000;background:var(--amber);border-color:var(--amber)}
 .icon{font-size:30px;line-height:1.2}.card strong{line-height:1.3}
 .acts{display:flex;gap:6px;margin-top:auto;padding-top:4px}
 .btn{flex:1;min-height:40px;padding:6px 12px;font:700 13px Archivo,sans-serif;color:#fff;background:transparent;border:1px solid var(--ink5);border-radius:8px;cursor:pointer}
 .btn.primary{color:#000;background:var(--amber);border-color:var(--amber)}
 .btn.danger{color:var(--red);border-color:var(--red)}
+.icon-btn{flex:0 0 40px;width:40px;padding:6px}.icon-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .btn:disabled{opacity:.4;cursor:not-allowed}
 h2.log{text-align:center;margin:28px 0 10px}
 .entry{padding:10px 0;border-bottom:1px solid var(--ink6)}
+.dialog-title{margin:0 0 10px;font-size:16px;text-transform:none}
+.dialog-item-name{margin:-6px 0 12px;color:var(--amber);font:700 15px Archivo,sans-serif;text-align:left}
+.item-description{margin:0 0 10px;color:var(--dim);font:400 12px 'IBM Plex Mono',monospace}
+.search-dialog{display:grid;gap:10px}.search-dialog input{width:100%}
+.fab[aria-pressed="true"]{background:var(--amber);color:#000}
 .bar{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:25;display:flex;gap:6px;padding:8px;background:var(--ink7);border:1.5px solid var(--ink5);border-radius:999px;box-shadow:0 6px 24px rgba(0,0,0,.35)}
 .fab{width:46px;height:46px;display:grid;place-items:center;background:transparent;border:0;border-radius:50%;color:var(--dim);cursor:pointer}
 .fab:hover{color:var(--amber)}.fab[aria-pressed="true"]{background:var(--amber);color:#000}
@@ -43,17 +57,19 @@ dialog form{display:grid;gap:10px}dialog label{display:grid;gap:4px}
 <body>
 <header class="top"><h1>Inventory</h1><p class="sub" id="sync" role="status">Loading…</p></header>
 <main>
-  <input type="search" id="search" placeholder="Search items" aria-label="Search items">
-  <p class="meta count" id="count"></p>
+  <div class="stats" aria-label="Inventory totals">
+    <button class="stat" id="totalBtn" type="button"><strong id="totalCount">0</strong><span>Total items</span></button>
+    <button class="stat out" id="outBtn" type="button"><strong id="outCount">0</strong><span>Items out</span></button>
+  </div>
   <button class="btn primary" id="addBtn" type="button" hidden style="width:100%;margin-bottom:10px">Add item</button>
   <div class="grid" id="grid"></div>
-  <h2 class="log">Today</h2>
-  <div id="log"></div>
 </main>
 <nav class="bar" aria-label="Inventory controls">
   <a class="fab" href="index.html" aria-label="Home" title="Home"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5M5 9v12h14V9M9 21v-7h6v7"/></svg></a>
+  <button class="fab" id="searchBtn" type="button" aria-label="Search items" title="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg></button>
   <button class="fab" id="filterBtn" type="button" aria-label="Filter by category" title="Filter" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 5h16l-6.5 7.5V19l-3 1v-7.5Z"/></svg></button>
   <button class="fab" id="refreshBtn" type="button" aria-label="Refresh" title="Refresh"><svg viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5M5.6 9a7 7 0 0 1 11.6-2.6L20 12M4 12l2.8 5.6A7 7 0 0 0 18.4 15"/></svg></button>
+  <button class="fab" id="logBtn" type="button" aria-label="View activity log" title="Log"><svg viewBox="0 0 24 24"><path d="M7 3h10v18H7zM10 7h4M10 11h4M10 15h4"/></svg></button>
   <button class="fab" id="editBtn" type="button" aria-label="Edit items" title="Edit" aria-pressed="false" hidden><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16ZM13.5 6.5l4 4"/></svg></button>
 </nav>
 <dialog id="dlg" aria-label="Inventory form"></dialog>
@@ -67,7 +83,7 @@ if (!SRRCAuth.requireAuth()) return;
 
 var CATEGORIES = ['Fine motor', 'Sensory', 'Cognitive', 'Gross motor', 'ADL', 'Assessment'];
 var data = { items: [], loans: [], today: [], user: {}, todayDate: '' };
-var filter = 'All', editing = false, loading = null, last = '';
+var filter = 'All', searchTerm = '', editing = false, loading = null, last = '';
 
 function $(id) { return document.getElementById(id); }
 function el(tag, cls, text) {
@@ -123,7 +139,7 @@ function render() {
   $('editBtn').setAttribute('aria-pressed', String(editing));
   $('addBtn').hidden = !editing;
   $('filterBtn').setAttribute('aria-pressed', String(filter !== 'All'));
-  var term = norm($('search').value), grid = $('grid');
+  var term = norm(searchTerm), grid = $('grid');
   grid.textContent = '';
   var shown = 0;
   data.items.forEach(function (it) {
@@ -135,9 +151,14 @@ function render() {
     if (term && norm(it.name).indexOf(term) < 0) return;
     shown++;
     var card = el('article', 'card' + (loans.length ? ' out' : ''));
-    card.appendChild(el('div', 'icon', it.icon));
-    card.appendChild(el('strong', '', it.name));
-    card.appendChild(el('div', 'meta', it.category + (it.description ? ' · ' + it.description : '')));
+    var head = el('div', 'card-head');
+    head.appendChild(el('div', 'icon', it.icon));
+    head.appendChild(el('strong', '', it.name));
+    card.appendChild(head);
+    var badge = el('span', 'qty-badge' + (loans.length ? ' borrowed' : ''), String(it.qty));
+    badge.title = free + ' of ' + it.qty + ' available';
+    card.appendChild(badge);
+    card.appendChild(el('div', 'meta', it.category));
     card.appendChild(el('div', 'meta', free + ' of ' + it.qty + ' available'));
     loans.forEach(function (l) {
       card.appendChild(el('div', 'meta', l.staff + ' · ' + l.ward + ' · ' + l.time + (l.date !== data.todayDate ? ' on ' + l.date.split('-').reverse().join('/') : '')));
@@ -145,32 +166,65 @@ function render() {
     var acts = el('div', 'acts');
     if (editing) acts.appendChild(button('Edit item', '', function () { itemForm(it); }));
     else {
-      var b = button('Borrow', 'primary', function () { borrowForm(it); });
+      var b = button('', 'primary icon-btn', function () { borrowForm(it); });
+      b.setAttribute('aria-label', 'Borrow ' + it.name);
+      b.title = 'Borrow';
+      b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>';
       b.disabled = !free;
       acts.appendChild(b);
-      if (loans.length) acts.appendChild(button('Return', '', function () { returnForm(it, loans); }));
+      if (loans.length) {
+        var r = button('', 'icon-btn', function () { returnForm(it, loans); });
+        r.setAttribute('aria-label', 'Return ' + it.name);
+        r.title = 'Return';
+        r.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 21V9M7 14l5-5 5 5M5 3h14"/></svg>';
+        acts.appendChild(r);
+      }
     }
     card.appendChild(acts);
+    card.addEventListener('click', function (ev) {
+      if (ev.target.closest('button')) return;
+      showItemDetails(it);
+    });
     grid.appendChild(card);
   });
   if (!shown) grid.appendChild(el('p', 'meta', 'No items match. Clear the search or change the filter.'));
-  $('count').textContent = shown + ' items · ' + data.loans.length + ' units out · ' + filter;
-  var log = $('log');
-  log.textContent = '';
-  data.today.forEach(function (e) {
-    var row = el('div', 'entry');
-    row.appendChild(el('strong', '', e.action + ': ' + e.item));
-    row.appendChild(el('div', 'meta', e.staff + ' · ' + (e.ward || '—') + ' · ' + e.time));
-    log.appendChild(row);
-  });
-  if (!data.today.length) log.appendChild(el('p', 'meta', 'No activity yet today.'));
+  $('totalCount').textContent = String(data.items.length);
+  $('outCount').textContent = String(data.loans.length);
 }
 
 /* One dialog for every form. fields: [key, label, type, value, options] */
-function openForm(title, fields, submitLabel, save, remove) {
+function showItemDetails(it) {
+  var d = $('dlg'), box = el('div');
+  d.textContent = '';
+  box.appendChild(el('h2', 'dialog-title', 'Item details'));
+  box.appendChild(el('div', 'dialog-item-name', it.name));
+  box.appendChild(el('p', 'item-description', it.description || 'No description added.'));
+  box.appendChild(el('div', 'meta', it.category));
+  var close = button('Close', '', function () { d.close(); });
+  close.style.width = '100%';
+  close.style.marginTop = '10px';
+  box.appendChild(close);
+  d.appendChild(box);
+  d.showModal();
+}
+
+function openForm(title, fields, submitLabel, save, remove, description) {
   var d = $('dlg'), form = el('form'), inputs = {};
   d.textContent = '';
-  form.appendChild(el('h2', '', title));
+  var name = title;
+  var action = title;
+  var separator = title.indexOf(' ');
+  if (separator > 0) {
+    action = title.slice(0, separator);
+    name = title.slice(separator + 1);
+  }
+  if (action === 'Borrow' || action === 'Return') {
+    form.appendChild(el('h2', 'dialog-title', action));
+    form.appendChild(el('div', 'dialog-item-name', name));
+  } else {
+    form.appendChild(el('h2', 'dialog-title', title));
+  }
+  if (description) form.appendChild(el('p', 'item-description', description));
   fields.forEach(function (f) {
     var label = el('label', '', f[1]), input = el(f[2] === 'select' ? 'select' : 'input');
     if (f[2] === 'select') f[4].forEach(function (o) {
@@ -217,9 +271,9 @@ function openForm(title, fields, submitLabel, save, remove) {
 function borrowForm(it) {
   var reqId = uuid();
   openForm('Borrow ' + it.name, [['ward', 'Ward', 'text', ''], ['borrowTime', 'Borrow time', 'time', now()],
-    ['estReturn', 'Expected return', 'time', ''], ['notes', 'Notes (optional)', 'text', '']], 'Borrow', function (v) {
+    ['estReturn', 'Expected return', 'time', ''], ['notes', 'Purpose', 'text', '']], 'Borrow', function (v) {
     return call('borrow', Object.assign({ item: it.name, reqId: reqId }, v));
-  });
+  }, null, it.description);
 }
 function returnForm(it, loans) {
   var reqId = uuid();
@@ -227,10 +281,10 @@ function returnForm(it, loans) {
     ['loan', 'Borrowed by', 'select', '0', loans.map(function (l, i) { return [String(i), l.staff + ' · ' + l.ward + ' · ' + l.time]; })],
     ['returnTime', 'Return time', 'time', now()],
     ['condition', 'Condition', 'select', 'Good', ['Good', 'Minor wear', 'Needs repair', 'Missing parts'].map(function (c) { return [c, c]; })],
-    ['notes', 'Notes (optional)', 'text', '']], 'Return', function (v) {
+    ['notes', 'Purpose', 'text', '']], 'Return', function (v) {
     var l = loans[Number(v.loan)];
     return call('return', { item: it.name, staff: l.staff, ward: l.ward, returnTime: v.returnTime, condition: v.condition, notes: v.notes, reqId: reqId });
-  });
+  }, null, it.description);
 }
 function itemForm(it) {
   openForm(it ? 'Edit item' : 'Add item', [['name', 'Item name', 'text', it ? it.name : ''], ['qty', 'Quantity', 'number', it ? it.qty : 1],
@@ -256,7 +310,42 @@ $('dlg').addEventListener('click', function (e) { if (e.target === $('dlg')) $('
 $('editBtn').addEventListener('click', function () { editing = !editing; render(); });
 $('addBtn').addEventListener('click', function () { itemForm(null); });
 $('refreshBtn').addEventListener('click', function () { reload(); });
-$('search').addEventListener('input', render);
+$('searchBtn').addEventListener('click', function () {
+  var d = $('dlg'), box = el('div', 'search-dialog');
+  d.textContent = '';
+  box.appendChild(el('h2', 'dialog-title', 'Search items'));
+  var input = el('input');
+  input.type = 'search';
+  input.placeholder = 'Search items';
+  input.value = searchTerm;
+  input.setAttribute('aria-label', 'Search items');
+  input.addEventListener('input', function () { searchTerm = input.value; render(); });
+  box.appendChild(input);
+  var clear = button('Clear search', '', function () { searchTerm = ''; input.value = ''; render(); });
+  box.appendChild(clear);
+  d.appendChild(box);
+  d.showModal();
+  setTimeout(function () { input.focus(); }, 0);
+});
+$('logBtn').addEventListener('click', function () {
+  var d = $('dlg'), box = el('div');
+  d.textContent = '';
+  box.appendChild(el('h2', 'dialog-title', 'Today'));
+  if (!data.today.length) box.appendChild(el('p', 'meta', 'No activity yet today.'));
+  data.today.forEach(function (e) {
+    var row = el('div', 'entry');
+    row.appendChild(el('strong', '', e.action + ': ' + e.item));
+    row.appendChild(el('div', 'meta', e.staff + ' · ' + (e.ward || '—') + ' · ' + e.time));
+    box.appendChild(row);
+  });
+  d.appendChild(box);
+  d.showModal();
+});
+$('totalBtn').addEventListener('click', function () { filter = 'All'; render(); });
+$('outBtn').addEventListener('click', function () {
+  filter = filter === 'Out' ? 'All' : 'Out';
+  render();
+});
 document.addEventListener('visibilitychange', function () { if (!document.hidden) refresh(); });
 setInterval(function () { if (!document.hidden) refresh(); }, 10000);
 refresh();
