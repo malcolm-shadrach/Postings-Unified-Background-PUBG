@@ -38,8 +38,19 @@
   var style = document.createElement('style');
   document.head.appendChild(style);
 
+  function setLogo(name) {
+    var logo = document.querySelector && document.querySelector('img.mark');
+    if (!logo) return;
+    var file = 'pubglogo-' + name.toLowerCase().replace(/ /g, '') + '.png';
+    if (logo.getAttribute('src') === file) return;
+    /* A missing image falls back to the classic logo. */
+    logo.onerror = function () { logo.onerror = null; logo.setAttribute('src', 'pubglogo-classic.png'); };
+    logo.setAttribute('src', file);
+  }
+
   function paint(i) {
     var t = THEMES[i];
+    setLogo(t[0]);
     if (!i) { root.removeAttribute('data-theme'); style.textContent = ''; rgb = '242,96,12'; return; }
     rgb = t[2];
     var base = t[3], vars = {
@@ -92,6 +103,7 @@
   document.addEventListener('DOMContentLoaded', function () {
     var logo = document.querySelector('img.mark');
     if (!logo) return;
+    apply();
     logo.tabIndex = 0;
     logo.setAttribute('role', 'button');
     logo.setAttribute('aria-label', 'PUBG logo, change theme');
