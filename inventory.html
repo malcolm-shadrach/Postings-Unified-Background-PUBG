@@ -26,12 +26,12 @@ input,select{width:100%;min-height:46px;padding:9px 12px;font:inherit;color:#fff
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
 .card{position:relative;display:flex;flex-direction:column;gap:6px;padding:14px;background:var(--ink7);border:1px solid var(--ink6);border-radius:14px;overflow-wrap:anywhere;cursor:pointer}
 .card.out{border-color:var(--amber)}
-.card-head{display:flex;align-items:center;gap:8px;padding-right:44px;min-height:34px}
-.card-head strong{font-size:15px;text-transform:uppercase;text-align:right}
+.card-head{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding-right:44px;min-height:64px}
+.card-head strong{font-size:15px;text-transform:uppercase;text-align:left}
 .qty-badge{position:absolute;top:10px;right:10px;min-width:34px;height:34px;padding:0 8px;display:grid;place-items:center;font:700 14px 'IBM Plex Mono',monospace;color:#fff;background:var(--ink6);border:1px solid var(--ink5);border-radius:999px}
 .qty-badge.borrowed{color:#000;background:var(--amber);border-color:var(--amber)}
 .icon{font-size:30px;line-height:1.2}.card strong{line-height:1.3}
-.acts{display:flex;gap:6px;margin-top:auto;padding-top:4px}
+.acts{display:flex;justify-content:center;gap:6px;margin-top:auto;padding-top:4px}
 .btn{flex:1;min-height:40px;padding:6px 12px;font:700 13px Archivo,sans-serif;color:#fff;background:transparent;border:1px solid var(--ink5);border-radius:8px;cursor:pointer}
 .btn.primary{color:#000;background:var(--amber);border-color:var(--amber)}
 .btn.danger{color:var(--red);border-color:var(--red)}
@@ -158,8 +158,6 @@ function render() {
     var badge = el('span', 'qty-badge' + (loans.length ? ' borrowed' : ''), String(it.qty));
     badge.title = free + ' of ' + it.qty + ' available';
     card.appendChild(badge);
-    card.appendChild(el('div', 'meta', it.category));
-    card.appendChild(el('div', 'meta', free + ' of ' + it.qty + ' available'));
     loans.forEach(function (l) {
       card.appendChild(el('div', 'meta', l.staff + ' · ' + l.ward + ' · ' + l.time + (l.date !== data.todayDate ? ' on ' + l.date.split('-').reverse().join('/') : '')));
     });
@@ -195,11 +193,14 @@ function render() {
 /* One dialog for every form. fields: [key, label, type, value, options] */
 function showItemDetails(it) {
   var d = $('dlg'), box = el('div');
+  var loans = data.loans.filter(function (l) { return norm(l.item) === norm(it.name); });
+  var free = Math.max(0, it.qty - loans.length);
   d.textContent = '';
   box.appendChild(el('h2', 'dialog-title', 'Item details'));
   box.appendChild(el('div', 'dialog-item-name', it.name));
   box.appendChild(el('p', 'item-description', it.description || 'No description added.'));
   box.appendChild(el('div', 'meta', it.category));
+  box.appendChild(el('div', 'meta', free + ' of ' + it.qty + ' available'));
   var close = button('Close', '', function () { d.close(); });
   close.style.width = '100%';
   close.style.marginTop = '10px';
