@@ -40,12 +40,15 @@
 
   function setLogo(name) {
     var logo = document.querySelector && document.querySelector('img.mark');
-    if (!logo) return;
-    var file = 'pubglogo-' + name.toLowerCase().replace(/ /g, '') + '.png';
-    if (logo.getAttribute('src') === file) return;
-    /* A missing image falls back to the classic logo. */
-    logo.onerror = function () { logo.onerror = null; logo.setAttribute('src', 'pubglogo-classic.png'); };
-    logo.setAttribute('src', file);
+    var menuLogo = document.querySelector && document.querySelector('img[data-theme-logo]');
+    if (!logo && !menuLogo) return;
+    var file = 'Logos/pubglogo-' + name.toLowerCase().replace(/ /g, '') + '.png';
+    [logo, menuLogo].forEach(function (image) {
+      if (!image || image.getAttribute('src') === file) return;
+      /* A missing image falls back to the classic logo. */
+      image.onerror = function () { image.onerror = null; image.setAttribute('src', 'Logos/pubglogo-classic.png'); };
+      image.setAttribute('src', file);
+    });
   }
 
   function paint(i) {
