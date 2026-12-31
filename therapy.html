@@ -54,8 +54,9 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .menu-dlg:not([open]){transform:translateX(-100%)}
 .menu-content{height:100%;padding:24px;display:flex;flex-direction:column;gap:14px}
 .menu-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-.menu-profile{overflow-wrap:anywhere;margin:4px 0 10px}
+.menu-profile{overflow-wrap:anywhere;margin:4px 0 0}
 .menu-profile small{display:block;color:var(--muted)}
+.menu-footer{margin-top:auto;padding-top:14px;border-top:1px solid var(--line)}
 .menu-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .menu-stats .stat{width:auto;justify-content:center;align-items:center;flex-direction:column;gap:4px;padding:8px 6px}
 .menu-stats .stat strong{font-size:1.75rem}
@@ -119,6 +120,19 @@ li.item.archived button.row{border-color:var(--line-strong)}
 .log-changes dt{font-weight:700}
 .log-changes dd{margin:2px 0 0;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
 .log-empty{padding:14px;border:1px dashed var(--line-strong);border-radius:6px;color:var(--muted)}
+.analytics-dialog{width:min(820px,calc(100vw - 24px))}
+.analytics-controls{display:grid;gap:12px}
+.analytics-custom-apply{grid-column:1/-1;justify-self:end}
+.analytics-total{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.analytics-total strong{font:700 2rem/1 "IBM Plex Mono",monospace;color:var(--orange)}
+.analytics-breakdowns{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.analytics-breakdowns section{min-width:0}
+.analytics-breakdowns h3{margin:0 0 8px}
+.analytics-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px;max-height:30vh;overflow:auto}
+.analytics-list li{display:flex;justify-content:space-between;gap:12px;padding:8px 10px;border:1px solid var(--line);border-radius:6px}
+.analytics-list li span{overflow-wrap:anywhere}
+.analytics-list li strong{flex:none;color:var(--orange);font-family:"IBM Plex Mono",monospace}
+.analytics-empty{margin:0;padding:10px;color:var(--muted)}
 .log-transition{animation:screen-enter .22s ease both}
 dialog{border:1.5px solid var(--ink);border-radius:10px;background:var(--surface);color:var(--ink);padding:0;width:min(680px,calc(100vw - 24px));max-height:calc(100vh - 24px);opacity:0;transform:translateY(14px) scale(.985);transition:opacity .22s ease,transform .22s ease,display .22s allow-discrete,overlay .22s allow-discrete}
 dialog[open]{opacity:1;transform:translateY(0) scale(1)}
@@ -175,6 +189,12 @@ details.prefill summary{cursor:pointer;font-weight:700}
   .log-layout{grid-template-columns:1fr;gap:12px}
   .log-patients{max-height:24vh}
   .log-detail{border-left:0;border-top:1px solid var(--line);padding:14px 0 0}
+  .analytics-breakdowns{grid-template-columns:1fr}
+  .analytics-list{max-height:22vh}
+  .floating-tools{gap:2px;padding:5px;max-width:calc(100vw - 16px)}
+  .float-btn{width:38px;height:38px}
+  .float-btn svg{width:20px;height:20px}
+  .floating-tools select{min-width:76px;max-width:30vw;min-height:40px;padding:6px 20px 6px 8px}
 }
 @media (max-width:420px){
   h1{font-size:21px}
@@ -237,6 +257,15 @@ h1,h2,h3,h4,h5,h6{font-family:"Science Gothic",Inter,sans-serif}
   <button class="float-btn" id="refreshBtn" type="button" aria-label="Refresh patients" title="Refresh">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5"/><path d="M4 17v-5h5"/><path d="M5.64 9a7 7 0 0 1 11.6-2.6L20 12M4 12l2.76 5.6A7 7 0 0 0 18.36 15"/></svg>
   </button>
+  <button class="float-btn" id="analyticsOpen" type="button" aria-label="Session analytics" title="Session analytics">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+  </button>
+  <button class="float-btn" id="logOpen" type="button" aria-label="Patient change log" title="Log">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h12v17H4V4h2"/><path d="M8 2h8v4H8zM8 11h8M8 15h8"/></svg>
+  </button>
+  <a class="float-btn" href="blueprint.html" aria-label="Blueprint" title="Blueprint">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16v18H4zM8 7h8M8 11h8M8 15h4"/></svg>
+  </a>
   <label class="sr-only" for="facultyFilter">Filter by faculty</label>
   <select id="facultyFilter" aria-label="Filter by faculty"><option value="">All faculty</option></select>
 </div>
@@ -244,19 +273,16 @@ h1,h2,h3,h4,h5,h6{font-family:"Science Gothic",Inter,sans-serif}
 <dialog class="menu-dlg" id="menuDlg" aria-label="Profile and navigation">
   <div class="menu-content">
     <div class="menu-head">
-      <div class="menu-profile"><strong id="whoName"></strong><small id="whoRole"></small></div>
       <button class="dlg-close" id="menuClose" type="button" aria-label="Close menu">&times;</button>
     </div>
     <div class="menu-stats" id="stats" hidden>
       <div class="stat"><strong id="inpatient">0</strong><span>in-patients</span></div>
       <div class="stat"><strong id="outpatient">0</strong><span>out-patients</span></div>
     </div>
-    <nav class="menu-actions" aria-label="Account options">
+    <nav class="menu-actions" id="adminMenuActions" aria-label="Admin options" hidden>
       <button class="btn small" id="adminToggle" type="button" aria-pressed="false" hidden>Admin mode</button>
-      <button class="btn small" id="logOpen" type="button">Log</button>
-      <a class="btn small" href="blueprint.html">Blueprint</a>
-      <a class="btn small" href="index.html">Hub</a>
     </nav>
+    <div class="menu-profile menu-footer"><strong id="whoName"></strong><small id="whoRole"></small></div>
   </div>
 </dialog>
 
@@ -277,6 +303,39 @@ h1,h2,h3,h4,h5,h6{font-family:"Science Gothic",Inter,sans-serif}
         <p class="log-empty">Select a patient to view recorded changes.</p>
       </section>
     </div>
+  </div>
+</dialog>
+
+<!-- Session analytics -->
+<dialog class="log-dialog analytics-dialog" id="analyticsDlg" aria-labelledby="analyticsTitle">
+  <div class="dlg log-content">
+    <div class="dlg-head">
+      <div><h2 id="analyticsTitle">Session analytics</h2><p class="log-scope">Counts use logged sessions and inclusive dates.</p></div>
+      <button class="dlg-close" id="analyticsClose" type="button" aria-label="Close analytics">&times;</button>
+    </div>
+    <div class="analytics-controls">
+      <div class="seg" id="analyticsPeriods" role="group" aria-label="Analytics date range">
+        <button type="button" data-period="last30" aria-pressed="true">Last 30 days</button>
+        <button type="button" data-period="last7" aria-pressed="false">Last 7 days</button>
+        <button type="button" data-period="custom" aria-pressed="false">Custom</button>
+      </div>
+      <div class="row2" id="analyticsCustom" hidden>
+        <div class="field"><label for="analyticsFrom">From</label><input id="analyticsFrom" type="date"></div>
+        <div class="field"><label for="analyticsTo">To</label><input id="analyticsTo" type="date"></div>
+        <button class="btn primary analytics-custom-apply" id="analyticsApply" type="button">Apply dates</button>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="analyticsTherapist">Therapist</label><select id="analyticsTherapist"><option value="">All therapists</option></select></div>
+        <div class="field"><label for="analyticsPatient">Patient</label><select id="analyticsPatient"><option value="">All patients</option></select></div>
+      </div>
+    </div>
+    <p class="meta" id="analyticsStatus" role="status" aria-live="polite"></p>
+    <div class="analytics-total"><span>Sessions matching filters</span><strong id="analyticsTotal">0</strong></div>
+    <div class="analytics-breakdowns">
+      <section><h3>By therapist</h3><ul class="analytics-list" id="analyticsByTherapist"></ul></section>
+      <section><h3>By patient</h3><ul class="analytics-list" id="analyticsByPatient"></ul></section>
+    </div>
+    <p class="warn">Time-slot counts are not available yet because session records do not store scheduled time slots.</p>
   </div>
 </dialog>
 
@@ -374,7 +433,8 @@ var state = {
   faculty: '', adminMode: false, showArchived: false,
   offline: false, loadedAt: 0, loading: false,
   current: null, editing: null, reqId: null,
-  logGroup: 'current', logPatient: null, logPatients: []
+  logGroup: 'current', logPatient: null, logPatients: [],
+  analyticsRecords: [], analyticsFrom: '', analyticsTo: '', analyticsRequest: 0
 };
 
 function $(id){ return document.getElementById(id); }
@@ -483,6 +543,7 @@ function showApp(){
   updateUpdatedNote(auditData().lastUpdatedAt);
   $('whoName').textContent = state.user.name;
   $('whoRole').textContent = state.user.designation + ' | ' + state.user.email;
+  show($('adminMenuActions'), !!state.user.admin);
   show($('adminToggle'), !!state.user.admin);
   if (!state.user.admin) { state.adminMode = false; }
   $('adminToggle').setAttribute('aria-pressed', String(state.adminMode));
@@ -522,9 +583,121 @@ $('logOpen').addEventListener('click', function(){
 });
 $('logClose').addEventListener('click', function(){ $('logDlg').close(); });
 $('logDlg').addEventListener('click', function(ev){ if (ev.target === $('logDlg')) $('logDlg').close(); });
-$('logDlg').addEventListener('close', function(){ $('menuOpen').focus(); });
+$('logDlg').addEventListener('close', function(){ $('logOpen').focus(); });
 $('logCurrent').addEventListener('click', function(){ state.logGroup = 'current'; state.logPatient = null; renderLogView(); });
 $('logArchived').addEventListener('click', function(){ state.logGroup = 'archived'; state.logPatient = null; renderLogView(); });
+function analyticsOptions(id, allLabel, values, selected){
+  var select = $(id);
+  select.textContent = '';
+  var all = el('option', '', allLabel); all.value = ''; select.appendChild(all);
+  values.forEach(function(value){
+    var option = el('option', '', value); option.value = value; select.appendChild(option);
+  });
+  select.value = values.indexOf(selected) >= 0 ? selected : '';
+}
+function analyticsList(id, counts){
+  var list = $(id); list.textContent = '';
+  var names = Object.keys(counts).sort(function(a, b){ return counts[b] - counts[a] || a.localeCompare(b); });
+  if (!names.length) { list.appendChild(el('li', 'analytics-empty', 'No matching sessions.')); return; }
+  names.forEach(function(name){
+    var row = el('li');
+    row.appendChild(el('span', '', name));
+    row.appendChild(el('strong', '', String(counts[name])));
+    list.appendChild(row);
+  });
+}
+function renderAnalytics(){
+  var therapistFilter = $('analyticsTherapist').value;
+  var patientFilter = $('analyticsPatient').value;
+  var byTherapist = Object.create(null), byPatient = Object.create(null), total = 0;
+  state.analyticsRecords.forEach(function(record){
+    if (!patientFilter || record.patient === patientFilter) {
+      byTherapist[record.therapist] = (byTherapist[record.therapist] || 0) + record.count;
+    }
+    if (!therapistFilter || record.therapist === therapistFilter) {
+      byPatient[record.patient] = (byPatient[record.patient] || 0) + record.count;
+    }
+    if ((!therapistFilter || record.therapist === therapistFilter) &&
+        (!patientFilter || record.patient === patientFilter)) total += record.count;
+  });
+  $('analyticsTotal').textContent = String(total);
+  analyticsList('analyticsByTherapist', byTherapist);
+  analyticsList('analyticsByPatient', byPatient);
+}
+function loadAnalytics(period, from, to){
+  if (state.offline) {
+    state.analyticsRecords = [];
+    analyticsOptions('analyticsTherapist', 'All therapists', [], '');
+    analyticsOptions('analyticsPatient', 'All patients', [], '');
+    renderAnalytics();
+    $('analyticsStatus').textContent = 'Analytics requires a connection to the session log.';
+    return;
+  }
+  var payload = { period: period };
+  if (period === 'custom') { payload.from = from; payload.to = to; }
+  var request = ++state.analyticsRequest;
+  $('analyticsStatus').textContent = 'Loading session analytics...';
+  $('analyticsApply').disabled = true;
+  call('analytics', payload).then(function(result){
+    if (request !== state.analyticsRequest) return;
+    if (!result || result.ok !== true || !Array.isArray(result.records)) throw makeErr('API', 'The analytics response was incomplete.');
+    state.analyticsRecords = result.records;
+    state.analyticsFrom = result.from;
+    state.analyticsTo = result.to;
+    var therapist = $('analyticsTherapist').value;
+    var patient = $('analyticsPatient').value;
+    var therapists = [], patients = [];
+    result.records.forEach(function(record){
+      if (therapists.indexOf(record.therapist) < 0) therapists.push(record.therapist);
+      if (patients.indexOf(record.patient) < 0) patients.push(record.patient);
+    });
+    therapists.sort(function(a, b){ return a.localeCompare(b); });
+    patients.sort(function(a, b){ return a.localeCompare(b); });
+    analyticsOptions('analyticsTherapist', 'All therapists', therapists, therapist);
+    analyticsOptions('analyticsPatient', 'All patients', patients, patient);
+    if (period !== 'custom' || !$('analyticsFrom').value) $('analyticsFrom').value = result.from;
+    if (period !== 'custom' || !$('analyticsTo').value) $('analyticsTo').value = result.to;
+    $('analyticsStatus').textContent = 'Showing ' + fmtDate(result.from) + ' to ' + fmtDate(result.to) + '.';
+    renderAnalytics();
+  }).catch(function(error){
+    if (request !== state.analyticsRequest) return;
+    $('analyticsStatus').textContent = 'Could not load analytics: ' + error.message;
+    handleAuthLoss(error);
+  }).then(function(){
+    if (request === state.analyticsRequest) $('analyticsApply').disabled = false;
+  });
+}
+$('analyticsOpen').addEventListener('click', function(){
+  $('analyticsDlg').showModal();
+  $('analyticsCustom').hidden = true;
+  document.querySelectorAll('#analyticsPeriods button').forEach(function(button){
+    button.setAttribute('aria-pressed', String(button.dataset.period === 'last30'));
+  });
+  loadAnalytics('last30');
+});
+$('analyticsClose').addEventListener('click', function(){ $('analyticsDlg').close(); });
+$('analyticsDlg').addEventListener('click', function(ev){ if (ev.target === $('analyticsDlg')) $('analyticsDlg').close(); });
+$('analyticsDlg').addEventListener('close', function(){ $('analyticsOpen').focus(); });
+document.querySelectorAll('#analyticsPeriods button').forEach(function(button){
+  button.addEventListener('click', function(){
+    document.querySelectorAll('#analyticsPeriods button').forEach(function(item){
+      item.setAttribute('aria-pressed', String(item === button));
+    });
+    var period = button.dataset.period;
+    $('analyticsCustom').hidden = period !== 'custom';
+    if (period !== 'custom') loadAnalytics(period);
+  });
+});
+$('analyticsApply').addEventListener('click', function(){
+  var from = $('analyticsFrom').value, to = $('analyticsTo').value;
+  if (!from || !to || from > to) {
+    $('analyticsStatus').textContent = 'Choose a valid date range with the start on or before the end.';
+    return;
+  }
+  loadAnalytics('custom', from, to);
+});
+$('analyticsTherapist').addEventListener('change', renderAnalytics);
+$('analyticsPatient').addEventListener('change', renderAnalytics);
 $('refreshBtn').addEventListener('click', function(){
   refresh().then(function(){ toast('List refreshed'); }).catch(handleAuthLoss);
 });
