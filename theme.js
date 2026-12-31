@@ -43,11 +43,20 @@
     var menuLogo = document.querySelector && document.querySelector('img[data-theme-logo]');
     if (!logo && !menuLogo) return;
     var file = 'Logos/pubglogo-' + name.toLowerCase().replace(/ /g, '') + '.png';
+    var rootFile = file.slice('Logos/'.length);
+    var candidates = [rootFile, file];
+    if (rootFile !== 'pubglogo-classic.png') candidates.push('pubglogo-classic.png', 'Logos/pubglogo-classic.png');
     [logo, menuLogo].forEach(function (image) {
-      if (!image || image.getAttribute('src') === file) return;
-      /* A missing image falls back to the classic logo. */
-      image.onerror = function () { image.onerror = null; image.setAttribute('src', 'Logos/pubglogo-classic.png'); };
-      image.setAttribute('src', file);
+      if (!image) return;
+      var current = image.getAttribute('src');
+      if ((current === rootFile || current === file) && image.complete && image.naturalWidth > 0) return;
+      var candidate = 0;
+      function loadNext(){
+        if (candidate >= candidates.length) { image.onerror = null; return; }
+        image.onerror = loadNext;
+        image.setAttribute('src', candidates[candidate++]);
+      }
+      loadNext();
     });
   }
 

@@ -10,6 +10,9 @@ const ctx={window:{addEventListener(){}},localStorage:{getItem:k=>store[k]||null
 vm.runInNewContext(fs.readFileSync('theme.js','utf8'),ctx);
 const T=ctx.window.SRRCTheme;
 assert(!attrs['data-theme']); T.next(); assert.strictEqual(attrs['data-theme'],'cyber-bloom');
+assert.strictEqual(logo.src,'pubglogo-cyberbloom.png');
+assert.strictEqual(menuLogo.src,'pubglogo-cyberbloom.png');
+logo.onerror(); menuLogo.onerror();
 assert.strictEqual(logo.src,'Logos/pubglogo-cyberbloom.png');
 assert.strictEqual(menuLogo.src,'Logos/pubglogo-cyberbloom.png');
 assert.strictEqual(store['srrc-theme:a@x.y'],'Cyber Bloom');
