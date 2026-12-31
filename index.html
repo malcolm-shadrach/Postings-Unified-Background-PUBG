@@ -584,7 +584,7 @@
     #userchip{ top:calc(78.5% + 18px + var(--auth-controls-drop) - 24px); }
   }
   #userchip:focus-visible{ outline:2px solid var(--amber); outline-offset:3px; }
-  #signOutDialog, #profileDialog, #accountDialog, #manageUsersDialog{
+  #signOutDialog, #profileDialog, #accountDialog, #manageUsersDialog, #addUserDialog{
     width:min(92vw, 340px);
     max-height:calc(100vh - 32px);
     overflow:auto;
@@ -593,17 +593,17 @@
     border:1px solid var(--amber); border-radius:var(--radius);
     box-shadow:0 20px 40px -20px rgba(0,0,0,0.8);
   }
-  #signOutDialog::backdrop, #profileDialog::backdrop, #accountDialog::backdrop, #manageUsersDialog::backdrop{
+  #signOutDialog::backdrop, #profileDialog::backdrop, #accountDialog::backdrop, #manageUsersDialog::backdrop, #addUserDialog::backdrop{
     background:rgba(0,0,0,0.78);
     -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
   }
-  #signOutDialog h2, #profileDialog h2, #accountDialog h2, #manageUsersDialog h2{
+  #signOutDialog h2, #profileDialog h2, #accountDialog h2, #manageUsersDialog h2, #addUserDialog h2{
     margin:0 0 10px;
     font-family:'Science Gothic','Inter',sans-serif;
     font-size:21px; font-weight:400; letter-spacing:0.04em;
     text-align:center; text-transform:uppercase;
   }
-  #signOutDialog p, #profileDialog p, #accountDialog p, #manageUsersDialog p{
+  #signOutDialog p, #profileDialog p, #accountDialog p, #manageUsersDialog p, #addUserDialog p{
     margin:0; color:var(--paper-dim);
     font-family:'IBM Plex Mono',monospace; font-size:12px;
     line-height:1.5; text-align:center;
@@ -629,20 +629,37 @@
   .account-details dd{ margin:0; overflow-wrap:anywhere; font-size:14px; }
   #manageUsersDialog{ width:min(92vw, 440px); }
   .admin-user-form{ display:grid; gap:8px; margin-top:18px; }
-  .admin-user-form label{ margin-top:6px; color:var(--paper-dim); font:10px 'IBM Plex Mono',monospace; letter-spacing:0.08em; text-transform:uppercase; }
-  .admin-user-form select, .admin-user-form input{
+  .admin-user-form[hidden]{ display:none; }
+  .admin-user-form label, .admin-field-label{ margin-top:6px; color:var(--paper-dim); font:10px 'IBM Plex Mono',monospace; letter-spacing:0.08em; text-transform:uppercase; }
+  .admin-user-form input, .admin-select{
     width:100%; min-height:42px; padding:9px 11px; color:var(--paper);
     background:var(--ink-800); border:1px solid var(--ink-600); border-radius:8px; font:inherit;
   }
-  .admin-user-form select:focus-visible, .admin-user-form input:focus-visible{ outline:2px solid var(--amber); outline-offset:1px; }
+  .admin-user-form input:focus-visible, .admin-select:focus-visible{ outline:2px solid var(--amber); outline-offset:1px; }
   .admin-user-form button{
     min-height:42px; margin-top:8px; padding:8px 14px; color:var(--amber);
     background:transparent; border:1px solid var(--amber); border-radius:999px;
     cursor:pointer; font:inherit; letter-spacing:0.05em; text-transform:uppercase;
   }
   .admin-user-form button:disabled{ opacity:0.6; cursor:wait; }
+  .admin-user-actions{ display:flex; justify-content:center; margin-top:14px; }
+  .admin-user-actions button, .admin-generate-pin{
+    min-height:40px; padding:8px 14px; color:var(--paper); background:transparent;
+    border:1px solid var(--ink-600); border-radius:999px; cursor:pointer;
+    font:inherit; letter-spacing:0.05em; text-transform:uppercase;
+  }
+  .admin-user-actions button:hover, .admin-generate-pin:hover{ color:var(--amber); border-color:var(--amber); }
+  .admin-user-actions button:focus-visible, .admin-generate-pin:focus-visible{ outline:2px solid var(--amber); outline-offset:2px; }
+  .admin-checkbox-label{ display:flex; align-items:center; gap:10px; }
+  .admin-checkbox-label input{ width:18px; min-height:18px; accent-color:var(--amber); }
+  .admin-generated-pin{ display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:8px; }
+  .admin-generated-pin .admin-generate-pin{ margin-bottom:0; }
+  #adminDeleteUserButton{ color:#FF8A80; border-color:#9f413d; }
+  #adminDeleteUserButton:hover{ background:rgba(255,80,80,0.1); }
+  #adminUsersStatus:empty{ display:none; }
   #adminUserInfo, #adminUsersStatus{ min-height:1.5em; margin-top:10px; text-align:left; }
   .account-close, .admin-close{ display:block; margin:18px auto 0; }
+  #addUserDialog{ width:min(92vw, 440px); max-height:calc(100vh - 32px); overflow:auto; }
 </style>
 </head>
 <body class="locked">
@@ -774,19 +791,61 @@
 
   <dialog id="manageUsersDialog" aria-labelledby="manageUsersTitle">
     <h2 id="manageUsersTitle">Manage users</h2>
-    <p>Choose a registered user to view account details or set a new PIN. Existing PINs are never displayed.</p>
+    <p>Edit registered profiles, set a new PIN, or remove a user. Existing PINs are never displayed.</p>
+    <div class="admin-user-actions">
+      <button type="button" id="addUserAction">Add user</button>
+    </div>
     <p id="adminUsersStatus" role="status"></p>
-    <form class="admin-user-form" id="adminPinForm">
-      <label for="adminUserSelect">Registered user</label>
-      <select id="adminUserSelect" required>
-        <option value="">Loading users...</option>
-      </select>
-      <p id="adminUserInfo" aria-live="polite"></p>
-      <label for="adminNewPin">New PIN (4-8 digits)</label>
-      <input id="adminNewPin" type="password" inputmode="numeric" autocomplete="new-password" minlength="4" maxlength="8" pattern="[0-9]{4,8}" required>
-      <button type="submit" id="adminResetPinButton">Set new PIN</button>
+    <label for="adminUserSelect" class="admin-field-label">Registered user</label>
+    <select id="adminUserSelect" class="admin-select" disabled>
+      <option value="">Open this panel to load users</option>
+    </select>
+    <p id="adminUserInfo" aria-live="polite"></p>
+    <form class="admin-user-form" id="adminProfileForm" hidden>
+      <label for="adminUserName">Name</label>
+      <input id="adminUserName" type="text" maxlength="100" required>
+      <label for="adminUserEmail">Email ID</label>
+      <input id="adminUserEmail" type="email" maxlength="254" required>
+      <label for="adminUserDesignation">Designation</label>
+      <input id="adminUserDesignation" type="text" maxlength="100">
+      <label class="admin-checkbox-label" for="adminUserActive">
+        <input id="adminUserActive" type="checkbox">
+        Active
+      </label>
+      <label for="adminNewPin">New PIN (leave blank to keep current)</label>
+      <div class="admin-generated-pin">
+        <input id="adminNewPin" type="text" inputmode="numeric" autocomplete="off" minlength="4" maxlength="8" pattern="[0-9]{4,8}">
+        <button type="button" class="admin-generate-pin" id="generateEditPin">Generate PIN</button>
+      </div>
+      <button type="submit" id="adminSaveUserButton">Save profile</button>
+      <button type="button" id="adminDeleteUserButton">Delete user</button>
     </form>
     <button type="button" class="admin-close" id="closeManageUsers">Close</button>
+  </dialog>
+
+  <dialog id="addUserDialog" aria-labelledby="addUserTitle">
+    <h2 id="addUserTitle">Add user</h2>
+    <p>Generate the PIN here and copy it before closing. It cannot be retrieved later.</p>
+    <p id="addUserStatus" role="status"></p>
+    <form class="admin-user-form" id="addUserForm">
+      <label for="newUserName">Name</label>
+      <input id="newUserName" type="text" maxlength="100" required>
+      <label for="newUserEmail">Email ID</label>
+      <input id="newUserEmail" type="email" maxlength="254" required>
+      <label for="newUserDesignation">Designation</label>
+      <input id="newUserDesignation" type="text" maxlength="100">
+      <label class="admin-checkbox-label" for="newUserActive">
+        <input id="newUserActive" type="checkbox" checked>
+        Active
+      </label>
+      <label for="addUserPin">Generated PIN</label>
+      <div class="admin-generated-pin">
+        <input id="addUserPin" type="text" inputmode="numeric" autocomplete="off" readonly required>
+        <button type="button" class="admin-generate-pin" id="generateNewPin">Generate PIN</button>
+      </div>
+      <button type="submit" id="addUserSubmit" disabled>Add user</button>
+    </form>
+    <button type="button" class="admin-close" id="closeAddUser">Close</button>
   </dialog>
 
   <dialog id="signOutDialog" aria-labelledby="signOutTitle">
@@ -1089,11 +1148,17 @@
     var profileDialog = document.getElementById('profileDialog');
     var accountDialog = document.getElementById('accountDialog');
     var manageUsersDialog = document.getElementById('manageUsersDialog');
+    var addUserDialog = document.getElementById('addUserDialog');
     var adminUserSelect = document.getElementById('adminUserSelect');
     var adminUserInfo = document.getElementById('adminUserInfo');
     var adminUsersStatus = document.getElementById('adminUsersStatus');
-    var adminPinForm = document.getElementById('adminPinForm');
-    var adminResetPinButton = document.getElementById('adminResetPinButton');
+    var adminProfileForm = document.getElementById('adminProfileForm');
+    var adminSaveUserButton = document.getElementById('adminSaveUserButton');
+    var adminDeleteUserButton = document.getElementById('adminDeleteUserButton');
+    var addUserForm = document.getElementById('addUserForm');
+    var addUserStatus = document.getElementById('addUserStatus');
+    var addUserSubmit = document.getElementById('addUserSubmit');
+    var adminUsers = [];
 
     function setGate(user){
       currentUser = user;
@@ -1312,17 +1377,48 @@
       signOutDialog.showModal();
     });
 
-    function showSelectedAdminUser(){
-      if (!adminUserSelect.value){
-        adminUserInfo.textContent = '';
-        return;
+    function generateClientPin(){
+      if (!window.crypto || !window.crypto.getRandomValues) throw new Error('Secure PIN generation is unavailable in this browser.');
+      var digits = '';
+      while (digits.length < 6){
+        var bytes = new Uint8Array(8);
+        window.crypto.getRandomValues(bytes);
+        for (var i = 0; i < bytes.length && digits.length < 6; i++){
+          if (bytes[i] < 250) digits += String(bytes[i] % 10);
+        }
       }
-      var selected = adminUserSelect.options[adminUserSelect.selectedIndex];
-      adminUserInfo.textContent = selected.getAttribute('data-details') || '';
+      return digits;
     }
 
-    function loadAdminUsers(){
+    function showSelectedAdminUser(){
+      var selectedUser = null;
+      for (var i = 0; i < adminUsers.length; i++){
+        if (adminUsers[i].email === adminUserSelect.value) { selectedUser = adminUsers[i]; break; }
+      }
+      adminProfileForm.hidden = !selectedUser;
+      if (!selectedUser){
+        adminUserInfo.textContent = '';
+        adminProfileForm.reset();
+        adminDeleteUserButton.disabled = true;
+        return;
+      }
+      document.getElementById('adminUserName').value = selectedUser.name || '';
+      document.getElementById('adminUserEmail').value = selectedUser.email;
+      document.getElementById('adminUserDesignation').value = selectedUser.designation || '';
+      document.getElementById('adminUserActive').checked = !!selectedUser.active;
+      document.getElementById('adminNewPin').value = '';
+      adminUserInfo.textContent = [
+        selectedUser.active ? 'Active' : 'Inactive',
+        selectedUser.admin ? 'Admin' : 'Staff',
+        selectedUser.designation || 'No designation'
+      ].join(' · ');
+      adminDeleteUserButton.disabled = selectedUser.email === String(currentUser.email || '').toLowerCase();
+    }
+
+    function loadAdminUsers(selectedEmail, completionMessage){
       adminUsersStatus.textContent = 'Loading users...';
+      adminUsers = [];
+      adminProfileForm.hidden = true;
       adminUserSelect.disabled = true;
       adminUserSelect.textContent = '';
       var placeholder = document.createElement('option');
@@ -1332,18 +1428,16 @@
 
       SRRCAuth.call('auth', 'adminList', {})
         .then(function(result){
-          result.users.forEach(function(user){
+          if (!result || !Array.isArray(result.users)) throw new Error('The server returned an invalid user list.');
+          adminUsers = result.users;
+          adminUsers.forEach(function(user){
             var option = document.createElement('option');
             option.value = user.email;
             option.textContent = (user.name || '(no name)') + ' — ' + user.email;
-            option.setAttribute('data-details', [
-              user.designation || 'No designation',
-              user.active ? 'Active' : 'Inactive',
-              user.admin ? 'Admin' : 'Staff'
-            ].join(' · '));
             adminUserSelect.appendChild(option);
           });
-          adminUsersStatus.textContent = result.users.length ? 'Select an account to see its details.' : 'No registered users found.';
+          if (selectedEmail) adminUserSelect.value = selectedEmail;
+          adminUsersStatus.textContent = completionMessage || (result.users.length ? 'Select a registered user to edit.' : 'No registered users found.');
           showSelectedAdminUser();
         })
         .catch(function(error){
@@ -1362,33 +1456,141 @@
     });
 
     adminUserSelect.addEventListener('change', showSelectedAdminUser);
-    adminPinForm.addEventListener('submit', function(event){
+    document.getElementById('generateEditPin').addEventListener('click', function(){
+      try {
+        document.getElementById('adminNewPin').value = generateClientPin();
+        adminUsersStatus.textContent = 'New PIN generated. Save the profile to apply it.';
+      } catch (error) {
+        adminUsersStatus.textContent = error.message;
+      }
+    });
+
+    adminProfileForm.addEventListener('submit', function(event){
       event.preventDefault();
       if (!currentUser || !currentUser.admin){
-        adminUsersStatus.textContent = 'Only admins can reset a user PIN.';
+        adminUsersStatus.textContent = 'Only admins can edit user profiles.';
         return;
       }
-      adminResetPinButton.disabled = true;
-      adminUsersStatus.textContent = 'Updating PIN...';
-      SRRCAuth.call('auth', 'adminResetPin', {
-        email: adminUserSelect.value,
-        pin: document.getElementById('adminNewPin').value
-      }).then(function(){
-        document.getElementById('adminNewPin').value = '';
-        adminUsersStatus.textContent = 'PIN updated for ' + adminUserSelect.value + '.';
+      var originalEmail = adminUserSelect.value;
+      var email = document.getElementById('adminUserEmail').value.trim().toLowerCase();
+      var pin = document.getElementById('adminNewPin').value.trim();
+      if (email !== originalEmail && !pin){
+        adminUsersStatus.textContent = 'Changing the email requires a new PIN.';
+        document.getElementById('adminNewPin').focus();
+        return;
+      }
+      adminSaveUserButton.disabled = true;
+      adminUsersStatus.textContent = 'Saving profile...';
+      SRRCAuth.call('auth', 'adminUpdateUser', {
+        originalEmail: originalEmail,
+        email: email,
+        name: document.getElementById('adminUserName').value,
+        designation: document.getElementById('adminUserDesignation').value,
+        active: document.getElementById('adminUserActive').checked,
+        pin: pin
+      }).then(function(result){
+        var editingSelf = originalEmail === String(currentUser.email || '').toLowerCase();
+        if (editingSelf && (result.user.email !== currentUser.email || !result.user.active)){
+          manageUsersDialog.close();
+          SRRCAuth.logout();
+          setGate(null);
+          showErr('Your email or active status changed. Sign in again with your updated credentials.');
+          return;
+        }
+        if (editingSelf){
+          currentUser.name = result.user.name;
+          currentUser.email = result.user.email;
+          currentUser.designation = result.user.designation;
+          document.getElementById('chipName').textContent = currentUser.name;
+        }
+        loadAdminUsers(result.user.email, 'Profile saved.');
       }).catch(function(error){
         adminUsersStatus.textContent = error.message;
       }).then(function(){
-        adminResetPinButton.disabled = false;
+        adminSaveUserButton.disabled = false;
+      });
+    });
+
+    adminDeleteUserButton.addEventListener('click', function(){
+      if (!currentUser || !currentUser.admin) return;
+      var email = adminUserSelect.value;
+      var target = null;
+      for (var i = 0; i < adminUsers.length; i++){
+        if (adminUsers[i].email === email) { target = adminUsers[i]; break; }
+      }
+      if (!target || email === String(currentUser.email || '').toLowerCase()) return;
+      if (!window.confirm('Permanently remove ' + target.name + ' (' + email + ') from registered users? Historical records will remain.')) return;
+      adminDeleteUserButton.disabled = true;
+      adminUsersStatus.textContent = 'Deleting user...';
+      SRRCAuth.call('auth', 'adminDeleteUser', { email: email })
+        .then(function(){
+          loadAdminUsers('', 'User deleted.');
+        }).catch(function(error){
+          adminUsersStatus.textContent = error.message;
+        }).then(function(){
+          adminDeleteUserButton.disabled = false;
+        });
+    });
+
+    document.getElementById('addUserAction').addEventListener('click', function(){
+      if (!currentUser || !currentUser.admin) return;
+      addUserForm.reset();
+      document.getElementById('addUserPin').value = '';
+      addUserSubmit.disabled = true;
+      addUserStatus.textContent = '';
+      addUserDialog.showModal();
+    });
+
+    document.getElementById('generateNewPin').addEventListener('click', function(){
+      try {
+        document.getElementById('addUserPin').value = generateClientPin();
+        addUserSubmit.disabled = false;
+        addUserStatus.textContent = 'PIN generated. Copy it before closing this dialog.';
+      } catch (error) {
+        addUserStatus.textContent = error.message;
+      }
+    });
+
+    addUserForm.addEventListener('submit', function(event){
+      event.preventDefault();
+      if (!currentUser || !currentUser.admin){
+        addUserStatus.textContent = 'Only admins can add users.';
+        return;
+      }
+      addUserSubmit.disabled = true;
+      addUserStatus.textContent = 'Adding user...';
+      SRRCAuth.call('auth', 'adminAddUser', {
+        name: document.getElementById('newUserName').value,
+        email: document.getElementById('newUserEmail').value,
+        designation: document.getElementById('newUserDesignation').value,
+        active: document.getElementById('newUserActive').checked,
+        pin: document.getElementById('addUserPin').value
+      }).then(function(result){
+        addUserStatus.textContent = 'User added. Copy the generated PIN above before closing.';
+        loadAdminUsers(result.user.email, 'User added.');
+      }).catch(function(error){
+        addUserStatus.textContent = error.message;
+        addUserSubmit.disabled = false;
       });
     });
 
     document.getElementById('closeManageUsers').addEventListener('click', function(){
       manageUsersDialog.close();
     });
+    document.getElementById('closeAddUser').addEventListener('click', function(){
+      addUserDialog.close();
+    });
     manageUsersDialog.addEventListener('close', function(){
-      adminPinForm.reset();
+      adminProfileForm.reset();
+      adminProfileForm.hidden = true;
       adminUserInfo.textContent = '';
+      adminUsersStatus.textContent = '';
+    });
+    addUserDialog.addEventListener('close', function(){
+      addUserForm.reset();
+      document.getElementById('addUserPin').value = '';
+      addUserSubmit.disabled = true;
+      addUserStatus.textContent = '';
     });
 
     document.getElementById('cancelSignOut').addEventListener('click', function(){
