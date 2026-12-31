@@ -418,6 +418,7 @@
     border-radius:50%;
     cursor:pointer;
     backdrop-filter:blur(4px);
+    transition:color .18s ease, border-color .18s ease, background .18s ease, transform .18s ease;
   }
   body.authed #siteMenuButton{ display:flex; }
   #siteMenuButton:hover{ color:var(--amber); border-color:var(--amber); }
@@ -436,7 +437,11 @@
     border:0;
     border-right:1px solid var(--amber);
     box-shadow:12px 0 40px rgba(0,0,0,0.4);
+    transform:translateX(-100%);
+    transition:transform .28s cubic-bezier(.22,1,.36,1), opacity .24s ease, display .28s allow-discrete, overlay .28s allow-discrete;
   }
+  #siteMenu[open]{ transform:translateX(0); }
+  #siteMenu:not([open]){ transform:translateX(-100%); }
   #siteMenu::backdrop{
     background:rgba(0,0,0,0.72);
     -webkit-backdrop-filter:blur(4px);
@@ -459,8 +464,9 @@
     border:1px solid var(--ink-600);
     border-radius:50%;
     cursor:pointer;
+    transition:color .18s ease, border-color .18s ease, background .18s ease, transform .18s ease;
   }
-  .site-menu-close:hover{ color:var(--amber); border-color:var(--amber); }
+  .site-menu-close:hover{ color:var(--amber); border-color:var(--amber); transform:rotate(90deg); }
   .site-menu-close:focus-visible{ outline:2px solid var(--amber); outline-offset:3px; }
   .site-menu-nav a{
     display:block;
@@ -473,7 +479,9 @@
     letter-spacing:0.08em;
     text-decoration:none;
     text-transform:uppercase;
+    transition:color .18s ease, background .18s ease, border-color .18s ease, transform .18s ease;
   }
+  .site-menu-nav a:hover{ transform:translateX(3px); border-color:var(--amber); }
   .site-menu-nav a[aria-current="page"]{
     color:var(--amber);
     border-color:var(--amber);
@@ -585,6 +593,7 @@
   }
   #userchip:focus-visible{ outline:2px solid var(--amber); outline-offset:3px; }
   #signOutDialog, #profileDialog, #accountDialog, #manageUsersDialog, #addUserDialog{
+    position:relative;
     width:min(92vw, 340px);
     max-height:calc(100vh - 32px);
     overflow:auto;
@@ -592,6 +601,19 @@
     color:var(--paper); background:var(--ink-700);
     border:1px solid var(--amber); border-radius:var(--radius);
     box-shadow:0 20px 40px -20px rgba(0,0,0,0.8);
+  }
+  dialog{
+    opacity:0;
+    transform:translateY(12px) scale(.98);
+    transition:opacity .24s ease, transform .24s ease, display .24s allow-discrete, overlay .24s allow-discrete;
+  }
+  dialog[open]{ opacity:1; transform:translateY(0) scale(1); }
+  dialog:not([open]){ opacity:0; transform:translateY(12px) scale(.98); }
+  dialog::backdrop{ background:rgba(0,0,0,0); transition:background-color .24s ease; }
+  dialog[open]::backdrop{ background:rgba(0,0,0,.72); }
+  @starting-style{
+    dialog[open]{ opacity:0; transform:translateY(12px) scale(.98); }
+    dialog[open]::backdrop{ background:rgba(0,0,0,0); }
   }
   #signOutDialog::backdrop, #profileDialog::backdrop, #accountDialog::backdrop, #manageUsersDialog::backdrop, #addUserDialog::backdrop{
     background:rgba(0,0,0,0.78);
@@ -612,17 +634,29 @@
     display:flex; justify-content:center; gap:12px;
     margin-top:22px;
   }
-  .signout-actions button, .profile-actions button, .account-close, .admin-close{
+  .signout-actions button, .profile-actions button{
     min-height:42px; padding:8px 14px;
     background:transparent; border:1px solid var(--ink-600);
     border-radius:999px; color:var(--paper); cursor:pointer;
     font:inherit; letter-spacing:0.05em; text-transform:uppercase;
+    transition:color .18s ease, background .18s ease, border-color .18s ease, transform .18s ease;
   }
   #confirmSignOut, #profileSignOut{ color:var(--amber); border-color:var(--amber); }
-  .signout-actions button:hover, .profile-actions button:hover, .account-close:hover, .admin-close:hover{ background:rgba(var(--t-rgb,242,96,12),0.1); }
-  .signout-actions button:focus-visible, .profile-actions button:focus-visible, .account-close:focus-visible, .admin-close:focus-visible{ outline:2px solid var(--amber); outline-offset:3px; }
+  .signout-actions button:hover, .profile-actions button:hover{ background:rgba(var(--t-rgb,242,96,12),0.1); border-color:var(--amber); transform:translateY(-1px); }
+  .signout-actions button:active, .profile-actions button:active{ transform:scale(.98); }
+  .signout-actions button:focus-visible, .profile-actions button:focus-visible{ outline:2px solid var(--amber); outline-offset:3px; }
   .profile-actions{ flex-direction:column; }
   .profile-actions button{ width:100%; }
+  .dialog-close{
+    position:absolute; top:12px; right:12px; z-index:2;
+    display:grid; place-items:center; width:36px; height:36px; padding:0;
+    color:var(--paper); background:transparent; border:1px solid var(--ink-600);
+    border-radius:50%; cursor:pointer; font:24px/1 'Inter',sans-serif;
+    transition:color .18s ease, background .18s ease, border-color .18s ease, transform .18s ease;
+  }
+  .dialog-close:hover{ color:var(--amber); border-color:var(--amber); background:rgba(var(--t-rgb,242,96,12),0.1); transform:rotate(90deg); }
+  .dialog-close:focus-visible{ outline:2px solid var(--amber); outline-offset:3px; }
+  #signOutDialog h2, #profileDialog h2, #accountDialog h2, #manageUsersDialog h2, #addUserDialog h2{ padding:0 28px; }
   .account-details{ margin:16px 0; display:grid; gap:12px; }
   .account-details div{ display:grid; gap:3px; }
   .account-details dt{ color:var(--paper-dim); font:10px 'IBM Plex Mono',monospace; letter-spacing:0.08em; text-transform:uppercase; }
@@ -640,15 +674,20 @@
     min-height:42px; margin-top:8px; padding:8px 14px; color:var(--amber);
     background:transparent; border:1px solid var(--amber); border-radius:999px;
     cursor:pointer; font:inherit; letter-spacing:0.05em; text-transform:uppercase;
+    transition:color .18s ease, background .18s ease, transform .18s ease;
   }
+  .admin-user-form button:hover:not(:disabled){ background:rgba(var(--t-rgb,242,96,12),0.1); transform:translateY(-1px); }
+  .admin-user-form button:active:not(:disabled){ transform:scale(.98); }
   .admin-user-form button:disabled{ opacity:0.6; cursor:wait; }
   .admin-user-actions{ display:flex; justify-content:center; margin-top:14px; }
   .admin-user-actions button, .admin-generate-pin{
     min-height:40px; padding:8px 14px; color:var(--paper); background:transparent;
     border:1px solid var(--ink-600); border-radius:999px; cursor:pointer;
     font:inherit; letter-spacing:0.05em; text-transform:uppercase;
+    transition:color .18s ease, background .18s ease, border-color .18s ease, transform .18s ease;
   }
-  .admin-user-actions button:hover, .admin-generate-pin:hover{ color:var(--amber); border-color:var(--amber); }
+  .admin-user-actions button:hover, .admin-generate-pin:hover{ color:var(--amber); border-color:var(--amber); background:rgba(var(--t-rgb,242,96,12),0.1); transform:translateY(-1px); }
+  .admin-user-actions button:active, .admin-generate-pin:active{ transform:scale(.98); }
   .admin-user-actions button:focus-visible, .admin-generate-pin:focus-visible{ outline:2px solid var(--amber); outline-offset:2px; }
   .admin-checkbox-label{ display:flex; align-items:center; gap:10px; }
   .admin-checkbox-label input{ width:18px; min-height:18px; accent-color:var(--amber); }
@@ -658,8 +697,17 @@
   #adminDeleteUserButton:hover{ background:rgba(255,80,80,0.1); }
   #adminUsersStatus:empty{ display:none; }
   #adminUserInfo, #adminUsersStatus{ min-height:1.5em; margin-top:10px; text-align:left; }
-  .account-close, .admin-close{ display:block; margin:18px auto 0; }
   #addUserDialog{ width:min(92vw, 440px); max-height:calc(100vh - 32px); overflow:auto; }
+  @media (prefers-reduced-motion:reduce){
+    dialog, dialog::backdrop, #siteMenuButton, .site-menu-close, .site-menu-nav a,
+    .signout-actions button, .profile-actions button, .dialog-close,
+    .admin-user-form button, .admin-user-actions button, .admin-generate-pin{
+      transition:none!important;
+    }
+    .site-menu-close:hover, .site-menu-nav a:hover, .signout-actions button:hover,
+    .profile-actions button:hover, .dialog-close:hover, .admin-user-form button:hover,
+    .admin-user-actions button:hover, .admin-generate-pin:hover{ transform:none; }
+  }
 </style>
 </head>
 <body class="locked">
@@ -768,28 +816,27 @@
   </footer>
 
   <dialog id="profileDialog" aria-labelledby="profileTitle">
+    <button type="button" class="dialog-close" id="closeProfile" aria-label="Close profile">&times;</button>
     <h2 id="profileTitle">Profile</h2>
-    <p>Choose an account action.</p>
     <div class="profile-actions">
       <button type="button" id="accountAction">Account</button>
-      <button type="button" id="themeAction">Theme</button>
       <button type="button" id="manageUsersButton" hidden>Manage users</button>
       <button type="button" id="profileSignOut">Sign out</button>
     </div>
-    <button type="button" class="account-close" id="closeProfile">Close</button>
   </dialog>
 
   <dialog id="accountDialog" aria-labelledby="accountTitle">
+    <button type="button" class="dialog-close" id="closeAccount" aria-label="Close account details">&times;</button>
     <h2 id="accountTitle">Account</h2>
     <dl class="account-details">
       <div><dt>Name</dt><dd id="accountName"></dd></div>
       <div><dt>Email</dt><dd id="accountEmail"></dd></div>
       <div><dt>Designation</dt><dd id="accountDesignation"></dd></div>
     </dl>
-    <button type="button" class="account-close" id="closeAccount">Close</button>
   </dialog>
 
   <dialog id="manageUsersDialog" aria-labelledby="manageUsersTitle">
+    <button type="button" class="dialog-close" id="closeManageUsers" aria-label="Close user management">&times;</button>
     <h2 id="manageUsersTitle">Manage users</h2>
     <p>ADMIN SUPERPOWER</p>
     <div class="admin-user-actions">
@@ -820,10 +867,10 @@
       <button type="submit" id="adminSaveUserButton">Save profile</button>
       <button type="button" id="adminDeleteUserButton">Delete user</button>
     </form>
-    <button type="button" class="admin-close" id="closeManageUsers">Close</button>
   </dialog>
 
   <dialog id="addUserDialog" aria-labelledby="addUserTitle">
+    <button type="button" class="dialog-close" id="closeAddUser" aria-label="Close add user">&times;</button>
     <h2 id="addUserTitle">Add user</h2>
     <p>TO THE PORTAL</p>
     <p id="addUserStatus" role="status"></p>
@@ -845,10 +892,10 @@
       </div>
       <button type="submit" id="addUserSubmit" disabled>Add user</button>
     </form>
-    <button type="button" class="admin-close" id="closeAddUser">Close</button>
   </dialog>
 
   <dialog id="signOutDialog" aria-labelledby="signOutTitle">
+    <button type="button" class="dialog-close" id="closeSignOut" aria-label="Close sign out prompt">&times;</button>
     <h2 id="signOutTitle">Sign out?</h2>
     <p>Would you like to sign out of your account?</p>
     <div class="signout-actions">
@@ -1367,11 +1414,6 @@
       accountDialog.close();
     });
 
-    document.getElementById('themeAction').addEventListener('click', function(){
-      profileDialog.close();
-      SRRCTheme.next();
-    });
-
     document.getElementById('profileSignOut').addEventListener('click', function(){
       profileDialog.close();
       signOutDialog.showModal();
@@ -1594,6 +1636,10 @@
     });
 
     document.getElementById('cancelSignOut').addEventListener('click', function(){
+      signOutDialog.close();
+    });
+
+    document.getElementById('closeSignOut').addEventListener('click', function(){
       signOutDialog.close();
     });
 
