@@ -41,22 +41,29 @@ h1{font:600 21px/1.15 "Science Gothic",Inter,sans-serif;letter-spacing:.01em;mar
 .viewer-profile strong{font-size:13px;font-weight:600}
 .viewer-profile span{font:400 10px/1.4 "IBM Plex Mono",monospace;color:var(--dim)}
 .nav-foot{margin-top:auto;padding:12px 8px 0;font:400 11px "IBM Plex Mono",monospace;color:var(--dim);overflow-wrap:anywhere}
-.column-settings{margin:14px 4px 0;padding:10px;border:1px solid var(--ink6);border-radius:8px;min-width:0}
-.column-settings legend{padding:0 5px;color:var(--amber);font:500 10px "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase}
+.column-settings{margin:8px 4px 0;padding:0;border:1px solid var(--ink6);border-radius:8px;min-width:0}
+.drawer-section>summary{padding:10px 12px;color:var(--amber);font:500 10px "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;list-style:none}
+.drawer-section>summary::-webkit-details-marker{display:none}
+.drawer-section>summary::after{content:"+";float:right;color:var(--dim);font-size:14px;line-height:10px}
+.drawer-section[open]>summary::after{content:"−"}
+.drawer-section-content{padding:0 8px 10px}
 .column-options{display:grid;gap:6px}
 .column-option{display:flex;align-items:center;gap:8px;color:#fff;font-size:12px}
 .column-option input[type=checkbox]{width:16px;min-width:16px;min-height:16px;height:16px;margin:0;accent-color:var(--amber)}
 #columnStatus{display:block;min-height:1.4em;margin-top:8px;color:var(--dim);font:400 10px "IBM Plex Mono",monospace}
-.stats{display:grid;gap:8px;margin:14px 4px 0}
-.stat{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--ink7);color:#fff;border:1px solid var(--ink6);border-radius:8px;padding:8px 12px;font-weight:500;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 4px 14px}
+.stat{display:grid;justify-items:center;gap:4px;background:var(--ink7);color:#fff;border:1px solid var(--ink6);border-radius:8px;padding:9px 8px;font-weight:500;font-size:11px;text-align:center}
 .stat b{font:600 18px/1 "Archivo",sans-serif;color:var(--amber)}
-#availability{display:grid;gap:12px;margin:12px 4px}
-.availability-group{display:grid;gap:5px}
-.availability-group h3{margin:0;color:var(--dim);font:500 10px "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase}
-.availability-list{margin:0;color:#fff;font-size:12px;overflow-wrap:anywhere}
+#availability{display:grid;gap:10px;margin:4px 0}
+.open-slot{padding:8px;background:var(--ink7);border:1px solid var(--ink6);border-radius:7px}
+.open-slot.is-current{border-color:var(--green)}
+.open-slot h3{margin:0 0 6px;color:var(--amber);font:500 10px "IBM Plex Mono",monospace}
+.open-slot.is-current h3{color:var(--green)}
+.open-slot p{margin:3px 0;color:#fff;font-size:11px;overflow-wrap:anywhere}
+.open-slot p span{color:var(--dim);font:500 9px "IBM Plex Mono",monospace;text-transform:uppercase}
 .availability-note{margin:0;color:var(--dim);font:400 10px/1.5 "IBM Plex Mono",monospace}
-.assignment-btn{width:100%;margin:10px 0 0;padding:9px 10px;background:var(--ink7);border:1px solid var(--ink6);border-radius:8px;color:#fff;font:500 12px Inter,sans-serif;text-align:left;cursor:pointer}
-.assignment-btn:hover{border-color:var(--amber);color:var(--amber)}
+.drawer-action{width:calc(100% - 8px);margin:8px 4px 0;padding:9px 10px;background:var(--ink7);border:1px solid var(--ink6);border-radius:8px;color:#fff;font:500 12px Inter,sans-serif;text-align:left;cursor:pointer}
+.drawer-action:hover{border-color:var(--amber);color:var(--amber)}
 #src{display:block;margin-top:8px;font:400 11px "IBM Plex Mono",monospace;color:var(--dim)}
 .floating-actions{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:25;display:flex;align-items:center;gap:4px;max-width:calc(100vw - 16px);overflow-x:auto;padding:7px;background:var(--ink7);border:1.5px solid var(--ink6);border-radius:999px;box-shadow:0 6px 24px rgba(0,0,0,.35);transform:translateX(-50%)}
 .float-btn{width:42px;height:42px;display:grid;place-items:center;flex:none;padding:0;background:transparent;border:0;border-radius:50%;cursor:pointer;color:var(--dim);text-decoration:none;transition:transform .16s ease,background .16s ease,color .16s ease}
@@ -68,12 +75,12 @@ h1{font:600 21px/1.15 "Science Gothic",Inter,sans-serif;letter-spacing:.01em;mar
 .time-filter svg{width:20px;height:20px}
 .time-filter span{position:absolute;bottom:4px;left:0;right:0;text-align:center;font:500 8px/1 "IBM Plex Mono",monospace;letter-spacing:.02em}
 .float-btn:disabled{opacity:.35;cursor:not-allowed}
-.seg{display:flex;flex-wrap:wrap;border:1.5px solid var(--ink6);border-radius:8px;overflow:hidden}
-.seg button{font:600 14px Inter,sans-serif;color:#fff;background:var(--ink7);border:0;border-right:1.5px solid var(--ink6);padding:0 14px;min-height:40px;cursor:pointer;white-space:nowrap}
-.seg button:last-child{border-right:0}
-.seg button:hover{background:#1f1f1f}
-.seg button[aria-pressed="true"]{background:var(--amber);color:#000}
-.fl{display:inline-flex;margin:0 0 14px}
+.case-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.case-filter{position:relative;display:grid;justify-items:center;align-content:center;gap:3px;min-width:0;min-height:54px;padding:6px;background:var(--ink7);border:1.5px solid var(--ink6);border-radius:10px;color:var(--dim);cursor:pointer}
+.case-filter:hover{border-color:var(--amber);color:var(--amber)}
+.case-filter[aria-pressed="true"]{background:rgba(var(--t-rgb,242,96,12),.16);border-color:var(--amber);color:var(--amber)}
+.case-filter svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.case-filter b{font:500 9px "IBM Plex Mono",monospace}
 input,select{font:inherit;color:#fff;background:var(--ink7);border:1.5px solid var(--ink6);border-radius:8px;padding:8px 12px;min-height:40px;min-width:150px;width:100%}
 input::placeholder{color:var(--dim)}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
@@ -138,6 +145,10 @@ footer{max-width:1100px;margin:0 auto;padding:0 20px 30px;text-align:center;font
 .link-existing input{width:16px;min-width:16px;min-height:16px;height:16px;margin:2px 0 0;accent-color:var(--amber)}
 .assignment-remove{min-height:40px;padding:6px 9px;background:var(--ink8);border:1px solid var(--ink6);border-radius:8px;color:var(--dim);cursor:pointer}
 .assignment-remove:hover{border-color:#ef4444;color:#ef4444}
+.manage-days{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.manage-day{display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,.7fr);gap:6px}
+.manage-day label{grid-column:1/-1;color:var(--dim);font:500 10px "IBM Plex Mono",monospace;text-transform:uppercase}
+.manage-fields select,.manage-fields input{min-width:0}
 .dialog-status{min-height:1.4em;margin-top:10px!important;color:var(--amber)!important}
 .session-edit{min-height:30px;padding:3px 8px}
 .filter-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
@@ -161,14 +172,16 @@ footer{max-width:1100px;margin:0 auto;padding:0 20px 30px;text-align:center;font
 <div id="scrim" aria-hidden="true"></div>
 <nav id="drawer" aria-label="Schedule menu">
   <div class="drawer-brand">Schedule</div>
-  <div class="drawer-brand">Available this slot</div>
-  <div id="availability" tabindex="-1" aria-live="polite"></div>
-  <button class="assignment-btn" id="assignmentBtn" type="button" hidden>Manage reusable assignments</button>
-  <div class="nav-sep"></div>
   <div class="drawer-brand">Schedule counts</div>
   <div class="stats" id="stats"></div>
-  <fieldset class="column-settings" id="columnSettings" hidden>
-    <legend>Columns for everyone</legend>
+  <details class="drawer-section" id="openSection">
+    <summary>Open</summary>
+    <div class="drawer-section-content" id="availability" aria-live="polite"></div>
+  </details>
+  <button class="drawer-action" id="manageBtn" type="button" hidden>Manage schedules</button>
+  <button class="drawer-action" id="assignmentBtn" type="button" hidden>Manage reusable assignments</button>
+  <details class="drawer-section column-settings" id="columnSettings" hidden>
+    <summary>Columns for everyone</summary>
     <div class="column-options">
       <label class="column-option"><input type="checkbox" data-column="slot">Slot number</label>
       <label class="column-option"><input type="checkbox" data-column="room">Room</label>
@@ -181,7 +194,7 @@ footer{max-width:1100px;margin:0 auto;padding:0 20px 30px;text-align:center;font
       <label class="column-option"><input type="checkbox" data-column="faculty">Faculty</label>
     </div>
     <span id="columnStatus" role="status"></span>
-  </fieldset>
+  </details>
   <div class="nav-foot">
     <span id="src"></span>
     <div class="viewer-profile" aria-live="polite">
@@ -196,6 +209,10 @@ footer{max-width:1100px;margin:0 auto;padding:0 20px 30px;text-align:center;font
   <button class="float-btn" type="button" data-t="therapy" aria-label="Therapy schedule" title="Therapy" aria-pressed="true">
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v5m8-5v5"/></svg>
   </button>
+  <button class="float-btn time-filter" id="timeFilter" type="button" aria-label="Time filter: All" aria-pressed="false" title="Time filter: All">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+    <span id="timeFilterLabel">ALL</span>
+  </button>
   <button class="float-btn" type="button" data-t="adl" aria-label="ADL schedule" title="ADL" aria-pressed="false">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg>
   </button>
@@ -207,10 +224,6 @@ footer{max-width:1100px;margin:0 auto;padding:0 20px 30px;text-align:center;font
   </a>
   <button class="float-btn" id="reload" type="button" aria-label="Refresh schedule" title="Refresh">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5"/><path d="M4 17v-5h5"/><path d="M5.64 9a7 7 0 0 1 11.6-2.6L20 12M4 12l2.76 5.6A7 7 0 0 0 18.36 15"/></svg>
-  </button>
-  <button class="float-btn time-filter" id="timeFilter" type="button" aria-label="Time filter: All" aria-pressed="false" title="Time filter: All">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-    <span id="timeFilterLabel">ALL</span>
   </button>
   <button class="float-btn" id="filterBtn" type="button" aria-label="Filter schedule" aria-haspopup="dialog" aria-controls="filterDialog" aria-pressed="false" title="Filter">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6.5 7.5V19l-3 1v-7.5L4 5Z"/></svg>
@@ -241,6 +254,19 @@ footer{max-width:1100px;margin:0 auto;padding:0 20px 30px;text-align:center;font
     </div>
     <p class="dialog-status" id="editSessionStatus" role="status"></p>
     <div class="filter-actions"><button type="button" data-dialog-close>Cancel</button><button id="saveSession" type="submit">Save changes</button></div>
+  </form>
+</dialog>
+<dialog class="filter-dialog edit-dialog" id="manageDialog" aria-labelledby="manageTitle">
+  <form id="manageForm">
+    <h2 id="manageTitle">Manage schedules</h2>
+    <p>Add, edit, swap, or remove entries without deleting the fixed schedule rows.</p>
+    <div class="edit-fields">
+      <div class="edit-field"><label for="manageType">Schedule</label><select id="manageType"><option value="therapy">Therapy</option><option value="adl">ADL</option><option value="cases">Case presentations</option></select></div>
+      <div class="edit-field"><label for="manageOperation">Action</label><select id="manageOperation"><option value="add">Add</option><option value="edit">Edit</option><option value="swap">Swap</option><option value="remove">Remove</option></select></div>
+    </div>
+    <div class="manage-fields edit-fields" id="manageFields"></div>
+    <p class="dialog-status" id="manageStatus" role="status"></p>
+    <div class="filter-actions"><button type="button" data-dialog-close>Cancel</button><button id="manageSubmit" type="submit">Apply</button></div>
   </form>
 </dialog>
 <dialog class="filter-dialog edit-dialog" id="assignmentDialog" aria-labelledby="assignmentTitle">
@@ -279,6 +305,8 @@ var columnDefaults = { slot: false, room: true, area: true, patient: true, pgLea
 var columns = Object.assign({}, columnDefaults);
 var resources = { pgAssistants: [], pgLeads: [], interns: [], faculties: [] };
 var st = { tab: 'therapy', q: '', f: 'All', time: 'all' };
+var daytimeFilterInitialized = false;
+var timeFilterTouched = false;
 var editingSession = null;
 var assignmentBusy = false;
 var esc = function(s){ return String(s === null || s === undefined ? '' : s).replace(/[&<>"]/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]; }); };
@@ -385,6 +413,12 @@ function vTherapy(d){
     if (!g || g.sec !== r.section || g.time !== r.time){ g = { sec: r.section, time: r.time, rows: [] }; gs.push(g); }
     g.rows.push(r);
   });
+  gs.forEach(function(g){
+    g.rows.sort(function(a, b){
+      var nameOrder = String(a.patient).toLowerCase().localeCompare(String(b.patient).toLowerCase());
+      return nameOrder || Number(a.row) - Number(b.row);
+    });
+  });
   var titleIsDate = /^\d{4}-\d{2}-\d{2}(?:$|T|\s)|^\d{1,2}\/\d{1,2}\/\d{4}$/.test(d.title || '');
   var h = d.title && !titleIsDate ? '<p class="sub">' + esc(d.title) + '</p>' : '';
   var sec;
@@ -417,8 +451,16 @@ function vADL(d){
 function vCases(d){
   var all = d.rows;
   var n = function(s){ return all.filter(function(r){ return s === 'All' || cls(r.status) === s; }).length; };
-  var chips = '<div class="seg fl">' + ['All', 'Pending', 'Completed', 'Moved'].map(function(s){
-    return '<button aria-pressed="' + (st.f === s) + '" data-f="' + s + '">' + s + ' (' + n(s) + ')</button>';
+  var icons = {
+    All: '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/>',
+    Pending: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    Completed: '<circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/>',
+    Moved: '<path d="M4 12h15"/><path d="m13 6 6 6-6 6"/><path d="M4 6v12"/>'
+  };
+  var chips = '<div class="case-filters" role="group" aria-label="Filter case presentations">' + ['All', 'Pending', 'Completed', 'Moved'].map(function(s){
+    return '<button class="case-filter" type="button" aria-label="' + s + ' cases: ' + n(s) + '" title="' + s +
+      '" aria-pressed="' + (st.f === s) + '" data-f="' + s + '"><svg viewBox="0 0 24 24" aria-hidden="true">' +
+      icons[s] + '</svg><b>' + n(s) + '</b></button>';
   }).join('') + '</div>';
   var rows = all.filter(function(r){ return (st.f === 'All' || cls(r.status) === st.f) && has(r.student, r.pres); });
   if (!rows.length) return chips + empty();
@@ -466,6 +508,7 @@ function setViewerProfile(viewer){
   isAdmin = !!viewer.admin;
   $('#columnSettings').hidden = !isAdmin;
   $('#assignmentBtn').hidden = !isAdmin;
+  $('#manageBtn').hidden = !isAdmin;
   if (isAdmin) syncColumnControls();
 }
 
@@ -483,7 +526,15 @@ function updateTimeFilter(){
   $('#timeFilter').disabled = st.tab !== 'therapy';
 }
 
+function initDaytimeFilter(){
+  if (daytimeFilterInitialized) return;
+  if (!D) return;
+  daytimeFilterInitialized = true;
+  if (!timeFilterTouched) st.time = scheduleCurrentMinutes() >= 12 * 60 ? 'afternoon' : 'forenoon';
+}
+
 function render(){
+  initDaytimeFilter();
   document.querySelectorAll('[data-t]').forEach(function(b){
     b.setAttribute('aria-pressed', String(b.dataset.t === st.tab));
   });
@@ -515,19 +566,26 @@ function updateAvailability(){
     return;
   }
   var sessions = D && D.therapy && D.therapy.sessions || [];
+  var emptySlots = D && D.therapy && D.therapy.emptySlots || [];
   var groups = [];
-  sessions.forEach(function(session){
-    var group = groups[groups.length - 1];
-    if (!group || group.section !== session.section || group.time !== session.time){
-      group = { sec: session.section, section: session.section, time: session.time, sessions: [] };
+  function addGroup(slot, session){
+    var group = groups.filter(function(item){ return item.section === slot.section && item.time === slot.time; })[0];
+    if (!group){
+      group = { sec: slot.section, section: slot.section, time: slot.time, sessions: [] };
       groups.push(group);
     }
-    group.sessions.push(session);
+    if (session) group.sessions.push(session);
+  }
+  sessions.forEach(function(session){ addGroup(session, session); });
+  emptySlots.forEach(function(slot){ addGroup(slot, null); });
+  groups.sort(function(a, b){
+    var sectionOrder = String(a.section).localeCompare(String(b.section));
+    return sectionOrder || scheduleMinutes(a.time, a.section) - scheduleMinutes(b.time, b.section);
   });
   var active = groups.filter(isCurrentBlock);
-  var engagedStudents = {};
-  var engagedFaculty = {};
-  active.forEach(function(group){
+  function availableFor(group){
+    var engagedStudents = {};
+    var engagedFaculty = {};
     group.sessions.forEach(function(session){
       [assignedPerson(session.pgLead), assignedPerson(session.pgAst), assignedPerson(session.intLead), assignedPerson(session.intAst)].forEach(function(name){
         if (name) engagedStudents[name.toLowerCase()] = true;
@@ -535,26 +593,35 @@ function updateAvailability(){
       var faculty = assignedPerson(session.faculty);
       if (faculty) engagedFaculty[faculty.toLowerCase()] = true;
     });
-  });
-  function free(list, engaged){
-    return list.filter(function(name){ return !engaged[String(name).toLowerCase()]; });
+    function free(list, engaged){
+      return list.filter(function(name){ return !engaged[String(name).toLowerCase()]; });
+    }
+    return {
+      pgLeads: free(resources.pgLeads, engagedStudents),
+      pgAssistants: free(resources.pgAssistants, engagedStudents),
+      interns: free(resources.interns, engagedStudents),
+      faculties: free(resources.faculties, engagedFaculty)
+    };
   }
   function names(list){
     return list.length ? list.map(esc).join(', ') : 'None';
   }
   var noteText = active.length ? 'Current: ' + active.map(function(group){
     return group.time + (group.section ? ' · ' + group.section.toLowerCase() : '');
-  }).join('; ') : (sessions.length ? 'No active slot; no roster members are assigned.' : 'No therapy slots are available.');
-  var pgLeadsFree = free(resources.pgLeads, engagedStudents);
-  var pgAssistantsFree = free(resources.pgAssistants, engagedStudents);
-  var internFree = free(resources.interns, engagedStudents);
-  var facultyFree = free(resources.faculties, engagedFaculty);
-  $('#availability').innerHTML =
-    '<div class="availability-group"><h3>PG leads · free</h3><p class="availability-list">' + names(pgLeadsFree) + '</p></div>' +
-    '<div class="availability-group"><h3>PG assistants · free</h3><p class="availability-list">' + names(pgAssistantsFree) + '</p></div>' +
-    '<div class="availability-group"><h3>Interns · free</h3><p class="availability-list">' + names(internFree) + '</p></div>' +
-    '<div class="availability-group"><h3>Faculty · free</h3><p class="availability-list">' + names(facultyFree) + '</p></div>' +
-    '<p class="availability-note">' + esc(noteText) + '</p>';
+  }).join('; ') : (sessions.length || emptySlots.length ? 'No active slot; no roster members are assigned.' : 'No therapy slots are available.');
+  var ordered = active.concat(groups.filter(function(group){ return !isCurrentBlock(group); }));
+  var content = ordered.map(function(group){
+    var available = availableFor(group);
+    var current = isCurrentBlock(group);
+    return '<section class="open-slot' + (current ? ' is-current' : '') + '"><h3>' + esc(group.time) + ' · ' +
+      esc(group.section.toLowerCase()) + (current ? ' · Now' : '') + '</h3>' +
+      '<p><span>PG lead</span> ' + names(available.pgLeads) + '</p>' +
+      '<p><span>PG assistant</span> ' + names(available.pgAssistants) + '</p>' +
+      '<p><span>Interns</span> ' + names(available.interns) + '</p>' +
+      '<p><span>Faculty</span> ' + names(available.faculties) + '</p></section>';
+  }).join('');
+  $('#availability').innerHTML = '<p class="availability-note">' + esc(noteText) + '</p>' +
+    (content || '<p class="availability-note">No therapy timeslots are available.</p>');
 }
 
 function assignmentOptions(role, selected){
@@ -733,6 +800,221 @@ function removeAssignment(button){
   persistAssignments(requested, false, false);
 }
 
+function managementRows(type, operation){
+  var data = D && D[type] || {};
+  if (operation === 'add'){
+    if (type === 'therapy') return data.emptySlots || [];
+    var emptyRows = data.emptyRows || [];
+    if (emptyRows.length) return emptyRows;
+    var nextRow = Number(data.nextRow);
+    if (!nextRow) nextRow = (data.rows || []).reduce(function(max, row){ return Math.max(max, Number(row.row) || 1); }, 1) + 1;
+    return [{ row: nextRow }];
+  }
+  return data.sessions && type === 'therapy' ? data.sessions : data.rows || [];
+}
+
+function managementRowLabel(type, row){
+  if (type === 'therapy'){
+    return [row.section && row.section.toLowerCase(), row.time, 'slot ' + row.slot, row.patient].filter(Boolean).join(' · ');
+  }
+  if (type === 'adl') return [row.patient, row.room && 'room ' + row.room].filter(Boolean).join(' · ');
+  return [row.student, row.pres, fmtDate(row.date)].filter(Boolean).join(' · ');
+}
+
+function managementExpected(type, row){
+  if (type === 'therapy') return {
+    patient: row.patient || '', slot: row.slot || '', room: row.room || '', area: row.area || '',
+    pgLead: row.pgLead || '', pgAst: row.pgAst || '', intLead: row.intLead || '',
+    intAst: row.intAst || '', faculty: row.faculty || ''
+  };
+  if (type === 'adl') return {
+    patient: row.patient || '', room: row.room || '',
+    days: (row.days || []).map(function(cell){ return cell ? [cell.activity, cell.time].filter(Boolean).join(' ') : ''; })
+  };
+  return {
+    student: row.student || '', pres: row.pres || '', date: row.date || '',
+    design: row.design || '', status: row.status || '',
+    submitted: row.submitted || '', presented: row.presented || ''
+  };
+}
+
+function managementRowSelect(type, operation, key, label){
+  var rows = managementRows(type, operation);
+  var options = rows.map(function(row){
+    var value = Number(row.row);
+    return '<option value="' + value + '">' + esc(managementRowLabel(type, row) || 'Empty row ' + value) + ' (row ' + value + ')</option>';
+  }).join('');
+  return '<div class="edit-field wide"><label for="' + key + '">' + esc(label) + '</label><select id="' + key +
+    '" data-manage="' + key + '" required>' + options + '</select></div>';
+}
+
+function managementTextField(key, label, value, required, type){
+  var inputType = type || 'text', id = 'manage-' + key;
+  return '<div class="edit-field"><label for="' + id + '">' + esc(label) + '</label><input id="' + id + '" data-manage="' + key + '" type="' + inputType +
+    '" value="' + esc(value || '') + '"' + (required ? ' required' : '') + '></div>';
+}
+
+function managementStaffField(key, label, role, value){
+  var id = 'manage-' + key;
+  return '<div class="edit-field"><label for="' + id + '">' + esc(label) + '</label><select id="' + id + '" data-manage="' + key + '">' +
+    assignmentOptions(role, value || '') + '</select></div>';
+}
+
+function managementDaysFields(row){
+  var days = row && row.days || [];
+  return '<div class="manage-days edit-field wide">' + ['MON','TUE','WED','THU','FRI','SAT'].map(function(day, index){
+    var cell = days[index] || {};
+    return '<div class="manage-day"><label>' + day + '</label><input data-manage="' + day.toLowerCase() +
+      '-activity" aria-label="' + day + ' activity" placeholder="Activity" value="' + esc(cell.activity || '') +
+      '"><input data-manage="' + day.toLowerCase() + '-time" aria-label="' + day +
+      ' time" placeholder="9:00 AM" value="' + esc(cell.time || '') + '"></div>';
+  }).join('') + '</div>';
+}
+
+function renderManageFields(){
+  var type = $('#manageType').value, operation = $('#manageOperation').value;
+  var rows = managementRows(type, operation);
+  var previousRow = $('#row') ? $('#row').value : '';
+  var previousOther = $('#otherRow') ? $('#otherRow').value : '';
+  if (!rows.length){
+    $('#manageFields').innerHTML = '<p class="availability-note">No eligible rows are available for this action.</p>';
+    $('#manageSubmit').disabled = true;
+    return;
+  }
+  $('#manageSubmit').disabled = false;
+  var out = managementRowSelect(type, operation, 'row', operation === 'add' ? 'Empty schedule slot' : 'Schedule row');
+  var selectedRow = rows.filter(function(item){ return String(item.row) === previousRow; })[0];
+  if (operation === 'swap'){
+    out += managementRowSelect(type, operation, 'otherRow', 'Swap with');
+    if (type === 'adl') {
+      out += '<div class="edit-field"><label for="manage-day">Weekday</label><select id="manage-day" data-manage="day">' +
+        ['MON','TUE','WED','THU','FRI','SAT'].map(function(day){ return '<option value="' + day + '">' + day + '</option>'; }).join('') +
+        '</select></div>';
+    }
+    $('#manageFields').innerHTML = out;
+    if (selectedRow) $('#row').value = String(selectedRow.row);
+    var second = $('#otherRow');
+    if (second){
+      var previousOtherExists = Array.prototype.some.call(second.options, function(option){ return option.value === previousOther; });
+      if (previousOtherExists) second.value = previousOther;
+      else if (second.options.length > 1) second.selectedIndex = 1;
+    }
+    return;
+  }
+  if (operation === 'remove'){
+    $('#manageFields').innerHTML = out + '<p class="availability-note">Schedule content will be cleared; the sheet row and fixed time/slot grid will remain.</p>';
+    if (selectedRow) $('#row').value = String(selectedRow.row);
+    return;
+  }
+  $('#manageFields').innerHTML = out;
+  if (selectedRow) $('#row').value = String(selectedRow.row);
+  var row = rows.filter(function(item){ return String(item.row) === $('#row').value; })[0] || rows[0];
+  out = $('#manageFields').innerHTML;
+  if (operation !== 'add'){
+    row = rows.filter(function(item){ return String(item.row) === $('#row').value; })[0] || row;
+  }
+  if (type === 'therapy'){
+    out += managementTextField('patient', 'Patient', row.patient, true);
+    out += managementTextField('room', 'Room', row.room, false);
+    out += managementTextField('area', 'Area', row.area, false);
+    out += managementStaffField('pgLead', 'PG lead', 'PG-LEAD', row.pgLead);
+    out += managementStaffField('pgAst', 'PG assistant', 'PG-AST', row.pgAst);
+    out += managementStaffField('intLead', 'Intern lead', 'INTERN', row.intLead);
+    out += managementStaffField('intAst', 'Intern assistant', 'INTERN', row.intAst);
+    out += managementStaffField('faculty', 'Faculty', 'FACULTY', row.faculty);
+  } else if (type === 'adl'){
+    out += managementTextField('patient', 'Patient', row.patient, true);
+    out += managementTextField('room', 'Room', row.room, false);
+    out += managementDaysFields(operation === 'add' ? null : row);
+  } else {
+    var status = /cancel/i.test(row.status || '') ? 'CANCELLED' : /moved/i.test(row.status || '') ? 'MOVED' : 'PENDING';
+    out += managementTextField('date', 'Date', row.date, false, 'date');
+    out += managementTextField('pres', 'Presentation', row.pres, true);
+    out += managementTextField('student', 'Student', row.student, true);
+    out += managementTextField('design', 'Year / designation', row.design, false);
+    out += '<div class="edit-field"><label for="manage-status">Status</label><select id="manage-status" data-manage="status">' +
+      ['PENDING','MOVED','CANCELLED'].map(function(value){ return '<option value="' + value + '"' + (status === value ? ' selected' : '') + '>' + value + '</option>'; }).join('') +
+      '</select></div>';
+  }
+  $('#manageFields').innerHTML = out;
+}
+
+function openScheduleManager(){
+  if (!isAdmin) return;
+  if ($('#drawer').classList.contains('open')) openMenu(false);
+  $('#manageStatus').textContent = '';
+  $('#manageType').value = st.tab === 'cases' ? 'cases' : st.tab;
+  $('#manageOperation').value = 'add';
+  renderManageFields();
+  $('#manageDialog').showModal();
+}
+
+function managementData(type){
+  function value(key){ var field = $('#manageFields').querySelector('[data-manage="' + key + '"]'); return field ? field.value : ''; }
+  if (type === 'therapy') return {
+    patient: value('patient'), room: value('room'), area: value('area'),
+    pgLead: value('pgLead'), pgAst: value('pgAst'), intLead: value('intLead'), intAst: value('intAst'), faculty: value('faculty')
+  };
+  if (type === 'adl') return {
+    patient: value('patient'), room: value('room'),
+    days: ['mon','tue','wed','thu','fri','sat'].map(function(day){
+      return { activity: value(day + '-activity'), time: value(day + '-time') };
+    })
+  };
+  return { date: value('date'), pres: value('pres'), student: value('student'), design: value('design'), status: value('status') };
+}
+
+function applyManagement(payload, replacements, attempt){
+  payload.replacements = replacements || {};
+  return SRRCAuth.call('schedule', 'manageSchedule', payload).then(function(result){
+    if (!result.requiresResolution) return result;
+    if (attempt >= 8) throw new Error('Staff conflicts remain after several resolution attempts. Review the schedule and try again.');
+    var updated = Object.assign({}, payload.replacements);
+    for (var i = 0; i < result.conflicts.length; i++){
+      var conflict = result.conflicts[i];
+      var choices = conflict.choices || [];
+      var hint = choices.length ? 'Suggested roster names: ' + choices.join(', ') + '. Enter a name or leave blank to unassign.' :
+        'No unused roster names are available. Leave blank to unassign.';
+      var replacement = window.prompt('Swap conflict: ' + conflict.person + ' is assigned more than once in this time slot.\n' +
+        hint + '\nReplace ' + conflict.field + ' on row ' + conflict.row + ' with:', choices[0] || '');
+      if (replacement === null) throw new Error('Swap cancelled; no changes were saved.');
+      updated[conflict.row + ':' + conflict.field] = replacement.trim();
+    }
+    return applyManagement(payload, updated, attempt + 1);
+  });
+}
+
+function submitScheduleManagement(event){
+  event.preventDefault();
+  if (!isAdmin) return;
+  var type = $('#manageType').value, operation = $('#manageOperation').value;
+  var row = Number($('#row').value), selected = managementRows(type, operation).filter(function(item){ return Number(item.row) === row; })[0];
+  if (!selected){ $('#manageStatus').textContent = 'That schedule row is no longer available. Refresh and try again.'; return; }
+  var payload = { type: type, operation: operation, row: row };
+  if (operation !== 'add') payload.expected = managementExpected(type, selected);
+  if (operation === 'add' || operation === 'edit') payload.data = managementData(type);
+  if (operation === 'swap'){
+    var otherRow = Number($('#otherRow').value);
+    var other = managementRows(type, operation).filter(function(item){ return Number(item.row) === otherRow; })[0];
+    if (!other || otherRow === row){ $('#manageStatus').textContent = 'Choose two different schedule rows.'; return; }
+    payload.otherRow = otherRow;
+    payload.otherExpected = managementExpected(type, other);
+    if (type === 'adl') payload.day = $('#manageFields [data-manage="day"]').value;
+  }
+  if (operation === 'remove' && !window.confirm('Clear this schedule entry? The row and time grid will remain.')) return;
+  var submit = $('#manageSubmit');
+  submit.disabled = true;
+  $('#manageStatus').textContent = operation === 'swap' ? 'Checking the swap…' : 'Saving schedule changes…';
+  applyManagement(payload, {}, 0).then(function(){
+    $('#manageStatus').textContent = 'Saved.';
+    $('#manageDialog').close();
+    return load();
+  }).catch(function(error){
+    if (error.code === 'AUTH'){ SRRCAuth.redirectToLogin(); return; }
+    $('#manageStatus').textContent = 'Could not save: ' + error.message;
+  }).then(function(){ submit.disabled = false; });
+}
+
 /* ---------- loading ---------- */
 function load(){
   var btn = $('#reload');
@@ -819,6 +1101,13 @@ $('#filterBtn').addEventListener('click', function(){ $('#filterDialog').showMod
 $('#editSessionForm').addEventListener('submit', saveSession);
 $('#assignmentForm').addEventListener('submit', submitNewAssignment);
 $('#assignmentBtn').addEventListener('click', openAssignmentEditor);
+$('#manageBtn').addEventListener('click', openScheduleManager);
+$('#manageForm').addEventListener('submit', submitScheduleManagement);
+$('#manageType').addEventListener('change', renderManageFields);
+$('#manageOperation').addEventListener('change', renderManageFields);
+$('#manageFields').addEventListener('change', function(event){
+  if (event.target.matches('[data-manage="row"]')) renderManageFields();
+});
 $('#newAssignmentRole').addEventListener('change', syncAssignmentControls);
 document.querySelectorAll('[data-dialog-close]').forEach(function(button){
   button.addEventListener('click', function(){ button.closest('dialog').close(); });
@@ -833,6 +1122,7 @@ $('#assignmentList').addEventListener('click', function(event){
 });
 $('#timeFilter').addEventListener('click', function(){
   if (st.tab !== 'therapy') return;
+  timeFilterTouched = true;
   st.time = st.time === 'all' ? 'forenoon' : st.time === 'forenoon' ? 'afternoon' : 'all';
   render();
 });
