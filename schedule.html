@@ -54,6 +54,7 @@ h1{font:600 21px/1.15 "Science Gothic",Inter,sans-serif;letter-spacing:.01em;mar
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 4px 14px}
 .stat{display:grid;justify-items:center;gap:4px;background:var(--ink7);color:#fff;border:1px solid var(--ink6);border-radius:8px;padding:9px 8px;font-weight:500;font-size:11px;text-align:center}
 .stat b{font:600 18px/1 "Archivo",sans-serif;color:var(--amber)}
+.stat span{text-transform:uppercase}
 #availability{display:grid;gap:10px;margin:4px 0}
 .open-slot{padding:8px;background:var(--ink7);border:1px solid var(--ink6);border-radius:7px}
 .open-slot.is-current{border-color:var(--green)}
@@ -172,16 +173,16 @@ footer{max-width:1100px;margin:0 auto;padding:0 20px 30px;text-align:center;font
 <div id="scrim" aria-hidden="true"></div>
 <nav id="drawer" aria-label="Schedule menu">
   <div class="drawer-brand">Schedule</div>
-  <div class="drawer-brand">Schedule counts</div>
+  <div class="drawer-brand">COUNTER</div>
   <div class="stats" id="stats"></div>
   <details class="drawer-section" id="openSection">
     <summary>Open</summary>
     <div class="drawer-section-content" id="availability" aria-live="polite"></div>
   </details>
-  <button class="drawer-action" id="manageBtn" type="button" hidden>Manage schedules</button>
-  <button class="drawer-action" id="assignmentBtn" type="button" hidden>Manage reusable assignments</button>
+  <button class="drawer-action" id="manageBtn" type="button" hidden>MANAGE SCHEDULES</button>
+  <button class="drawer-action" id="assignmentBtn" type="button" hidden>MANAGE LABELS</button>
   <details class="drawer-section column-settings" id="columnSettings" hidden>
-    <summary>Columns for everyone</summary>
+    <summary>COLUMNS</summary>
     <div class="column-options">
       <label class="column-option"><input type="checkbox" data-column="slot">Slot number</label>
       <label class="column-option"><input type="checkbox" data-column="room">Room</label>
@@ -258,7 +259,7 @@ footer{max-width:1100px;margin:0 auto;padding:0 20px 30px;text-align:center;font
 </dialog>
 <dialog class="filter-dialog edit-dialog" id="manageDialog" aria-labelledby="manageTitle">
   <form id="manageForm">
-    <h2 id="manageTitle">Manage schedules</h2>
+    <h2 id="manageTitle">MANAGE SCHEDULES</h2>
     <p>Add, edit, swap, or remove entries without deleting the fixed schedule rows.</p>
     <div class="edit-fields">
       <div class="edit-field"><label for="manageType">Schedule</label><select id="manageType"><option value="therapy">Therapy</option><option value="adl">ADL</option><option value="cases">Case presentations</option></select></div>
@@ -272,7 +273,6 @@ footer{max-width:1100px;margin:0 auto;padding:0 20px 30px;text-align:center;font
 <dialog class="filter-dialog edit-dialog" id="assignmentDialog" aria-labelledby="assignmentTitle">
   <form id="assignmentForm">
     <h2 id="assignmentTitle">Reusable assignments</h2>
-    <p>Each label can be used in any number of slots. Changing its person updates every slot using the label. People and roles come from SCHEDULE ROSTER.</p>
     <div class="edit-fields">
       <div class="edit-field"><label for="newAssignmentLabel">Carrier label</label><input id="newAssignmentLabel" maxlength="80" placeholder="e.g. PG Lead A" required></div>
       <div class="edit-field"><label for="newAssignmentRole">Role</label><select id="newAssignmentRole" required><option value="PG-LEAD">PG lead</option><option value="PG-AST">PG assistant</option><option value="INTERN">Intern</option><option value="FACULTY">Faculty</option></select></div>
