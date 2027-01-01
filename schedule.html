@@ -50,13 +50,20 @@ h1{font:600 21px/1.15 "Science Gothic",Inter,sans-serif;letter-spacing:.01em;mar
 .stats{display:grid;gap:8px;margin:14px 4px 0}
 .stat{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--ink7);color:#fff;border:1px solid var(--ink6);border-radius:8px;padding:8px 12px;font-weight:500;font-size:13px}
 .stat b{font:600 18px/1 "Archivo",sans-serif;color:var(--amber)}
+#availability{display:grid;gap:12px;margin:12px 4px}
+.availability-group{display:grid;gap:5px}
+.availability-group h3{margin:0;color:var(--dim);font:500 10px "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase}
+.availability-list{margin:0;color:#fff;font-size:12px;overflow-wrap:anywhere}
+.availability-note{margin:0;color:var(--dim);font:400 10px/1.5 "IBM Plex Mono",monospace}
+.roster-btn{width:100%;margin:10px 0 0;padding:9px 10px;background:var(--ink7);border:1px solid var(--ink6);border-radius:8px;color:#fff;font:500 12px Inter,sans-serif;text-align:left;cursor:pointer}
+.roster-btn:hover{border-color:var(--amber);color:var(--amber)}
 #src{display:block;margin-top:8px;font:400 11px "IBM Plex Mono",monospace;color:var(--dim)}
-.floating-actions{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:25;display:flex;align-items:center;gap:6px;padding:8px;background:var(--ink7);border:1.5px solid var(--ink5);border-radius:999px;box-shadow:0 6px 24px rgba(0,0,0,.35);transform:translateX(-50%)}
-.float-btn{width:46px;height:46px;display:grid;place-items:center;flex:none;padding:0;background:transparent;border:0;border-radius:50%;cursor:pointer;color:var(--dim);text-decoration:none;transition:transform .16s ease,background .16s ease,color .16s ease}
+.floating-actions{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:25;display:flex;align-items:center;gap:4px;max-width:calc(100vw - 16px);overflow-x:auto;padding:7px;background:var(--ink7);border:1.5px solid var(--ink6);border-radius:999px;box-shadow:0 6px 24px rgba(0,0,0,.35);transform:translateX(-50%)}
+.float-btn{width:42px;height:42px;display:grid;place-items:center;flex:none;padding:0;background:transparent;border:0;border-radius:50%;cursor:pointer;color:var(--dim);text-decoration:none;transition:transform .16s ease,background .16s ease,color .16s ease}
 .float-btn:hover{color:var(--amber)}
 .float-btn:active{transform:scale(.98);background:var(--amber);color:#000}
 .float-btn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.float-btn[aria-pressed="true"]{color:var(--amber)}
+.float-btn[aria-pressed="true"]{background:rgba(var(--t-rgb,242,96,12),.16);color:var(--amber)}
 .time-filter{position:relative}
 .time-filter svg{width:20px;height:20px}
 .time-filter span{position:absolute;bottom:4px;left:0;right:0;text-align:center;font:500 8px/1 "IBM Plex Mono",monospace;letter-spacing:.02em}
@@ -67,9 +74,10 @@ h1{font:600 21px/1.15 "Science Gothic",Inter,sans-serif;letter-spacing:.01em;mar
 .seg button:hover{background:#1f1f1f}
 .seg button[aria-pressed="true"]{background:var(--amber);color:#000}
 .fl{display:inline-flex;margin:0 0 14px}
-input{font:inherit;color:#fff;background:var(--ink7);border:1.5px solid var(--ink6);border-radius:8px;padding:8px 12px;min-height:40px;min-width:150px;width:100%}
+input,select,textarea{font:inherit;color:#fff;background:var(--ink7);border:1.5px solid var(--ink6);border-radius:8px;padding:8px 12px;min-height:40px;min-width:150px;width:100%}
 input::placeholder{color:var(--dim)}
-button:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+textarea{min-height:90px;resize:vertical}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 main{max-width:1100px;margin:0 auto;padding:20px 20px calc(108px + env(safe-area-inset-bottom,0px))}
 h2{font:500 13px "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);margin:26px 0 10px;font-family:"Science Gothic",Inter,sans-serif;text-align:center}
 .sub{font:400 12px "IBM Plex Mono",monospace;color:var(--dim);margin:0}
@@ -112,12 +120,19 @@ td.n{font:400 13px "IBM Plex Mono",monospace;color:var(--dim)}
 .Completed{background:#fff;color:#000}.Pending{background:var(--amber);color:#000}.Moved{border:1.5px solid var(--dim);color:var(--dim)}
 .empty{padding:40px 0;text-align:center;color:var(--dim)}
 footer{max-width:1100px;margin:0 auto;padding:0 20px 30px;text-align:center;font:400 11px "IBM Plex Mono",monospace;letter-spacing:.06em;color:var(--dim)}
-@media(max-width:560px){h1{font-size:21px}}
+@media(max-width:560px){h1{font-size:21px}.edit-fields{grid-template-columns:minmax(0,1fr)}.edit-field.wide{grid-column:auto}}
 .blk table{min-width:760px}
-.filter-dialog{width:min(92vw,400px);padding:24px 22px;color:#fff;background:var(--ink7);border:1px solid var(--ink6);border-radius:var(--r);box-shadow:0 20px 40px -20px rgba(0,0,0,.8)}
+.filter-dialog{width:min(92vw,400px);max-height:85vh;overflow-y:auto;padding:24px 22px;color:#fff;background:var(--ink7);border:1px solid var(--ink6);border-radius:var(--r);box-shadow:0 20px 40px -20px rgba(0,0,0,.8)}
 .filter-dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(6px)}
 .filter-dialog h2{margin:0 0 6px}
 .filter-dialog p{margin:0 0 14px;font:400 12px "IBM Plex Mono",monospace;color:var(--dim)}
+.edit-dialog{width:min(92vw,540px)}
+.edit-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.edit-field{display:grid;gap:4px;min-width:0}
+.edit-field.wide{grid-column:1/-1}
+.edit-field label{color:var(--dim);font:500 10px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.05em}
+.dialog-status{min-height:1.4em;margin-top:10px!important;color:var(--amber)!important}
+.session-edit{min-height:30px;padding:3px 8px}
 .filter-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
 .filter-actions button{min-height:42px;padding:8px 14px;background:var(--ink8);border:1px solid var(--ink6);border-radius:8px;color:#fff;cursor:pointer}
 .filter-actions button:hover{border-color:var(--amber);color:var(--amber)}
@@ -139,18 +154,9 @@ footer{max-width:1100px;margin:0 auto;padding:0 20px 30px;text-align:center;font
 <div id="scrim" aria-hidden="true"></div>
 <nav id="drawer" aria-label="Schedule menu">
   <div class="drawer-brand">Schedule</div>
-  <button class="nav-item" type="button" data-t="therapy" aria-current="page">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v5m8-5v5"/></svg>
-    THERAPY
-  </button>
-  <button class="nav-item" type="button" data-t="adl">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg>
-    ADL
-  </button>
-  <button class="nav-item" type="button" data-t="cases">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h8l4 4v14H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M15 3v5h5M9 13h6M9 17h6"/></svg>
-    CASE PRESENTATIONS
-  </button>
+  <div class="drawer-brand">Available this slot</div>
+  <div id="availability" tabindex="-1" aria-live="polite"></div>
+  <button class="roster-btn" id="rosterBtn" type="button" hidden>Edit student &amp; faculty rosters</button>
   <div class="nav-sep"></div>
   <div class="drawer-brand">Schedule counts</div>
   <div class="stats" id="stats"></div>
@@ -180,6 +186,15 @@ footer{max-width:1100px;margin:0 auto;padding:0 20px 30px;text-align:center;font
 <main id="view"></main>
 <footer>24.12.26</footer>
 <div class="floating-actions" aria-label="Schedule controls">
+  <button class="float-btn" type="button" data-t="therapy" aria-label="Therapy schedule" title="Therapy" aria-pressed="true">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v5m8-5v5"/></svg>
+  </button>
+  <button class="float-btn" type="button" data-t="adl" aria-label="ADL schedule" title="ADL" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg>
+  </button>
+  <button class="float-btn" type="button" data-t="cases" aria-label="Case presentations" title="Case presentations" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h8l4 4v14H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M15 3v5h5M9 13h6M9 17h6"/></svg>
+  </button>
   <a class="float-btn" href="index.html" aria-label="Home" title="Home">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v12h14V9M9 21v-7h6v7"/></svg>
   </a>
@@ -204,6 +219,39 @@ footer{max-width:1100px;margin:0 auto;padding:0 20px 30px;text-align:center;font
     </div>
   </form>
 </dialog>
+<dialog class="filter-dialog edit-dialog" id="editSessionDialog" aria-labelledby="editSessionTitle">
+  <form id="editSessionForm">
+    <h2 id="editSessionTitle">Edit therapy slot</h2>
+    <p id="editSessionSlot"></p>
+    <div class="edit-fields">
+      <div class="edit-field"><label for="editPatient">Patient</label><input id="editPatient" required maxlength="100"></div>
+      <div class="edit-field"><label for="editRoom">Room</label><input id="editRoom" maxlength="80"></div>
+      <div class="edit-field"><label for="editPgLead">PG lead</label><input id="editPgLead" list="pgRoster" maxlength="80"></div>
+      <div class="edit-field"><label for="editPgAst">PG assistant</label><input id="editPgAst" list="pgRoster" maxlength="80"></div>
+      <div class="edit-field"><label for="editIntLead">Intern lead</label><input id="editIntLead" list="internRoster" maxlength="80"></div>
+      <div class="edit-field"><label for="editIntAst">Intern assistant</label><input id="editIntAst" list="internRoster" maxlength="80"></div>
+      <div class="edit-field"><label for="editFaculty">Faculty</label><input id="editFaculty" list="facultyRoster" maxlength="80"></div>
+    </div>
+    <datalist id="pgRoster"></datalist>
+    <datalist id="internRoster"></datalist>
+    <datalist id="facultyRoster"></datalist>
+    <p class="dialog-status" id="editSessionStatus" role="status"></p>
+    <div class="filter-actions"><button type="button" data-dialog-close>Cancel</button><button id="saveSession" type="submit">Save changes</button></div>
+  </form>
+</dialog>
+<dialog class="filter-dialog edit-dialog" id="rosterDialog" aria-labelledby="rosterTitle">
+  <form id="rosterForm">
+    <h2 id="rosterTitle">Student &amp; faculty rosters</h2>
+    <p>Enter one name per line. The 45-minute schedule times are fixed.</p>
+    <div class="edit-fields">
+      <div class="edit-field"><label for="pgRosterText">PG roster</label><textarea id="pgRosterText" rows="5"></textarea></div>
+      <div class="edit-field"><label for="internRosterText">Intern roster</label><textarea id="internRosterText" rows="5"></textarea></div>
+      <div class="edit-field wide"><label for="facultyRosterText">Scheduled faculty</label><textarea id="facultyRosterText" rows="4"></textarea></div>
+    </div>
+    <p class="dialog-status" id="rosterStatus" role="status"></p>
+    <div class="filter-actions"><button type="button" data-dialog-close>Cancel</button><button id="saveRoster" type="submit">Save rosters</button></div>
+  </form>
+</dialog>
 <script src="config.js"></script>
 <script src="srrc-auth.js"></script>
 <script>
@@ -221,8 +269,15 @@ var scheduleClockFormatter = null;
 var scheduleClockZone = '';
 var isAdmin = false;
 var columnDefaults = { slot: false, room: true, area: true, patient: true, pgLead: true, pgAst: true, intLead: true, intAst: true, faculty: true };
+var resourceDefaults = {
+  pgStudents: ['PG Student 1', 'PG Student 2', 'PG Student 3'],
+  internStudents: ['Intern 1', 'Intern 2'],
+  faculties: ['Dr. Malcolm', 'Dr. Kavin']
+};
 var columns = Object.assign({}, columnDefaults);
+var resources = JSON.parse(JSON.stringify(resourceDefaults));
 var st = { tab: 'therapy', q: '', f: 'All', time: 'all' };
+var editingSession = null;
 var esc = function(s){ return String(s === null || s === undefined ? '' : s).replace(/[&<>"]/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]; }); };
 var has = function(){ return !st.q || Array.prototype.join.call(arguments, ' ').toLowerCase().indexOf(st.q.trim().toLowerCase()) >= 0; };
 var cls = function(s){ return /complete/i.test(s) ? 'Completed' : /moved|cancel/i.test(s) ? 'Moved' : 'Pending'; };
@@ -295,6 +350,15 @@ function vTherapy(d){
     return '<td>' + (r.faculty ? '<span class="chip' + (/malcolm/i.test(r.faculty) ? ' m' : '') + '">' + esc(r.faculty) + '</span>' : '') + '</td>';
   }]);
   fields = fields.filter(function(field){ return columns[field[0]]; });
+  if (isAdmin){
+    fields.push(['actions', 'Edit', function(r){
+      return '<td><button class="record-btn session-edit" type="button" data-edit-session data-row="' + esc(r.row) +
+        '" data-patient="' + esc(r.patient) + '" data-slot="' + esc(r.slot) + '" data-room="' + esc(r.room) +
+        '" data-time="' + esc(r.time) + '" data-section="' + esc(r.section) + '" data-pg-lead="' + esc(r.pgLead) +
+        '" data-pg-ast="' + esc(r.pgAst) + '" data-int-lead="' + esc(r.intLead) + '" data-int-ast="' + esc(r.intAst) +
+        '" data-faculty="' + esc(r.faculty) + '" aria-label="Edit ' + esc(r.patient) + ' in slot ' + esc(r.slot) + '">Edit</button></td>';
+    }]);
+  }
   if (!fields.length) return empty('All therapy columns are hidden. Ask an admin to enable one.');
   var gs = [];
   rows.forEach(function(r){
@@ -382,6 +446,7 @@ function setViewerProfile(viewer){
   $('#viewerDetails').textContent = details.join(' · ');
   isAdmin = !!viewer.admin;
   $('#columnSettings').hidden = !isAdmin;
+  $('#rosterBtn').hidden = !isAdmin;
   if (isAdmin) syncColumnControls();
 }
 
@@ -401,16 +466,152 @@ function updateTimeFilter(){
 
 function render(){
   document.querySelectorAll('[data-t]').forEach(function(b){
-    if (b.dataset.t === st.tab) b.setAttribute('aria-current', 'page');
-    else b.removeAttribute('aria-current');
+    b.setAttribute('aria-pressed', String(b.dataset.t === st.tab));
   });
   var d = D && D[st.tab];
   var err = D && D.errors && D.errors[st.tab];
   $('#stats').innerHTML = d ? stats() : '';
   $('#view').innerHTML = err ? empty(err) : d ? V[st.tab](d) : empty(D ? 'No data.' : 'Loading…');
+  updateAvailability();
   $('#src').textContent = note || (loadedAt ? 'Updated ' + loadedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '');
   $('#filterBtn').setAttribute('aria-pressed', String(!!st.q));
   updateTimeFilter();
+}
+
+function updateAvailability(){
+  if (D && D.errors && D.errors.therapy){
+    $('#availability').innerHTML = '<p class="availability-note">Availability unavailable: ' + esc(D.errors.therapy) + '</p>';
+    return;
+  }
+  var sessions = D && D.therapy && D.therapy.sessions || [];
+  var groups = [];
+  sessions.forEach(function(session){
+    var group = groups[groups.length - 1];
+    if (!group || group.section !== session.section || group.time !== session.time){
+      group = { sec: session.section, section: session.section, time: session.time, sessions: [] };
+      groups.push(group);
+    }
+    group.sessions.push(session);
+  });
+  var active = groups.filter(isCurrentBlock);
+  var engagedStudents = {};
+  var engagedFaculty = {};
+  active.forEach(function(group){
+    group.sessions.forEach(function(session){
+      [session.pgLead, session.pgAst, session.intLead, session.intAst].forEach(function(name){
+        if (name) engagedStudents[name.toLowerCase()] = true;
+      });
+      if (session.faculty) engagedFaculty[session.faculty.toLowerCase()] = true;
+    });
+  });
+  function free(list, engaged){
+    return list.filter(function(name){ return !engaged[String(name).toLowerCase()]; });
+  }
+  function names(list){
+    return list.length ? list.map(esc).join(', ') : 'None';
+  }
+  var noteText = active.length ? 'Current: ' + active.map(function(group){
+    return group.time + (group.section ? ' · ' + group.section.toLowerCase() : '');
+  }).join('; ') : (sessions.length ? 'No active slot; no roster members are assigned.' : 'No therapy slots are available.');
+  var pgFree = free(resources.pgStudents, engagedStudents);
+  var internFree = free(resources.internStudents, engagedStudents);
+  var facultyFree = free(resources.faculties, engagedFaculty);
+  $('#availability').innerHTML =
+    '<div class="availability-group"><h3>PG students · free</h3><p class="availability-list">' + names(pgFree) + '</p></div>' +
+    '<div class="availability-group"><h3>Interns · free</h3><p class="availability-list">' + names(internFree) + '</p></div>' +
+    '<div class="availability-group"><h3>Faculty · free</h3><p class="availability-list">' + names(facultyFree) + '</p></div>' +
+    '<p class="availability-note">' + esc(noteText) + '</p>';
+}
+
+function syncRosterOptions(){
+  function fill(id, values){
+    $(id).innerHTML = values.map(function(name){ return '<option value="' + esc(name) + '">'; }).join('');
+  }
+  fill('#pgRoster', resources.pgStudents);
+  fill('#internRoster', resources.internStudents);
+  fill('#facultyRoster', resources.faculties);
+}
+
+function openEditSession(button){
+  if (!isAdmin) return;
+  editingSession = {
+    row: Number(button.dataset.row),
+    expected: { patient: button.dataset.patient, slot: button.dataset.slot, room: button.dataset.room }
+  };
+  $('#editSessionSlot').textContent = (button.dataset.section ? button.dataset.section.toLowerCase() + ' · ' : '') +
+    button.dataset.time + ' · Slot ' + button.dataset.slot;
+  $('#editPatient').value = button.dataset.patient;
+  $('#editRoom').value = button.dataset.room;
+  $('#editPgLead').value = button.dataset.pgLead;
+  $('#editPgAst').value = button.dataset.pgAst;
+  $('#editIntLead').value = button.dataset.intLead;
+  $('#editIntAst').value = button.dataset.intAst;
+  $('#editFaculty').value = button.dataset.faculty;
+  $('#editSessionStatus').textContent = '';
+  $('#editSessionDialog').showModal();
+  $('#editPatient').focus();
+}
+
+function saveSession(event){
+  event.preventDefault();
+  if (!isAdmin || !editingSession) return;
+  var button = $('#saveSession');
+  button.disabled = true;
+  $('#editSessionStatus').textContent = 'Saving changes…';
+  var session = {
+    patient: $('#editPatient').value, room: $('#editRoom').value,
+    pgLead: $('#editPgLead').value, pgAst: $('#editPgAst').value,
+    intLead: $('#editIntLead').value, intAst: $('#editIntAst').value,
+    faculty: $('#editFaculty').value
+  };
+  SRRCAuth.call('schedule', 'updateSession', {
+    row: editingSession.row, expected: editingSession.expected, session: session
+  }).then(function(){
+    $('#editSessionDialog').close();
+    return load();
+  }).catch(function(e){
+    if (e.code === 'AUTH'){ SRRCAuth.redirectToLogin(); return; }
+    $('#editSessionStatus').textContent = 'Could not save: ' + e.message;
+  }).then(function(){
+    button.disabled = false;
+  });
+}
+
+function openRosterEditor(){
+  if (!isAdmin) return;
+  $('#pgRosterText').value = resources.pgStudents.join('\n');
+  $('#internRosterText').value = resources.internStudents.join('\n');
+  $('#facultyRosterText').value = resources.faculties.join('\n');
+  $('#rosterStatus').textContent = '';
+  $('#rosterDialog').showModal();
+}
+
+function saveRoster(event){
+  event.preventDefault();
+  if (!isAdmin) return;
+  var button = $('#saveRoster');
+  button.disabled = true;
+  $('#rosterStatus').textContent = 'Saving rosters…';
+  function lines(selector){
+    return $(selector).value.split(/\r?\n/).map(function(name){ return name.trim(); }).filter(Boolean);
+  }
+  var requested = {
+    pgStudents: lines('#pgRosterText'),
+    internStudents: lines('#internRosterText'),
+    faculties: lines('#facultyRosterText')
+  };
+  SRRCAuth.call('schedule', 'setResources', { resources: requested }).then(function(result){
+    if (!result.resources) throw new Error('The server did not return saved rosters.');
+    resources = result.resources;
+    syncRosterOptions();
+    $('#rosterDialog').close();
+    render();
+  }).catch(function(e){
+    if (e.code === 'AUTH'){ SRRCAuth.redirectToLogin(); return; }
+    $('#rosterStatus').textContent = 'Could not save: ' + e.message;
+  }).then(function(){
+    button.disabled = false;
+  });
 }
 
 /* ---------- loading ---------- */
@@ -419,6 +620,8 @@ function load(){
   btn.disabled = true;
   return SRRCAuth.call('schedule', 'get').then(function(j){
     D = j; loadedAt = new Date(); note = '';
+    if (j.resources) resources = j.resources;
+    syncRosterOptions();
     if (j.columns){
       Object.keys(columnDefaults).forEach(function(key){
         if (typeof j.columns[key] === 'boolean') columns[key] = j.columns[key];
@@ -481,7 +684,7 @@ function openMenu(open){
   $('#scrim').classList.toggle('open', open);
   $('#menuBtn').setAttribute('aria-expanded', String(open));
   if (open){
-    var current = document.querySelector('#drawer [aria-current="page"]') || document.querySelector('#drawer .nav-item');
+    var current = $('#availability');
     if (current) current.focus();
   } else {
     $('#menuBtn').focus();
@@ -494,6 +697,12 @@ document.addEventListener('keydown', function(e){
 });
 
 $('#filterBtn').addEventListener('click', function(){ $('#filterDialog').showModal(); $('#q').focus(); });
+$('#editSessionForm').addEventListener('submit', saveSession);
+$('#rosterForm').addEventListener('submit', saveRoster);
+$('#rosterBtn').addEventListener('click', openRosterEditor);
+document.querySelectorAll('[data-dialog-close]').forEach(function(button){
+  button.addEventListener('click', function(){ button.closest('dialog').close(); });
+});
 $('#timeFilter').addEventListener('click', function(){
   if (st.tab !== 'therapy') return;
   st.time = st.time === 'all' ? 'forenoon' : st.time === 'forenoon' ? 'afternoon' : 'all';
@@ -505,11 +714,13 @@ $('#clearFilter').addEventListener('click', function(){ $('#q').value = ''; st.q
 document.addEventListener('click', function(e){
   var recordButton = e.target.closest('[data-case-record]');
   if (recordButton){ recordCaseDate(recordButton); return; }
+  var editButton = e.target.closest('[data-edit-session]');
+  if (editButton){ openEditSession(editButton); return; }
   var t = e.target.closest('[data-t],[data-f],#reload'); if (!t) return;
   if (t.dataset.t){
     st.tab = t.dataset.t;
     history.replaceState(null, '', '#' + st.tab);
-    openMenu(false);
+    if ($('#drawer').classList.contains('open')) openMenu(false);
   }
   else if (t.dataset.f) st.f = t.dataset.f;
   else if (t.id === 'reload'){ load(); return; }
@@ -529,6 +740,7 @@ SRRCAuth.verify().then(function(viewer){
   render();
 });
 setInterval(function(){ if (document.visibilityState === 'visible') load(); }, Math.max(1, REFRESH_MIN) * 60000);
+setInterval(function(){ if (document.visibilityState === 'visible') render(); }, 30000);
 })();
 </script>
 <script>(function(){
