@@ -55,8 +55,8 @@ h1{font:600 21px/1.15 "Science Gothic",Inter,sans-serif;letter-spacing:.01em;mar
 .availability-group h3{margin:0;color:var(--dim);font:500 10px "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase}
 .availability-list{margin:0;color:#fff;font-size:12px;overflow-wrap:anywhere}
 .availability-note{margin:0;color:var(--dim);font:400 10px/1.5 "IBM Plex Mono",monospace}
-.roster-btn{width:100%;margin:10px 0 0;padding:9px 10px;background:var(--ink7);border:1px solid var(--ink6);border-radius:8px;color:#fff;font:500 12px Inter,sans-serif;text-align:left;cursor:pointer}
-.roster-btn:hover{border-color:var(--amber);color:var(--amber)}
+.assignment-btn{width:100%;margin:10px 0 0;padding:9px 10px;background:var(--ink7);border:1px solid var(--ink6);border-radius:8px;color:#fff;font:500 12px Inter,sans-serif;text-align:left;cursor:pointer}
+.assignment-btn:hover{border-color:var(--amber);color:var(--amber)}
 #src{display:block;margin-top:8px;font:400 11px "IBM Plex Mono",monospace;color:var(--dim)}
 .floating-actions{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:25;display:flex;align-items:center;gap:4px;max-width:calc(100vw - 16px);overflow-x:auto;padding:7px;background:var(--ink7);border:1.5px solid var(--ink6);border-radius:999px;box-shadow:0 6px 24px rgba(0,0,0,.35);transform:translateX(-50%)}
 .float-btn{width:42px;height:42px;display:grid;place-items:center;flex:none;padding:0;background:transparent;border:0;border-radius:50%;cursor:pointer;color:var(--dim);text-decoration:none;transition:transform .16s ease,background .16s ease,color .16s ease}
@@ -74,10 +74,9 @@ h1{font:600 21px/1.15 "Science Gothic",Inter,sans-serif;letter-spacing:.01em;mar
 .seg button:hover{background:#1f1f1f}
 .seg button[aria-pressed="true"]{background:var(--amber);color:#000}
 .fl{display:inline-flex;margin:0 0 14px}
-input,select,textarea{font:inherit;color:#fff;background:var(--ink7);border:1.5px solid var(--ink6);border-radius:8px;padding:8px 12px;min-height:40px;min-width:150px;width:100%}
+input,select{font:inherit;color:#fff;background:var(--ink7);border:1.5px solid var(--ink6);border-radius:8px;padding:8px 12px;min-height:40px;min-width:150px;width:100%}
 input::placeholder{color:var(--dim)}
-textarea{min-height:90px;resize:vertical}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 main{max-width:1100px;margin:0 auto;padding:20px 20px calc(108px + env(safe-area-inset-bottom,0px))}
 h2{font:500 13px "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);margin:26px 0 10px;font-family:"Science Gothic",Inter,sans-serif;text-align:center}
 .sub{font:400 12px "IBM Plex Mono",monospace;color:var(--dim);margin:0}
@@ -131,6 +130,14 @@ footer{max-width:1100px;margin:0 auto;padding:0 20px 30px;text-align:center;font
 .edit-field{display:grid;gap:4px;min-width:0}
 .edit-field.wide{grid-column:1/-1}
 .edit-field label{color:var(--dim);font:500 10px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.05em}
+.assignment-list{display:grid;gap:8px;margin-top:14px}
+.assignment-row{display:grid;grid-template-columns:minmax(100px,1fr) minmax(100px,1fr) auto;gap:8px;align-items:center}
+.assignment-row strong{font-size:12px}
+.assignment-row select{min-width:0}
+.link-existing{display:flex;align-items:flex-start;gap:8px;font-size:12px;color:#fff}
+.link-existing input{width:16px;min-width:16px;min-height:16px;height:16px;margin:2px 0 0;accent-color:var(--amber)}
+.assignment-remove{min-height:40px;padding:6px 9px;background:var(--ink8);border:1px solid var(--ink6);border-radius:8px;color:var(--dim);cursor:pointer}
+.assignment-remove:hover{border-color:#ef4444;color:#ef4444}
 .dialog-status{min-height:1.4em;margin-top:10px!important;color:var(--amber)!important}
 .session-edit{min-height:30px;padding:3px 8px}
 .filter-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
@@ -156,7 +163,7 @@ footer{max-width:1100px;margin:0 auto;padding:0 20px 30px;text-align:center;font
   <div class="drawer-brand">Schedule</div>
   <div class="drawer-brand">Available this slot</div>
   <div id="availability" tabindex="-1" aria-live="polite"></div>
-  <button class="roster-btn" id="rosterBtn" type="button" hidden>Edit student &amp; faculty rosters</button>
+  <button class="assignment-btn" id="assignmentBtn" type="button" hidden>Manage reusable assignments</button>
   <div class="nav-sep"></div>
   <div class="drawer-brand">Schedule counts</div>
   <div class="stats" id="stats"></div>
@@ -226,30 +233,30 @@ footer{max-width:1100px;margin:0 auto;padding:0 20px 30px;text-align:center;font
     <div class="edit-fields">
       <div class="edit-field"><label for="editPatient">Patient</label><input id="editPatient" required maxlength="100"></div>
       <div class="edit-field"><label for="editRoom">Room</label><input id="editRoom" maxlength="80"></div>
-      <div class="edit-field"><label for="editPgLead">PG lead</label><input id="editPgLead" list="pgRoster" maxlength="80"></div>
-      <div class="edit-field"><label for="editPgAst">PG assistant</label><input id="editPgAst" list="pgRoster" maxlength="80"></div>
-      <div class="edit-field"><label for="editIntLead">Intern lead</label><input id="editIntLead" list="internRoster" maxlength="80"></div>
-      <div class="edit-field"><label for="editIntAst">Intern assistant</label><input id="editIntAst" list="internRoster" maxlength="80"></div>
-      <div class="edit-field"><label for="editFaculty">Faculty</label><input id="editFaculty" list="facultyRoster" maxlength="80"></div>
+      <div class="edit-field"><label for="editPgLead">PG lead</label><select id="editPgLead"></select></div>
+      <div class="edit-field"><label for="editPgAst">PG assistant</label><select id="editPgAst"></select></div>
+      <div class="edit-field"><label for="editIntLead">Intern lead</label><select id="editIntLead"></select></div>
+      <div class="edit-field"><label for="editIntAst">Intern assistant</label><select id="editIntAst"></select></div>
+      <div class="edit-field"><label for="editFaculty">Faculty</label><select id="editFaculty"></select></div>
     </div>
-    <datalist id="pgRoster"></datalist>
-    <datalist id="internRoster"></datalist>
-    <datalist id="facultyRoster"></datalist>
     <p class="dialog-status" id="editSessionStatus" role="status"></p>
     <div class="filter-actions"><button type="button" data-dialog-close>Cancel</button><button id="saveSession" type="submit">Save changes</button></div>
   </form>
 </dialog>
-<dialog class="filter-dialog edit-dialog" id="rosterDialog" aria-labelledby="rosterTitle">
-  <form id="rosterForm">
-    <h2 id="rosterTitle">Student &amp; faculty rosters</h2>
-    <p>Enter one name per line. The 45-minute schedule times are fixed.</p>
+<dialog class="filter-dialog edit-dialog" id="assignmentDialog" aria-labelledby="assignmentTitle">
+  <form id="assignmentForm">
+    <h2 id="assignmentTitle">Reusable assignments</h2>
+    <p>Each label can be used in any number of slots. Changing its person updates every slot using the label. People and roles come from SCHEDULE ROSTER.</p>
     <div class="edit-fields">
-      <div class="edit-field"><label for="pgRosterText">PG roster</label><textarea id="pgRosterText" rows="5"></textarea></div>
-      <div class="edit-field"><label for="internRosterText">Intern roster</label><textarea id="internRosterText" rows="5"></textarea></div>
-      <div class="edit-field wide"><label for="facultyRosterText">Scheduled faculty</label><textarea id="facultyRosterText" rows="4"></textarea></div>
+      <div class="edit-field"><label for="newAssignmentLabel">Carrier label</label><input id="newAssignmentLabel" maxlength="80" placeholder="e.g. PG Lead A" required></div>
+      <div class="edit-field"><label for="newAssignmentRole">Role</label><select id="newAssignmentRole" required><option value="PG-LEAD">PG lead</option><option value="PG-AST">PG assistant</option><option value="INTERN">Intern</option><option value="FACULTY">Faculty</option></select></div>
+      <div class="edit-field wide"><label for="newAssignmentPerson">Assigned person</label><select id="newAssignmentPerson" required></select></div>
+      <label class="link-existing edit-field wide"><input id="linkExistingAssignments" type="checkbox">Link all current slots in this role already assigned directly to this person.</label>
     </div>
-    <p class="dialog-status" id="rosterStatus" role="status"></p>
-    <div class="filter-actions"><button type="button" data-dialog-close>Cancel</button><button id="saveRoster" type="submit">Save rosters</button></div>
+    <div class="filter-actions"><button id="addAssignment" type="submit">Add reusable label</button></div>
+    <div class="assignment-list" id="assignmentList"></div>
+    <p class="dialog-status" id="assignmentStatus" role="status"></p>
+    <div class="filter-actions"><button type="button" data-dialog-close>Done</button></div>
   </form>
 </dialog>
 <script src="config.js"></script>
@@ -269,22 +276,32 @@ var scheduleClockFormatter = null;
 var scheduleClockZone = '';
 var isAdmin = false;
 var columnDefaults = { slot: false, room: true, area: true, patient: true, pgLead: true, pgAst: true, intLead: true, intAst: true, faculty: true };
-var resourceDefaults = {
-  pgStudents: ['PG Student 1', 'PG Student 2', 'PG Student 3'],
-  internStudents: ['Intern 1', 'Intern 2'],
-  faculties: ['Dr. Malcolm', 'Dr. Kavin']
-};
 var columns = Object.assign({}, columnDefaults);
-var resources = JSON.parse(JSON.stringify(resourceDefaults));
+var resources = { pgAssistants: [], pgLeads: [], interns: [], faculties: [] };
 var st = { tab: 'therapy', q: '', f: 'All', time: 'all' };
 var editingSession = null;
+var assignmentBusy = false;
 var esc = function(s){ return String(s === null || s === undefined ? '' : s).replace(/[&<>"]/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]; }); };
 var has = function(){ return !st.q || Array.prototype.join.call(arguments, ' ').toLowerCase().indexOf(st.q.trim().toLowerCase()) >= 0; };
 var cls = function(s){ return /complete/i.test(s) ? 'Completed' : /moved|cancel/i.test(s) ? 'Moved' : 'Pending'; };
 var empty = function(msg){ return '<p class="empty">' + esc(msg || 'Nothing matches. Clear the search to see everything.') + '</p>'; };
 function fmtDate(iso){ var p = String(iso || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : (iso || ''); }
 function isToday(iso){ return !!D && !!iso && iso === D.todayDate; }
-
+function assignmentToken(label){ return '__SRRC_ASSIGNMENT__:' + label; }
+function assignedPerson(value){
+  var text = String(value || '');
+  var prefix = '__SRRC_ASSIGNMENT__:';
+  if (text.indexOf(prefix) !== 0) return text;
+  var label = text.slice(prefix.length).toLowerCase();
+  var match = (D && D.assignments || []).filter(function(item){ return item.label.toLowerCase() === label; })[0];
+  return match ? match.person : text;
+}
+function rosterForRole(role){
+  if (role === 'PG-LEAD') return resources.pgLeads;
+  if (role === 'PG-AST') return resources.pgAssistants;
+  if (role === 'INTERN') return resources.interns;
+  return resources.faculties;
+}
 function scheduleMinutes(value, section){
   var m = /^\s*(\d{1,2}):(\d{2})\s*(AM|PM)?/i.exec(String(value || ''));
   if (!m) return null;
@@ -327,7 +344,8 @@ function vTherapy(d){
     var sessionMatches = st.time === 'all' ||
       (st.time === 'forenoon' && /FORENOON/i.test(r.section)) ||
       (st.time === 'afternoon' && /AFTERNOON/i.test(r.section));
-    return sessionMatches && has(r.patient, r.pgLead, r.pgAst, r.intLead, r.intAst, r.faculty, r.room, r.area);
+    return sessionMatches && has(r.patient, r.pgLead, assignedPerson(r.pgLead), r.pgAst, assignedPerson(r.pgAst),
+      r.intLead, assignedPerson(r.intLead), r.intAst, assignedPerson(r.intAst), r.faculty, assignedPerson(r.faculty), r.room, r.area);
   });
   if (!rows.length){
     if (!d.sessions.length) return empty('No therapy slots are scheduled.');
@@ -339,15 +357,16 @@ function vTherapy(d){
     ['room', 'Room', function(r){ return '<td class="n">' + esc(r.room) + '</td>'; }],
     ['area', 'Area', function(r){ return '<td>' + esc(r.area) + '</td>'; }],
     ['patient', 'Patient', function(r){ return '<td class="pt">' + esc(r.patient) + '</td>'; }],
-    ['pgLead', 'PG lead', function(r){ return '<td>' + esc(r.pgLead) + '</td>'; }],
-    ['pgAst', 'PG assistant', function(r){ return '<td>' + esc(r.pgAst) + '</td>'; }]
+    ['pgLead', 'PG lead', function(r){ return '<td>' + esc(assignedPerson(r.pgLead)) + '</td>'; }],
+    ['pgAst', 'PG assistant', function(r){ return '<td>' + esc(assignedPerson(r.pgAst)) + '</td>'; }]
   ];
   if (interns){
-    fields.push(['intLead', 'Intern lead', function(r){ return '<td>' + esc(r.intLead) + '</td>'; }]);
-    fields.push(['intAst', 'Intern assistant', function(r){ return '<td>' + esc(r.intAst) + '</td>'; }]);
+    fields.push(['intLead', 'Intern lead', function(r){ return '<td>' + esc(assignedPerson(r.intLead)) + '</td>'; }]);
+    fields.push(['intAst', 'Intern assistant', function(r){ return '<td>' + esc(assignedPerson(r.intAst)) + '</td>'; }]);
   }
   fields.push(['faculty', 'Faculty', function(r){
-    return '<td>' + (r.faculty ? '<span class="chip' + (/malcolm/i.test(r.faculty) ? ' m' : '') + '">' + esc(r.faculty) + '</span>' : '') + '</td>';
+    var person = assignedPerson(r.faculty);
+    return '<td>' + (person ? '<span class="chip' + (/malcolm/i.test(person) ? ' m' : '') + '">' + esc(person) + '</span>' : '') + '</td>';
   }]);
   fields = fields.filter(function(field){ return columns[field[0]]; });
   if (isAdmin){
@@ -446,7 +465,7 @@ function setViewerProfile(viewer){
   $('#viewerDetails').textContent = details.join(' · ');
   isAdmin = !!viewer.admin;
   $('#columnSettings').hidden = !isAdmin;
-  $('#rosterBtn').hidden = !isAdmin;
+  $('#assignmentBtn').hidden = !isAdmin;
   if (isAdmin) syncColumnControls();
 }
 
@@ -479,8 +498,20 @@ function render(){
 }
 
 function updateAvailability(){
+  if (!D){
+    $('#availability').innerHTML = '<p class="availability-note">' + esc(note || 'Loading schedule…') + '</p>';
+    return;
+  }
   if (D && D.errors && D.errors.therapy){
     $('#availability').innerHTML = '<p class="availability-note">Availability unavailable: ' + esc(D.errors.therapy) + '</p>';
+    return;
+  }
+  if (D && D.errors && D.errors.resources){
+    $('#availability').innerHTML = '<p class="availability-note">Roster unavailable: ' + esc(D.errors.resources) + '</p>';
+    return;
+  }
+  if (D && D.errors && D.errors.assignments){
+    $('#availability').innerHTML = '<p class="availability-note">Reusable assignments unavailable: ' + esc(D.errors.assignments) + '</p>';
     return;
   }
   var sessions = D && D.therapy && D.therapy.sessions || [];
@@ -498,10 +529,11 @@ function updateAvailability(){
   var engagedFaculty = {};
   active.forEach(function(group){
     group.sessions.forEach(function(session){
-      [session.pgLead, session.pgAst, session.intLead, session.intAst].forEach(function(name){
+      [assignedPerson(session.pgLead), assignedPerson(session.pgAst), assignedPerson(session.intLead), assignedPerson(session.intAst)].forEach(function(name){
         if (name) engagedStudents[name.toLowerCase()] = true;
       });
-      if (session.faculty) engagedFaculty[session.faculty.toLowerCase()] = true;
+      var faculty = assignedPerson(session.faculty);
+      if (faculty) engagedFaculty[faculty.toLowerCase()] = true;
     });
   });
   function free(list, engaged){
@@ -513,27 +545,76 @@ function updateAvailability(){
   var noteText = active.length ? 'Current: ' + active.map(function(group){
     return group.time + (group.section ? ' · ' + group.section.toLowerCase() : '');
   }).join('; ') : (sessions.length ? 'No active slot; no roster members are assigned.' : 'No therapy slots are available.');
-  var pgFree = free(resources.pgStudents, engagedStudents);
-  var internFree = free(resources.internStudents, engagedStudents);
+  var pgLeadsFree = free(resources.pgLeads, engagedStudents);
+  var pgAssistantsFree = free(resources.pgAssistants, engagedStudents);
+  var internFree = free(resources.interns, engagedStudents);
   var facultyFree = free(resources.faculties, engagedFaculty);
   $('#availability').innerHTML =
-    '<div class="availability-group"><h3>PG students · free</h3><p class="availability-list">' + names(pgFree) + '</p></div>' +
+    '<div class="availability-group"><h3>PG leads · free</h3><p class="availability-list">' + names(pgLeadsFree) + '</p></div>' +
+    '<div class="availability-group"><h3>PG assistants · free</h3><p class="availability-list">' + names(pgAssistantsFree) + '</p></div>' +
     '<div class="availability-group"><h3>Interns · free</h3><p class="availability-list">' + names(internFree) + '</p></div>' +
     '<div class="availability-group"><h3>Faculty · free</h3><p class="availability-list">' + names(facultyFree) + '</p></div>' +
     '<p class="availability-note">' + esc(noteText) + '</p>';
 }
 
-function syncRosterOptions(){
-  function fill(id, values){
-    $(id).innerHTML = values.map(function(name){ return '<option value="' + esc(name) + '">'; }).join('');
-  }
-  fill('#pgRoster', resources.pgStudents);
-  fill('#internRoster', resources.internStudents);
-  fill('#facultyRoster', resources.faculties);
+function assignmentOptions(role, selected){
+  var list = ['<option value="">— Unassigned —</option>'];
+  var people = rosterForRole(role);
+  var directFound = !selected;
+  list.push('<optgroup label="People">');
+  people.forEach(function(name){
+    if (name === selected) directFound = true;
+    list.push('<option value="' + esc(name) + '"' + (name === selected ? ' selected' : '') + '>' + esc(name) + '</option>');
+  });
+  list.push('</optgroup><optgroup label="Reusable labels">');
+  (D && D.assignments || []).filter(function(item){ return item.role === role; }).forEach(function(item){
+    var token = assignmentToken(item.label);
+    if (token === selected) directFound = true;
+    list.push('<option value="' + esc(token) + '"' + (token === selected ? ' selected' : '') + '>' +
+      esc(item.label + ' — ' + item.person) + '</option>');
+  });
+  list.push('</optgroup>');
+  if (!directFound) list.push('<option value="' + esc(selected) + '" selected>Not in active roster: ' + esc(selected) + '</option>');
+  return list.join('');
+}
+
+function syncAssignmentControls(){
+  [
+    ['#editPgLead', 'PG-LEAD'], ['#editPgAst', 'PG-AST'],
+    ['#editIntLead', 'INTERN'], ['#editIntAst', 'INTERN'], ['#editFaculty', 'FACULTY']
+  ].forEach(function(field){
+    var select = $(field[0]);
+    select.innerHTML = assignmentOptions(field[1], select.value);
+  });
+  var role = $('#newAssignmentRole').value || 'PG-LEAD';
+  var personSelect = $('#newAssignmentPerson');
+  var previousPerson = personSelect.value;
+  personSelect.innerHTML = '<option value="">Choose a person</option>' + rosterForRole(role).map(function(name){
+    return '<option value="' + esc(name) + '"' + (name === previousPerson ? ' selected' : '') + '>' + esc(name) + '</option>';
+  }).join('');
+}
+
+function renderAssignmentList(){
+  var assignments = D && D.assignments || [];
+  $('#assignmentList').innerHTML = assignments.map(function(item){
+    var people = rosterForRole(item.role);
+    var options = people.map(function(name){
+      return '<option value="' + esc(name) + '"' + (name === item.person ? ' selected' : '') + '>' + esc(name) + '</option>';
+    });
+    if (people.indexOf(item.person) < 0) {
+      options.unshift('<option value="' + esc(item.person) + '" selected disabled>Not active: ' + esc(item.person) + '</option>');
+    }
+    return '<div class="assignment-row"><strong>' + esc(item.label) + ' · ' + esc(item.role) + '</strong>' +
+      '<select data-assignment-person="' + esc(item.label) + '" aria-label="Person assigned to ' + esc(item.label) + '">' +
+      options.join('') + '</select><button class="assignment-remove" type="button" data-remove-assignment="' + esc(item.label) +
+      '" aria-label="Remove reusable assignment ' + esc(item.label) + '">Remove</button></div>';
+  }).join('') || '<p class="availability-note">No reusable labels yet.</p>';
+  syncAssignmentControls();
 }
 
 function openEditSession(button){
   if (!isAdmin) return;
+  syncAssignmentControls();
   editingSession = {
     row: Number(button.dataset.row),
     expected: { patient: button.dataset.patient, slot: button.dataset.slot, room: button.dataset.room }
@@ -547,6 +628,7 @@ function openEditSession(button){
   $('#editIntLead').value = button.dataset.intLead;
   $('#editIntAst').value = button.dataset.intAst;
   $('#editFaculty').value = button.dataset.faculty;
+  syncAssignmentControls();
   $('#editSessionStatus').textContent = '';
   $('#editSessionDialog').showModal();
   $('#editPatient').focus();
@@ -577,41 +659,78 @@ function saveSession(event){
   });
 }
 
-function openRosterEditor(){
+function openAssignmentEditor(){
   if (!isAdmin) return;
-  $('#pgRosterText').value = resources.pgStudents.join('\n');
-  $('#internRosterText').value = resources.internStudents.join('\n');
-  $('#facultyRosterText').value = resources.faculties.join('\n');
-  $('#rosterStatus').textContent = '';
-  $('#rosterDialog').showModal();
+  var lookupError = D && D.errors && (D.errors.resources || D.errors.assignments);
+  $('#assignmentStatus').textContent = lookupError ? 'Schedule setup: ' + lookupError : '';
+  $('#newAssignmentLabel').value = '';
+  $('#newAssignmentRole').value = 'PG-LEAD';
+  renderAssignmentList();
+  $('#assignmentDialog').showModal();
+  $('#newAssignmentLabel').focus();
 }
 
-function saveRoster(event){
-  event.preventDefault();
-  if (!isAdmin) return;
-  var button = $('#saveRoster');
-  button.disabled = true;
-  $('#rosterStatus').textContent = 'Saving rosters…';
-  function lines(selector){
-    return $(selector).value.split(/\r?\n/).map(function(name){ return name.trim(); }).filter(Boolean);
-  }
-  var requested = {
-    pgStudents: lines('#pgRosterText'),
-    internStudents: lines('#internRosterText'),
-    faculties: lines('#facultyRosterText')
-  };
-  SRRCAuth.call('schedule', 'setResources', { resources: requested }).then(function(result){
-    if (!result.resources) throw new Error('The server did not return saved rosters.');
-    resources = result.resources;
-    syncRosterOptions();
-    $('#rosterDialog').close();
+function persistAssignments(requested, linkExisting, adding){
+  if (!isAdmin || assignmentBusy) return Promise.resolve();
+  assignmentBusy = true;
+  $('#assignmentStatus').textContent = 'Saving reusable assignments…';
+  document.querySelectorAll('#assignmentDialog button,#assignmentDialog select,#assignmentDialog input').forEach(function(control){
+    control.disabled = true;
+  });
+  return SRRCAuth.call('schedule', 'setAssignments', { assignments: requested, linkExisting: linkExisting === true }).then(function(result){
+    if (!result.assignments) throw new Error('The server did not return saved reusable assignments.');
+    D.assignments = result.assignments;
+    $('#assignmentStatus').textContent = adding ?
+      (linkExisting ? 'Saved; linked ' + result.linked + ' existing slot assignment(s).' : 'Reusable label saved.') :
+      'Saved. Use the reusable labels in therapy slot assignments.';
+    if (adding) {
+      $('#newAssignmentLabel').value = '';
+      $('#linkExistingAssignments').checked = false;
+    }
+    renderAssignmentList();
     render();
+    if (linkExisting && result.linked) {
+      var status = $('#assignmentStatus').textContent;
+      return load().then(function(){ $('#assignmentStatus').textContent = status; });
+    }
   }).catch(function(e){
     if (e.code === 'AUTH'){ SRRCAuth.redirectToLogin(); return; }
-    $('#rosterStatus').textContent = 'Could not save: ' + e.message;
+    $('#assignmentStatus').textContent = 'Could not save: ' + e.message;
+    renderAssignmentList();
   }).then(function(){
-    button.disabled = false;
+    assignmentBusy = false;
+    document.querySelectorAll('#assignmentDialog button,#assignmentDialog select,#assignmentDialog input').forEach(function(control){
+      control.disabled = false;
+    });
   });
+}
+
+function submitNewAssignment(event){
+  event.preventDefault();
+  if (!isAdmin) return;
+  var requested = (D && D.assignments || []).slice();
+  requested.push({
+    label: $('#newAssignmentLabel').value,
+    role: $('#newAssignmentRole').value,
+    person: $('#newAssignmentPerson').value
+  });
+  persistAssignments(requested, $('#linkExistingAssignments').checked, true);
+}
+
+function changeAssignmentPerson(select){
+  if (!isAdmin) return;
+  var label = select.dataset.assignmentPerson;
+  var requested = (D && D.assignments || []).map(function(item){
+    return { label: item.label, role: item.role, person: item.label === label ? select.value : item.person };
+  });
+  persistAssignments(requested, false, false);
+}
+
+function removeAssignment(button){
+  if (!isAdmin) return;
+  var label = button.dataset.removeAssignment;
+  var requested = (D && D.assignments || []).filter(function(item){ return item.label !== label; });
+  persistAssignments(requested, false, false);
 }
 
 /* ---------- loading ---------- */
@@ -621,7 +740,7 @@ function load(){
   return SRRCAuth.call('schedule', 'get').then(function(j){
     D = j; loadedAt = new Date(); note = '';
     if (j.resources) resources = j.resources;
-    syncRosterOptions();
+    if (isAdmin) renderAssignmentList();
     if (j.columns){
       Object.keys(columnDefaults).forEach(function(key){
         if (typeof j.columns[key] === 'boolean') columns[key] = j.columns[key];
@@ -698,10 +817,19 @@ document.addEventListener('keydown', function(e){
 
 $('#filterBtn').addEventListener('click', function(){ $('#filterDialog').showModal(); $('#q').focus(); });
 $('#editSessionForm').addEventListener('submit', saveSession);
-$('#rosterForm').addEventListener('submit', saveRoster);
-$('#rosterBtn').addEventListener('click', openRosterEditor);
+$('#assignmentForm').addEventListener('submit', submitNewAssignment);
+$('#assignmentBtn').addEventListener('click', openAssignmentEditor);
+$('#newAssignmentRole').addEventListener('change', syncAssignmentControls);
 document.querySelectorAll('[data-dialog-close]').forEach(function(button){
   button.addEventListener('click', function(){ button.closest('dialog').close(); });
+});
+$('#assignmentList').addEventListener('change', function(event){
+  var select = event.target.closest('[data-assignment-person]');
+  if (select) changeAssignmentPerson(select);
+});
+$('#assignmentList').addEventListener('click', function(event){
+  var button = event.target.closest('[data-remove-assignment]');
+  if (button) removeAssignment(button);
 });
 $('#timeFilter').addEventListener('click', function(){
   if (st.tab !== 'therapy') return;
