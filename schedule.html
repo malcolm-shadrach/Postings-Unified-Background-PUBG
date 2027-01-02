@@ -321,13 +321,14 @@ var empty = function(msg){ return '<p class="empty">' + esc(msg || 'Nothing matc
 function fmtDate(iso){ var p = String(iso || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : (iso || ''); }
 function isToday(iso){ return !!D && !!iso && iso === D.todayDate; }
 function assignmentToken(label){ return '__SRRC_ASSIGNMENT__:' + label; }
-function assignedPerson(value){
+function assignedPerson(value, session, field){
   var text = String(value || '');
   var prefix = '__SRRC_ASSIGNMENT__:';
   if (text.indexOf(prefix) !== 0) return text;
   var label = text.slice(prefix.length).toLowerCase();
   var match = (D && D.assignments || []).filter(function(item){ return item.label.toLowerCase() === label; })[0];
-  return match ? match.person : text;
+  if (match) return match.person;
+  return session && typeof session[field + 'Name'] === 'string' ? session[field + 'Name'] : text;
 }
 function rosterForRole(role){
   if (role === 'PG-LEAD') return resources.pgLeads;
@@ -377,8 +378,9 @@ function vTherapy(d){
     var sessionMatches = st.time === 'all' ||
       (st.time === 'forenoon' && /FORENOON/i.test(r.section)) ||
       (st.time === 'afternoon' && /AFTERNOON/i.test(r.section));
-    return sessionMatches && has(r.patient, r.pgLead, assignedPerson(r.pgLead), r.pgAst, assignedPerson(r.pgAst),
-      r.intLead, assignedPerson(r.intLead), r.intAst, assignedPerson(r.intAst), r.faculty, assignedPerson(r.faculty), r.room, r.area);
+    return sessionMatches && has(r.patient, r.pgLead, assignedPerson(r.pgLead, r, 'pgLead'), r.pgAst, assignedPerson(r.pgAst, r, 'pgAst'),
+      r.intLead, assignedPerson(r.intLead, r, 'intLead'), r.intAst, assignedPerson(r.intAst, r, 'intAst'),
+      r.faculty, assignedPerson(r.faculty, r, 'faculty'), r.room, r.area);
   });
   if (!rows.length){
     if (!d.sessions.length) return empty('No therapy slots are scheduled.');
@@ -390,15 +392,15 @@ function vTherapy(d){
     ['room', 'Room', function(r){ return '<td class="n">' + esc(r.room) + '</td>'; }],
     ['area', 'Area', function(r){ return '<td>' + esc(r.area) + '</td>'; }],
     ['patient', 'Patient', function(r){ return '<td class="pt">' + esc(r.patient) + '</td>'; }],
-    ['pgLead', 'PG lead', function(r){ return '<td>' + esc(assignedPerson(r.pgLead)) + '</td>'; }],
-    ['pgAst', 'PG assistant', function(r){ return '<td>' + esc(assignedPerson(r.pgAst)) + '</td>'; }]
+    ['pgLead', 'PG lead', function(r){ return '<td>' + esc(assignedPerson(r.pgLead, r, 'pgLead')) + '</td>'; }],
+    ['pgAst', 'PG assistant', function(r){ return '<td>' + esc(assignedPerson(r.pgAst, r, 'pgAst')) + '</td>'; }]
   ];
   if (interns){
-    fields.push(['intLead', 'Intern lead', function(r){ return '<td>' + esc(assignedPerson(r.intLead)) + '</td>'; }]);
-    fields.push(['intAst', 'Intern assistant', function(r){ return '<td>' + esc(assignedPerson(r.intAst)) + '</td>'; }]);
+    fields.push(['intLead', 'Intern lead', function(r){ return '<td>' + esc(assignedPerson(r.intLead, r, 'intLead')) + '</td>'; }]);
+    fields.push(['intAst', 'Intern assistant', function(r){ return '<td>' + esc(assignedPerson(r.intAst, r, 'intAst')) + '</td>'; }]);
   }
   fields.push(['faculty', 'Faculty', function(r){
-    var person = assignedPerson(r.faculty);
+    var person = assignedPerson(r.faculty, r, 'faculty');
     return '<td>' + (person ? '<span class="chip' + (/malcolm/i.test(person) ? ' m' : '') + '">' + esc(person) + '</span>' : '') + '</td>';
   }]);
   fields = fields.filter(function(field){ return columns[field[0]]; });
@@ -598,10 +600,11 @@ function updateAvailability(){
     var engagedStudents = {};
     var engagedFaculty = {};
     group.sessions.forEach(function(session){
-      [assignedPerson(session.pgLead), assignedPerson(session.pgAst), assignedPerson(session.intLead), assignedPerson(session.intAst)].forEach(function(name){
+      [assignedPerson(session.pgLead, session, 'pgLead'), assignedPerson(session.pgAst, session, 'pgAst'),
+        assignedPerson(session.intLead, session, 'intLead'), assignedPerson(session.intAst, session, 'intAst')].forEach(function(name){
         if (name) engagedStudents[name.toLowerCase()] = true;
       });
-      var faculty = assignedPerson(session.faculty);
+      var faculty = assignedPerson(session.faculty, session, 'faculty');
       if (faculty) engagedFaculty[faculty.toLowerCase()] = true;
     });
     function free(list, engaged){
